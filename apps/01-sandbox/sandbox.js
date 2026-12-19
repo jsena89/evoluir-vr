@@ -4,28 +4,29 @@
   "use strict";
 
   // =========================================================================
-  // 1. COMPONENTE: PLACA DE TEXTO 3D EM CANVAS (ACENTOS NITIDOS EM PORTUGUES)
+  // 1. COMPONENTE: PLACA DE TEXTO 3D DE ALTA LEGIBILIDADE (CANVAS 2D HD)
   // =========================================================================
   AFRAME.registerComponent("placa-texto", {
     schema: {
       titulo: { type: "string", default: "" },
       subtitulo: { type: "string", default: "" },
-      corFundo: { type: "string", default: "#ffffff" },
-      corBorda: { type: "string", default: "#256f6d" },
-      corTexto: { type: "string", default: "#1d2d2c" },
-      corSubtitulo: { type: "string", default: "#4a615f" },
-      largura: { type: "number", default: 1.2 },
-      altura: { type: "number", default: 0.45 },
-      tamanhoTitulo: { type: "number", default: 42 },
-      tamanhoSubtitulo: { type: "number", default: 26 }
+      corFundo: { type: "string", default: "#fbfdfc" },
+      corBorda: { type: "string", default: "#246a68" },
+      corTexto: { type: "string", default: "#172726" },
+      corSubtitulo: { type: "string", default: "#435957" },
+      largura: { type: "number", default: 1.35 },
+      altura: { type: "number", default: 0.56 },
+      tamanhoTitulo: { type: "number", default: 58 },
+      tamanhoSubtitulo: { type: "number", default: 36 },
+      faixaTopo: { type: "boolean", default: true }
     },
 
     init: function () {
       this.canvas = document.createElement("canvas");
-      this.canvas.width = 1024;
+      this.canvas.width = 1280;
       this.canvas.height = Math.max(
-        256,
-        Math.round((this.data.altura / this.data.largura) * 1024)
+        320,
+        Math.round((this.data.altura / this.data.largura) * 1280)
       );
       this.ctx = this.canvas.getContext("2d");
       this.texture = new THREE.CanvasTexture(this.canvas);
@@ -101,11 +102,16 @@
       var ctx = this.ctx;
       var w = this.canvas.width;
       var h = this.canvas.height;
-      var margem = 14;
-      var raio = 34;
+      var margem = 22;
+      var raio = 40;
 
       ctx.clearRect(0, 0, w, h);
 
+      // Sombra suave para profundidade
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 34, 33, 0.22)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
       this.desenharRetanguloArredondado(
         ctx,
         margem,
@@ -116,36 +122,63 @@
       );
       ctx.fillStyle = d.corFundo;
       ctx.fill();
+      ctx.restore();
 
-      ctx.lineWidth = 10;
+      // Faixa sutil no topo para acabamento visual refinado
+      if (d.faixaTopo) {
+        ctx.save();
+        this.desenharRetanguloArredondado(
+          ctx,
+          margem,
+          margem,
+          w - margem * 2,
+          h - margem * 2,
+          raio
+        );
+        ctx.clip();
+        ctx.fillStyle = d.corBorda;
+        ctx.fillRect(margem, margem, w - margem * 2, 18);
+        ctx.restore();
+      }
+
+      // Borda nitida
+      this.desenharRetanguloArredondado(
+        ctx,
+        margem,
+        margem,
+        w - margem * 2,
+        h - margem * 2,
+        raio
+      );
+      ctx.lineWidth = 8;
       ctx.strokeStyle = d.corBorda;
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      var maxTextWidth = w - 96;
+      var maxTextWidth = w - 120;
       ctx.font =
-        "600 " +
+        "700 " +
         d.tamanhoTitulo +
         "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       var linhasTitulo = this.quebrarLinhas(ctx, d.titulo, maxTextWidth);
 
       ctx.font =
-        "400 " +
+        "500 " +
         d.tamanhoSubtitulo +
         "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       var linhasSub = this.quebrarLinhas(ctx, d.subtitulo, maxTextWidth);
 
       var alturaTitulo = linhasTitulo.length * (d.tamanhoTitulo * 1.24);
-      var espacoMeio = linhasSub.length > 0 ? 18 : 0;
+      var espacoMeio = linhasSub.length > 0 ? 24 : 0;
       var alturaSub = linhasSub.length * (d.tamanhoSubtitulo * 1.32);
       var alturaTotal = alturaTitulo + espacoMeio + alturaSub;
-      var y = (h - alturaTotal) / 2;
+      var y = (h - alturaTotal) / 2 + (d.faixaTopo ? 6 : 0);
 
       ctx.fillStyle = d.corTexto;
       ctx.font =
-        "600 " +
+        "700 " +
         d.tamanhoTitulo +
         "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       for (var i = 0; i < linhasTitulo.length; i++) {
@@ -158,7 +191,7 @@
 
       ctx.fillStyle = d.corSubtitulo;
       ctx.font =
-        "400 " +
+        "500 " +
         d.tamanhoSubtitulo +
         "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       for (var j = 0; j < linhasSub.length; j++) {
@@ -172,7 +205,7 @@
   });
 
   // =========================================================================
-  // 2. COMPONENTE: REALCE SUAVE AO PASSAR OLHAR / MOUSE / LASER
+  // 2. COMPONENTE: REALCE SUAVE AO APONTAR MOUSE OU LASER DO CONTROLE
   // =========================================================================
   AFRAME.registerComponent("realce-suave", {
     schema: {
@@ -184,9 +217,11 @@
 
       el.addEventListener("mouseenter", function () {
         el.setAttribute("scale", { x: s, y: s, z: s });
+        document.body.style.cursor = "pointer";
       });
       el.addEventListener("mouseleave", function () {
         el.setAttribute("scale", { x: 1, y: 1, z: 1 });
+        document.body.style.cursor = "default";
       });
       el.addEventListener("click", function () {
         el.setAttribute("scale", { x: 1, y: 1, z: 1 });
@@ -195,7 +230,88 @@
   });
 
   // =========================================================================
-  // 3. COMPONENTE: SINCRONIZA POSICAO/ROTACAO DA CAMERA COM AUDIO 3D (HRTF)
+  // 3. COMPONENTE: PISO PROCEDURAL ORGANICO (PEDRA TRAVERTINO + ANEIS ZEN)
+  // =========================================================================
+  AFRAME.registerComponent("piso-santuario", {
+    init: function () {
+      var size = 1024;
+      var canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext("2d");
+      var cx = size / 2;
+      var cy = size / 2;
+
+      // Base pedra clara aconchegante com gradiente radial
+      var grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, size * 0.5);
+      grad.addColorStop(0.0, "#e5e1d8");
+      grad.addColorStop(0.45, "#d8d5cc");
+      grad.addColorStop(0.82, "#c6c8c1");
+      grad.addColorStop(1.0, "#aeb7b2");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Textura mineral sutil (deterministica, sem ruido visual exagerado)
+      var seed = 101;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+      for (var i = 0; i < 3200; i++) {
+        var x = rand() * size;
+        var y = rand() * size;
+        var r = 1 + rand() * 3.5;
+        var op = 0.025 + rand() * 0.04;
+        ctx.fillStyle = rand() > 0.5 ? "rgba(255,255,255," + op + ")" : "rgba(65,75,70," + op + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Aneis arquitetonicos sutis de pedra no chao do pavilhao
+      var raios = [110, 210, 315, 420, 485];
+      for (var k = 0; k < raios.length; k++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, raios[k], 0, Math.PI * 2);
+        ctx.strokeStyle = k === 1 ? "rgba(37, 111, 109, 0.24)" : "rgba(92, 106, 100, 0.16)";
+        ctx.lineWidth = k === 1 ? 5 : 3;
+        ctx.stroke();
+      }
+
+      // Divisoes radiais sutis (12 setores harmonicos)
+      ctx.strokeStyle = "rgba(92, 106, 100, 0.10)";
+      ctx.lineWidth = 2;
+      for (var a = 0; a < 12; a++) {
+        var ang = (a / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * 110, cy + Math.sin(ang) * 110);
+        ctx.lineTo(cx + Math.cos(ang) * 485, cy + Math.sin(ang) * 485);
+        ctx.stroke();
+      }
+
+      this.texture = new THREE.CanvasTexture(canvas);
+      if (THREE.SRGBColorSpace) {
+        this.texture.colorSpace = THREE.SRGBColorSpace;
+      }
+
+      var self = this;
+      function aplicar() {
+        var mesh = self.el.getObject3D("mesh");
+        if (mesh && mesh.material) {
+          mesh.material.map = self.texture;
+          mesh.material.needsUpdate = true;
+        }
+      }
+      if (this.el.getObject3D("mesh")) {
+        aplicar();
+      } else {
+        this.el.addEventListener("object3dset", aplicar);
+      }
+    }
+  });
+
+  // =========================================================================
+  // 4. COMPONENTE: SINCRONIZA POSICAO/ROTACAO DA CAMERA COM AUDIO 3D (HRTF)
   // =========================================================================
   var audioListenerRef = { ctx: null, ativo: false };
 
@@ -246,144 +362,316 @@
   });
 
   // =========================================================================
-  // 4. GERADOR DE PANORAMAS 360 EQUIRETANGULARES LEVES (ESTACAO 4)
+  // 5. GERADOR DE CEUS ATMOSFERICOS E PANORAMAS 360 DE ALTA QUALIDADE
   // =========================================================================
+  function desenharMontanhasContinuas(ctx, w, h, camadas) {
+    for (var c = 0; c < camadas.length; c++) {
+      var cam = camadas[c];
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (var x = 0; x <= w; x += 6) {
+        var ang = (x / w) * Math.PI * 2;
+        var yMont =
+          h * cam.base -
+          Math.sin(ang * cam.f1 + cam.fase) * cam.amp1 -
+          Math.cos(ang * cam.f2 - cam.fase * 0.7) * cam.amp2 -
+          Math.sin(ang * cam.f3 + cam.fase * 1.4) * (cam.amp3 || 0);
+        ctx.lineTo(x, yMont);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = cam.cor;
+      ctx.fill();
+    }
+  }
+
+  function desenharNuvensSuaves(ctx, w, h, corBase, opacidade, yCentro) {
+    var seed = 77;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+    for (var i = 0; i < 34; i++) {
+      var cx = rand() * w;
+      var cy = h * (yCentro - 0.14 + rand() * 0.22);
+      var rx = 120 + rand() * 260;
+      var ry = 22 + rand() * 44;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ry / rx);
+      var g = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+      g.addColorStop(0, "rgba(" + corBase + "," + opacidade + ")");
+      g.addColorStop(1, "rgba(" + corBase + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function gerarCeuAtmosferico(tema) {
+    var w = 1536;
+    var h = 768;
+    var canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d");
+
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    if (tema === "manha") {
+      grad.addColorStop(0.0, "#5e8fb2");
+      grad.addColorStop(0.32, "#9ec3d6");
+      grad.addColorStop(0.49, "#efe5d1");
+      grad.addColorStop(0.62, "#ccd7d0");
+      grad.addColorStop(1.0, "#8ea49c");
+    } else if (tema === "tarde") {
+      grad.addColorStop(0.0, "#4c688c");
+      grad.addColorStop(0.28, "#8e88a3");
+      grad.addColorStop(0.46, "#e5aa7a");
+      grad.addColorStop(0.54, "#f4d3a4");
+      grad.addColorStop(1.0, "#756a66");
+    } else if (tema === "noite") {
+      grad.addColorStop(0.0, "#0b1421");
+      grad.addColorStop(0.38, "#16283d");
+      grad.addColorStop(0.52, "#243d52");
+      grad.addColorStop(1.0, "#101a24");
+    } else {
+      // Padrao: santuario sereno ao ar livre
+      grad.addColorStop(0.0, "#7097ad");
+      grad.addColorStop(0.32, "#adc7cf");
+      grad.addColorStop(0.50, "#e6ece8");
+      grad.addColorStop(0.62, "#cddad4");
+      grad.addColorStop(1.0, "#9ab0a7");
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (tema === "noite") {
+      var seed = 31;
+      function randN() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+      for (var s = 0; s < 260; s++) {
+        var sx = randN() * w;
+        var sy = randN() * (h * 0.46);
+        var sr = 0.7 + randN() * 1.4;
+        ctx.fillStyle = "rgba(235, 245, 255, " + (0.3 + randN() * 0.55).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      desenharMontanhasContinuas(ctx, w, h, [
+        { base: 0.54, amp1: 28, amp2: 12, f1: 2, f2: 5, fase: 0.4, cor: "#192a38" },
+        { base: 0.57, amp1: 18, amp2: 9, f1: 3, f2: 7, fase: 2.0, cor: "#121f2a" }
+      ]);
+    } else {
+      desenharNuvensSuaves(
+        ctx,
+        w,
+        h,
+        tema === "tarde" ? "255,222,190" : "255,255,250",
+        tema === "tarde" ? 0.24 : 0.22,
+        0.34
+      );
+      desenharMontanhasContinuas(ctx, w, h, [
+        {
+          base: 0.53,
+          amp1: 34,
+          amp2: 14,
+          f1: 2,
+          f2: 5,
+          fase: 0.5,
+          cor: tema === "tarde" ? "#8b7f8c" : "#9db6ba"
+        },
+        {
+          base: 0.56,
+          amp1: 22,
+          amp2: 10,
+          f1: 3,
+          f2: 7,
+          fase: 2.2,
+          cor: tema === "tarde" ? "#6d666e" : "#7d9c98"
+        }
+      ]);
+    }
+
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    if (THREE.SRGBColorSpace) {
+      tex.colorSpace = THREE.SRGBColorSpace;
+    }
+    return tex;
+  }
+
   function gerarPanorama360(tipo) {
-    var w = 2048;
-    var h = 1024;
+    var w = 2560;
+    var h = 1280;
     var canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     var ctx = canvas.getContext("2d");
 
     if (tipo === "serra") {
-      // Ceu de amanhecer suave em degradê vertical
       var grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0.0, "#6388a6");
-      grad.addColorStop(0.32, "#a9c5d1");
-      grad.addColorStop(0.49, "#f0dec4");
-      grad.addColorStop(0.56, "#d9dfd6");
-      grad.addColorStop(1.0, "#8fa69d");
+      grad.addColorStop(0.0, "#467096");
+      grad.addColorStop(0.26, "#88b2c7");
+      grad.addColorStop(0.45, "#e8d2b8");
+      grad.addColorStop(0.51, "#f7e2be");
+      grad.addColorStop(0.58, "#b7c9c2");
+      grad.addColorStop(0.75, "#74928c");
+      grad.addColorStop(1.0, "#48635f");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Halo suave do sol nascente
-      var solX = w * 0.25;
-      var solY = h * 0.45;
-      var solGrad = ctx.createRadialGradient(solX, solY, 16, solX, solY, 260);
-      solGrad.addColorStop(0, "rgba(255, 249, 232, 0.95)");
-      solGrad.addColorStop(0.35, "rgba(255, 229, 186, 0.45)");
-      solGrad.addColorStop(1, "rgba(255, 229, 186, 0)");
+      desenharNuvensSuaves(ctx, w, h, "255,244,226", 0.30, 0.30);
+
+      // Sol nascente com halo suave
+      var solX = w * 0.72;
+      var solY = h * 0.455;
+      var solGrad = ctx.createRadialGradient(solX, solY, 20, solX, solY, 380);
+      solGrad.addColorStop(0, "rgba(255, 252, 238, 0.98)");
+      solGrad.addColorStop(0.25, "rgba(255, 232, 186, 0.55)");
+      solGrad.addColorStop(0.65, "rgba(255, 214, 165, 0.18)");
+      solGrad.addColorStop(1, "rgba(255, 214, 165, 0)");
       ctx.fillStyle = solGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Tres camadas de montanhas continuas em 360 (funcoes periodicas: zero emenda!)
-      var camadas = [
-        { base: 0.51, amp1: 58, amp2: 24, f1: 2, f2: 5, fase: 0.3, cor: "#8fa8ae" },
-        { base: 0.54, amp1: 42, amp2: 18, f1: 3, f2: 7, fase: 1.7, cor: "#6d8d8d" },
-        { base: 0.58, amp1: 28, amp2: 14, f1: 4, f2: 9, fase: 3.1, cor: "#4c6e6b" }
-      ];
-      for (var c = 0; c < camadas.length; c++) {
-        var cam = camadas[c];
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (var x = 0; x <= w; x += 8) {
-          var ang = (x / w) * Math.PI * 2;
-          var yMont =
-            h * cam.base -
-            Math.sin(ang * cam.f1 + cam.fase) * cam.amp1 -
-            Math.cos(ang * cam.f2 - cam.fase) * cam.amp2;
-          ctx.lineTo(x, yMont);
-        }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-        ctx.fillStyle = cam.cor;
-        ctx.fill();
-      }
+      // 5 camadas de serras com perspectiva atmosferica
+      desenharMontanhasContinuas(ctx, w, h, [
+        { base: 0.495, amp1: 86, amp2: 32, amp3: 14, f1: 2, f2: 5, f3: 11, fase: 0.2, cor: "#9eb4be" },
+        { base: 0.520, amp1: 68, amp2: 26, amp3: 12, f1: 3, f2: 6, f3: 13, fase: 1.5, cor: "#7c999f" },
+        { base: 0.548, amp1: 52, amp2: 22, amp3: 10, f1: 4, f2: 8, f3: 15, fase: 2.8, cor: "#5c7e7e" },
+        { base: 0.578, amp1: 36, amp2: 16, amp3: 8, f1: 5, f2: 9, f3: 17, fase: 4.1, cor: "#3f605d" },
+        { base: 0.615, amp1: 20, amp2: 10, amp3: 6, f1: 3, f2: 7, f3: 14, fase: 0.9, cor: "#2d4947" }
+      ]);
 
-      // Nevoa leve no vale inferior
-      var nevoa = ctx.createLinearGradient(0, h * 0.52, 0, h * 0.72);
-      nevoa.addColorStop(0, "rgba(235, 241, 238, 0)");
-      nevoa.addColorStop(0.5, "rgba(235, 241, 238, 0.25)");
-      nevoa.addColorStop(1, "rgba(110, 138, 128, 0.3)");
+      // Nevoa luminosa entre os vales + reflexo suave de lago abaixo
+      var nevoa = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.72);
+      nevoa.addColorStop(0, "rgba(247, 238, 224, 0)");
+      nevoa.addColorStop(0.45, "rgba(247, 238, 224, 0.28)");
+      nevoa.addColorStop(1, "rgba(116, 146, 140, 0.12)");
       ctx.fillStyle = nevoa;
-      ctx.fillRect(0, h * 0.52, w, h * 0.25);
+      ctx.fillRect(0, h * 0.50, w, h * 0.24);
+    } else if (tipo === "lago") {
+      // Lago Sereno ao Entardecer 360
+      var gradLago = ctx.createLinearGradient(0, 0, 0, h);
+      gradLago.addColorStop(0.0, "#2f4466");
+      gradLago.addColorStop(0.24, "#676a8c");
+      gradLago.addColorStop(0.40, "#c88679");
+      gradLago.addColorStop(0.49, "#f3be87");
+      gradLago.addColorStop(0.53, "#d99d79");
+      gradLago.addColorStop(0.68, "#5d687d");
+      gradLago.addColorStop(1.0, "#263344");
+      ctx.fillStyle = gradLago;
+      ctx.fillRect(0, 0, w, h);
+
+      desenharNuvensSuaves(ctx, w, h, "255,204,168", 0.34, 0.33);
+
+      // Sol baixo no horizonte + reflexo dourado na agua
+      var sx = w * 0.75;
+      var sy = h * 0.485;
+      var halo = ctx.createRadialGradient(sx, sy, 18, sx, sy, 340);
+      halo.addColorStop(0, "rgba(255, 245, 215, 0.96)");
+      halo.addColorStop(0.3, "rgba(255, 198, 134, 0.52)");
+      halo.addColorStop(1, "rgba(255, 198, 134, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, w, h);
+
+      // Margens distantes suaves
+      desenharMontanhasContinuas(ctx, w, h, [
+        { base: 0.515, amp1: 42, amp2: 18, amp3: 8, f1: 2, f2: 5, f3: 10, fase: 1.1, cor: "#5c576b" },
+        { base: 0.532, amp1: 24, amp2: 12, amp3: 5, f1: 3, f2: 7, f3: 13, fase: 2.9, cor: "#3c3d4f" }
+      ]);
+
+      // Espelho d'agua com reflexos horizontais calmos abaixo do horizonte
+      var aguaGrad = ctx.createLinearGradient(0, h * 0.53, 0, h);
+      aguaGrad.addColorStop(0, "rgba(243, 190, 135, 0.42)");
+      aguaGrad.addColorStop(0.28, "rgba(116, 112, 136, 0.55)");
+      aguaGrad.addColorStop(1, "rgba(28, 39, 54, 0.88)");
+      ctx.fillStyle = aguaGrad;
+      ctx.fillRect(0, h * 0.53, w, h * 0.47);
+
+      // Brilho vertical difuso do sol refletido no lago
+      for (var r = 0; r < 45; r++) {
+        var ry = h * 0.54 + r * 9;
+        var larguraReflexo = 190 - r * 3.2;
+        if (larguraReflexo > 14) {
+          ctx.fillStyle = "rgba(255, 224, 174, " + Math.max(0.03, 0.34 - r * 0.007).toFixed(2) + ")";
+          ctx.fillRect(sx - larguraReflexo / 2, ry, larguraReflexo, 3);
+        }
+      }
     } else if (tipo === "estrelas") {
-      // Ceu noturno calmo (sem piscar, respeitando conforto visual)
       var gradNoite = ctx.createLinearGradient(0, 0, 0, h);
-      gradNoite.addColorStop(0.0, "#0b1420");
-      gradNoite.addColorStop(0.42, "#162638");
-      gradNoite.addColorStop(0.54, "#1e3245");
-      gradNoite.addColorStop(1.0, "#101b24");
+      gradNoite.addColorStop(0.0, "#070e18");
+      gradNoite.addColorStop(0.32, "#101f33");
+      gradNoite.addColorStop(0.49, "#1c364b");
+      gradNoite.addColorStop(0.56, "#142636");
+      gradNoite.addColorStop(1.0, "#091119");
       ctx.fillStyle = gradNoite;
       ctx.fillRect(0, 0, w, h);
 
-      // Faixa sutil de Via Lactea
+      // Faixa suave da Via Lactea
       ctx.save();
-      ctx.translate(w * 0.5, h * 0.28);
-      ctx.rotate(-0.22);
-      var viaGrad = ctx.createLinearGradient(0, -90, 0, 90);
-      viaGrad.addColorStop(0, "rgba(160, 195, 230, 0)");
-      viaGrad.addColorStop(0.5, "rgba(175, 205, 235, 0.14)");
-      viaGrad.addColorStop(1, "rgba(160, 195, 230, 0)");
+      ctx.translate(w * 0.5, h * 0.26);
+      ctx.rotate(-0.2);
+      var viaGrad = ctx.createLinearGradient(0, -130, 0, 130);
+      viaGrad.addColorStop(0, "rgba(155, 198, 238, 0)");
+      viaGrad.addColorStop(0.5, "rgba(176, 212, 245, 0.16)");
+      viaGrad.addColorStop(1, "rgba(155, 198, 238, 0)");
       ctx.fillStyle = viaGrad;
-      ctx.fillRect(-w, -90, w * 2, 180);
+      ctx.fillRect(-w, -130, w * 2, 260);
       ctx.restore();
 
-      // Estrelas fixas deterministicas
+      // Estrelas fixas com variacao natural de tom (sem piscar)
       var seed = 42;
-      function rand() {
+      function randE() {
         seed = (seed * 1664525 + 1013904223) % 4294967296;
         return seed / 4294967296;
       }
-      for (var s = 0; s < 520; s++) {
-        var sx = rand() * w;
-        var sy = rand() * (h * 0.52);
-        var sr = 0.8 + rand() * 1.9;
-        var op = 0.35 + rand() * 0.6;
+      var tonsEstrela = ["235,244,255", "255,244,220", "204,228,255"];
+      for (var s = 0; s < 850; s++) {
+        var ex = randE() * w;
+        var ey = randE() * (h * 0.51);
+        var er = 0.8 + randE() * 2.1;
+        var op = 0.35 + randE() * 0.62;
+        var tom = tonsEstrela[Math.floor(randE() * tonsEstrela.length)];
         ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(235, 244, 255, " + op.toFixed(2) + ")";
+        ctx.arc(ex, ey, er, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + tom + "," + op.toFixed(2) + ")";
         ctx.fill();
       }
 
-      // Lua suave
+      // Lua cheia suave
       var luaX = w * 0.72;
-      var luaY = h * 0.28;
-      var haloLua = ctx.createRadialGradient(luaX, luaY, 20, luaX, luaY, 130);
-      haloLua.addColorStop(0, "rgba(235, 244, 255, 0.35)");
-      haloLua.addColorStop(1, "rgba(235, 244, 255, 0)");
+      var luaY = h * 0.27;
+      var haloLua = ctx.createRadialGradient(luaX, luaY, 24, luaX, luaY, 175);
+      haloLua.addColorStop(0, "rgba(235, 246, 255, 0.40)");
+      haloLua.addColorStop(0.5, "rgba(195, 224, 248, 0.12)");
+      haloLua.addColorStop(1, "rgba(195, 224, 248, 0)");
       ctx.fillStyle = haloLua;
       ctx.beginPath();
-      ctx.arc(luaX, luaY, 130, 0, Math.PI * 2);
+      ctx.arc(luaX, luaY, 175, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(luaX, luaY, 28, 0, Math.PI * 2);
-      ctx.fillStyle = "#eef4fa";
+      ctx.arc(luaX, luaY, 34, 0, Math.PI * 2);
+      ctx.fillStyle = "#f2f7fc";
       ctx.fill();
 
-      // Silhueta suave de colinas no horizonte (continua em 360)
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (var nx = 0; nx <= w; nx += 8) {
-        var nang = (nx / w) * Math.PI * 2;
-        var ny = h * 0.56 - Math.sin(nang * 3 + 0.8) * 26 - Math.cos(nang * 6) * 12;
-        ctx.lineTo(nx, ny);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = "#0e1922";
-      ctx.fill();
+      desenharMontanhasContinuas(ctx, w, h, [
+        { base: 0.535, amp1: 42, amp2: 18, amp3: 8, f1: 2, f2: 5, f3: 11, fase: 0.8, cor: "#11202d" },
+        { base: 0.565, amp1: 26, amp2: 12, amp3: 6, f1: 3, f2: 7, f3: 15, fase: 2.3, cor: "#0b141d" }
+      ]);
     } else {
-      // Grade de Nitidez 360 para calibracao das lentes no Quest 2
-      ctx.fillStyle = "#203335";
+      // Grade de Nitidez 360 HD
+      ctx.fillStyle = "#1b2d30";
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = "rgba(182, 214, 210, 0.28)";
+      ctx.strokeStyle = "rgba(182, 218, 214, 0.28)";
       ctx.lineWidth = 2;
 
-      // Meridianos a cada 15 graus (24 divisoes)
       for (var m = 0; m < 24; m++) {
         var mx = (m / 24) * w;
         ctx.beginPath();
@@ -391,8 +679,6 @@
         ctx.lineTo(mx, h);
         ctx.stroke();
       }
-
-      // Paralelos a cada 15 graus (12 divisoes)
       for (var p = 1; p < 12; p++) {
         var py = (p / 12) * h;
         ctx.beginPath();
@@ -401,42 +687,40 @@
         ctx.stroke();
       }
 
-      // Linha do horizonte destacada
-      ctx.strokeStyle = "#69b7b2";
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#6cc2bc";
+      ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(0, h * 0.5);
       ctx.lineTo(w, h * 0.5);
       ctx.stroke();
 
-      // Pontos cardeais legiveis ao redor de todo o 360
       var pontos = [
         { label: "NORTE (Frente)", x: w * 0.75 },
         { label: "LESTE (Direita)", x: w * 0.0 },
         { label: "SUL (Atrás)", x: w * 0.25 },
         { label: "OESTE (Esquerda)", x: w * 0.5 }
       ];
-      ctx.font = "600 44px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.font = "700 58px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
       for (var k = 0; k < pontos.length; k++) {
         var pt = pontos[k];
-        var posicoesX = pt.x === 0 ? [120, w - 120] : [pt.x];
+        var posicoesX = pt.x === 0 ? [180, w - 180] : [pt.x];
         for (var q = 0; q < posicoesX.length; q++) {
-          ctx.fillStyle = "rgba(18, 32, 34, 0.78)";
-          ctx.fillRect(posicoesX[q] - 190, h * 0.42 - 38, 380, 76);
-          ctx.strokeStyle = "#69b7b2";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(posicoesX[q] - 190, h * 0.42 - 38, 380, 76);
-          ctx.fillStyle = "#eef7f6";
+          ctx.fillStyle = "rgba(15, 29, 31, 0.85)";
+          ctx.fillRect(posicoesX[q] - 250, h * 0.42 - 50, 500, 100);
+          ctx.strokeStyle = "#6cc2bc";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(posicoesX[q] - 250, h * 0.42 - 50, 500, 100);
+          ctx.fillStyle = "#f2faf9";
           ctx.fillText(pt.label, posicoesX[q], h * 0.42);
         }
       }
 
-      ctx.fillStyle = "#b9dad6";
-      ctx.font = "600 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-      ctx.fillText("GRADE DE NITIDEZ 360° • INSTITUTO EVOLUIR VR", w * 0.75, h * 0.30);
+      ctx.fillStyle = "#c8e5e2";
+      ctx.font = "700 44px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("GRADE DE NITIDEZ 360° • INSTITUTO EVOLUIR VR", w * 0.75, h * 0.29);
     }
 
     var tex = new THREE.CanvasTexture(canvas);
@@ -448,7 +732,7 @@
   }
 
   // =========================================================================
-  // 5. MOTOR DE AUDIO ESPACIAL 3D (WEB AUDIO API + HRTF — ESTACAO 5)
+  // 6. MOTOR DE AUDIO ESPACIAL 3D (WEB AUDIO API + HRTF — ESTACAO 5)
   // =========================================================================
   function criarMotorAudioEspacial() {
     var ctx = null;
@@ -493,7 +777,7 @@
     }
 
     function iniciarTigela() {
-      var panner = criarPanner(-2.2, 1.35, -0.6);
+      var panner = criarPanner(-2.4, 1.35, -0.6);
       var masterGain = ctx.createGain();
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
       masterGain.gain.linearRampToValueAtTime(0.11, ctx.currentTime + 0.35);
@@ -544,7 +828,7 @@
     }
 
     function iniciarSino() {
-      var panner = criarPanner(2.2, 1.35, -0.6);
+      var panner = criarPanner(2.4, 1.35, -0.6);
       var ativoLocal = true;
 
       function tocarBadalada() {
@@ -585,13 +869,12 @@
     }
 
     function iniciarBrisa() {
-      var panner = criarPanner(0, 1.45, 2.0);
+      var panner = criarPanner(0, 1.45, 2.2);
       var masterGain = ctx.createGain();
       masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
       masterGain.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.4);
       masterGain.connect(panner);
 
-      // Buffer de ruido rosa suave (2 segundos em loop)
       var tamanho = ctx.sampleRate * 2;
       var buffer = ctx.createBuffer(1, tamanho, ctx.sampleRate);
       var dados = buffer.getChannelData(0);
@@ -681,24 +964,30 @@
   }
 
   // =========================================================================
-  // 6. CONTROLADOR PRINCIPAL DO SANDBOX (FASES 1 E 2: ESTACOES 1 A 5)
+  // 7. CONTROLADOR PRINCIPAL DO SANDBOX (VISUAL REFINADO + D-007)
   // =========================================================================
   window.addEventListener("DOMContentLoaded", function () {
     var sceneEl = document.getElementById("cena-sandbox");
     var rigEl = document.getElementById("rig");
     var skyEl = document.getElementById("ceu-ambiente");
+    var pavilhaoEl = document.getElementById("arquitetura-pavilhao");
     var groundEl = document.getElementById("chao-ambiente");
-    var anelChaoEl = document.getElementById("anel-chao-origem");
     var luzAmbienteEl = document.getElementById("luz-ambiente");
     var gazeCursorEl = document.getElementById("cursor-olhar");
     var vrBlinkEl = document.getElementById("vr-blink-sphere");
     var blinkOverlayEl = document.getElementById("blink-overlay");
     var hudEl = document.getElementById("hud");
+    var btnMostrarHudEl = document.getElementById("btn-mostrar-hud");
+    var btnOcultarHudEl = document.getElementById("btn-ocultar-hud");
     var statusEl = document.getElementById("status-aframe");
+    var hudSyncStatusEl = document.getElementById("hud-sync-status");
     var overlayEl = document.getElementById("fade-overlay");
     var fadeTitleEl = document.getElementById("fade-title");
     var fadeTextEl = document.getElementById("fade-text");
     var fadeActionsEl = document.getElementById("fade-actions");
+
+    var consoleExpandidoEl = document.getElementById("console-expandido");
+    var consoleMinimizadoEl = document.getElementById("console-minimizado");
 
     var estacoes = {
       hub: document.getElementById("estacao-hub"),
@@ -712,68 +1001,64 @@
 
     var estacaoAtual = "hub";
     var ultimoCliqueMs = 0;
-    var contagemOlhar = 0;
+    var contagemEstacao1 = 0;
     var contagemControles = 0;
     var contagemTeleportes = 0;
     var tempoOlharMs = 1500;
+    // D-007: selecao pelo olhar desativada por padrao; so ativa se o usuario ligar na Estacao 1
+    var modoOlharOpcionalAtivo = false;
     var emTransicao = false;
     var usarPiscadaSuave = true;
     var pontoLocomocaoAtual = "A";
-    var mostrarChao360 = true;
+    var mostrarPavilhao360 = false;
     var panoramaAtual = null;
+    var cacheCeus = {};
     var cachePanoramas = {};
     var audioMotor = criarMotorAudioEspacial();
     var ultimoComandoRemotoId = 0;
     var ambienteRemotoAtual = "padrao";
-    var hudSyncStatusEl = document.getElementById("hud-sync-status");
+    var hudOculto = false;
+    var consoleVrOculto = false;
 
     var temasAmbiente = {
       padrao: {
-        ceu: "#dce6e2",
-        chao: "#c5d3ce",
-        luzCor: "#f4f7f6",
-        luzIntensidade: 0.78,
-        nome: "Ambiente neutro"
+        luzCor: "#f8f7f2",
+        luzIntensidade: 0.84,
+        nome: "Santuário Neutro"
       },
       manha: {
-        ceu: "#e6f0e8",
-        chao: "#cadbd0",
         luzCor: "#fffdf5",
-        luzIntensidade: 0.85,
+        luzIntensidade: 0.90,
         nome: "Manhã Serena"
       },
       tarde: {
-        ceu: "#efe5d6",
-        chao: "#d8cbb8",
-        luzCor: "#fff2df",
-        luzIntensidade: 0.76,
+        luzCor: "#ffe8cc",
+        luzIntensidade: 0.78,
         nome: "Tarde Dourada"
       },
       noite: {
-        ceu: "#1f303e",
-        chao: "#263947",
-        luzCor: "#c8dcef",
-        luzIntensidade: 0.58,
+        luzCor: "#bed6ef",
+        luzIntensidade: 0.56,
         nome: "Noite Calma"
       }
     };
 
     var presetsEscultura = {
       suave: {
-        geometria: "primitive: sphere; radius: 0.34",
-        cor: "#3b8c88",
+        geometria: "primitive: sphere; radius: 0.36",
+        cor: "#358985",
         rotacaoDur: 16000,
         nome: "Suave (Esfera)"
       },
       equilibrio: {
-        geometria: "primitive: box; width: 0.52; height: 0.52; depth: 0.52",
-        cor: "#5c7fa3",
+        geometria: "primitive: box; width: 0.54; height: 0.54; depth: 0.54",
+        cor: "#5078a1",
         rotacaoDur: 14000,
         nome: "Equilíbrio (Cubo)"
       },
       foco: {
-        geometria: "primitive: octahedron; radius: 0.40",
-        cor: "#b5864c",
+        geometria: "primitive: octahedron; radius: 0.42",
+        cor: "#c48e4c",
         rotacaoDur: 12000,
         nome: "Foco (Octaedro)"
       }
@@ -781,51 +1066,80 @@
 
     var pontosLocomocao = {
       A: { pos: "0 0 0", nome: "Ponto A — Centro" },
-      B: { pos: "-2.3 0 -1.2", nome: "Ponto B — Jardim Esquerdo" },
-      C: { pos: "2.3 0 -1.2", nome: "Ponto C — Mirante Direito" }
+      B: { pos: "-2.5 0 -1.3", nome: "Ponto B — Jardim" },
+      C: { pos: "2.5 0 -1.3", nome: "Ponto C — Mirante" }
     };
 
     var nomesPanorama = {
       serra: "Amanhecer na Serra 360°",
+      lago: "Lago ao Entardecer 360°",
       estrelas: "Céu Estrelado 360°",
       calibracao: "Grade de Nitidez 360°"
     };
 
-    var coresEsferasMao = ["#2b7a78", "#5c7fa3", "#c28c4b", "#7a6696"];
+    var coresEsferasMao = ["#2b7a78", "#5078a1", "#c48e4c", "#7c6599"];
     var indiceCorMaoEsq = 0;
     var indiceCorMaoDir = 1;
 
     function podeAcionar() {
       var agora = Date.now();
-      if (agora - ultimoCliqueMs < 320) {
+      if (agora - ultimoCliqueMs < 280) {
         return false;
       }
       ultimoCliqueMs = agora;
       return true;
     }
 
-    function limparPanorama360() {
-      panoramaAtual = null;
+    // --- TELA LIVRE (OCULTAR / MOSTRAR HUD 2D E CONSOLE 3D) ---
+    function definirHudOculto(oculto) {
+      hudOculto = !!oculto;
+      if (hudEl) {
+        hudEl.classList.toggle("oculto", hudOculto);
+      }
+      if (btnMostrarHudEl) {
+        btnMostrarHudEl.classList.toggle("visivel", hudOculto);
+      }
+    }
+
+    function definirConsoleVrOculto(oculto) {
+      consoleVrOculto = !!oculto;
+      if (consoleExpandidoEl) {
+        consoleExpandidoEl.setAttribute("visible", !consoleVrOculto);
+        consoleExpandidoEl.setAttribute("position", consoleVrOculto ? "0 -50 0" : "0 0 0");
+      }
+      if (consoleMinimizadoEl) {
+        consoleMinimizadoEl.setAttribute("visible", consoleVrOculto);
+        consoleMinimizadoEl.setAttribute("position", consoleVrOculto ? "0 -0.14 0" : "0 -50 0");
+      }
+      setTimeout(atualizarRaycasters, 60);
+    }
+
+    // --- CEU ATMOSFERICO E PAVILHAO ---
+    function aplicarTexturaCeu(texture) {
       var meshSky = skyEl && skyEl.getObject3D("mesh");
       if (meshSky && meshSky.material) {
-        meshSky.material.map = null;
-        meshSky.material.color.set("#dce6e2");
+        meshSky.material.color.set("#ffffff");
+        meshSky.material.map = texture;
         meshSky.material.needsUpdate = true;
       }
-      groundEl.setAttribute("visible", true);
-      anelChaoEl.setAttribute("visible", true);
     }
 
     function aplicarTemaAmbiente(chave) {
-      limparPanorama360();
-      var tema = temasAmbiente[chave] || temasAmbiente.padrao;
-      skyEl.setAttribute("color", tema.ceu);
-      var meshSky = skyEl && skyEl.getObject3D("mesh");
-      if (meshSky && meshSky.material) {
-        meshSky.material.color.set(tema.ceu);
-        meshSky.material.needsUpdate = true;
+      panoramaAtual = null;
+      var nomeTema = temasAmbiente[chave] ? chave : "padrao";
+      var tema = temasAmbiente[nomeTema];
+
+      if (!cacheCeus[nomeTema]) {
+        cacheCeus[nomeTema] = gerarCeuAtmosferico(nomeTema);
       }
-      groundEl.setAttribute("material", "color", tema.chao);
+      aplicarTexturaCeu(cacheCeus[nomeTema]);
+
+      if (pavilhaoEl) {
+        pavilhaoEl.setAttribute("visible", true);
+      }
+      if (groundEl) {
+        groundEl.setAttribute("visible", true);
+      }
       luzAmbienteEl.setAttribute("light", "color", tema.luzCor);
       luzAmbienteEl.setAttribute("light", "intensity", tema.luzIntensidade);
       return tema;
@@ -888,11 +1202,7 @@
       var botoesHud = document.querySelectorAll("[data-nav-estacao]");
       for (var i = 0; i < botoesHud.length; i++) {
         var btn = botoesHud[i];
-        if (btn.getAttribute("data-nav-estacao") === id) {
-          btn.classList.add("active");
-        } else {
-          btn.classList.remove("active");
-        }
+        btn.classList.toggle("active", btn.getAttribute("data-nav-estacao") === id);
       }
 
       var consoleMapa = {
@@ -911,9 +1221,9 @@
         }
         var selecionado = chave === id;
         el.setAttribute("placa-texto", {
-          corFundo: selecionado ? "#256f6d" : "#ffffff",
-          corTexto: selecionado ? "#ffffff" : "#1d2d2c",
-          corBorda: selecionado ? "#164947" : "#256f6d"
+          corFundo: selecionado ? "#246a68" : "#fbfdfc",
+          corTexto: selecionado ? "#ffffff" : "#172726",
+          corBorda: selecionado ? "#154745" : "#246a68"
         });
       });
     }
@@ -932,8 +1242,8 @@
       }
 
       var mapaFontes = [
-        { chave: "tigela", halo: "e5-halo-tigela", placa: "e5-btn-tigela", titulo: "Tigela (Esquerda)" },
-        { chave: "sino", halo: "e5-halo-sino", placa: "e5-btn-sino", titulo: "Sino (Direita)" },
+        { chave: "tigela", halo: "e5-halo-tigela", placa: "e5-btn-tigela", titulo: "Tigela (Esq.)" },
+        { chave: "sino", halo: "e5-halo-sino", placa: "e5-btn-sino", titulo: "Sino (Dir.)" },
         { chave: "brisa", halo: "e5-halo-brisa", placa: "e5-btn-brisa", titulo: "Brisa (Atrás)" }
       ];
 
@@ -949,11 +1259,11 @@
         if (placaEl) {
           placaEl.setAttribute("placa-texto", {
             titulo: item.titulo,
-            subtitulo: ligado ? "Tocando agora (toque para parar)" : "Silenciado (toque para ouvir)",
-            corFundo: ligado ? "#256f6d" : "#ffffff",
-            corTexto: ligado ? "#ffffff" : "#1d2d2c",
-            corSubtitulo: ligado ? "#d9eeec" : "#4a615f",
-            corBorda: ligado ? "#164947" : "#256f6d"
+            subtitulo: ligado ? "Tocando agora" : "Clique para ouvir",
+            corFundo: ligado ? "#246a68" : "#fbfdfc",
+            corTexto: ligado ? "#ffffff" : "#172726",
+            corSubtitulo: ligado ? "#d9eeec" : "#435957",
+            corBorda: ligado ? "#154745" : "#246a68"
           });
         }
       }
@@ -961,11 +1271,11 @@
       var placaStatus = document.getElementById("e5-placa-status");
       if (placaStatus) {
         placaStatus.setAttribute("placa-texto", {
-          titulo: "Estação 5 — Áudio Espacial 3D (HRTF)",
+          titulo: "Estação 5 — Áudio Espacial 3D",
           subtitulo:
             lista.length > 0
-              ? "Ativos: " + lista.join(" • ") + " — vire a cabeça para sentir a direção"
-              : "Use fones e clique/olhe nas fontes ao redor (esquerda, direita e atrás)"
+              ? "Ativos: " + lista.join(" • ") + " — gire para sentir a direção"
+              : "Use fones e clique nas fontes ao redor (esquerda, direita e atrás)"
         });
       }
     }
@@ -976,17 +1286,21 @@
       }
       emTransicao = true;
 
-      // Ao sair de Estacao 5, silencia o audio para evitar surpresas
       if (estacaoAtual === "estacao-5" && id !== "estacao-5") {
         audioMotor.silenciarTudo();
         atualizarVisualAudio();
       }
 
-      // Ao sair de Estacao 3, retorna o rig para a origem (0, 0, 0)
       if (rigEl && id !== "estacao-3") {
         rigEl.setAttribute("position", "0 0 0");
         pontoLocomocaoAtual = "A";
         atualizarVisualLocomocao();
+      }
+
+      // Ao sair da Estacao 1, garante o modo olhar opcional desligado (D-007)
+      if (estacaoAtual === "estacao-1" && id !== "estacao-1" && modoOlharOpcionalAtivo) {
+        modoOlharOpcionalAtivo = false;
+        atualizarBotaoModoOlhar();
       }
 
       estacaoAtual = id;
@@ -998,18 +1312,15 @@
         grupo.setAttribute("position", ativo ? "0 0 0" : "0 -50 0");
       });
 
-      if (id === "estacao-2") {
-        configurarCursorOlhar(false);
-        aplicarTemaAmbiente("padrao");
+      // D-007: cursor pelo olhar SO liga se o usuario ativou manualmente dentro da Estacao 1
+      configurarCursorOlhar(id === "estacao-1" && modoOlharOpcionalAtivo);
+
+      if (id === "estacao-4") {
+        aplicarPanorama360(panoramaAtual || "serra");
+      } else if (id === "estacao-6") {
+        aplicarTemaAmbiente(ambienteRemotoAtual || "padrao");
       } else {
-        configurarCursorOlhar(true);
-        if (id === "estacao-4") {
-          aplicarPanorama360(panoramaAtual || "serra");
-        } else if (id === "estacao-6") {
-          aplicarTemaAmbiente(ambienteRemotoAtual || "padrao");
-        } else {
-          aplicarTemaAmbiente("padrao");
-        }
+        aplicarTemaAmbiente("padrao");
       }
 
       atualizarBotoesEstacao(id);
@@ -1019,49 +1330,36 @@
       }, 100);
     }
 
-    // --- ESTACAO 1: OLHAR ---
-    function atualizarStatusOlhar(mensagem) {
+    // --- ESTACAO 1: CLIQUE (PADRAO) VS OLHAR (OPCIONAL) ---
+    function atualizarStatusEstacao1(mensagem) {
       var placa = document.getElementById("e1-placa-status");
       if (!placa) {
         return;
       }
-      var segundos = (tempoOlharMs / 1000).toFixed(1).replace(".", ",");
+      var modoTexto = modoOlharOpcionalAtivo
+        ? "Olhar automático LIGADO (" + (tempoOlharMs / 1000).toFixed(1).replace(".", ",") + " s)"
+        : "Seleção por clique / controle (padrão seguro)";
       placa.setAttribute("placa-texto", {
         titulo: mensagem,
-        subtitulo:
-          "Ativações pelo olhar: " +
-          contagemOlhar +
-          "  •  Tempo configurado: " +
-          segundos +
-          " s"
+        subtitulo: modoTexto + "  •  Trocas: " + contagemEstacao1
       });
     }
 
-    function atualizarTempoOlhar(novoTempoMs) {
-      tempoOlharMs = novoTempoMs;
-      if (gazeCursorEl) {
-        gazeCursorEl.setAttribute("cursor", "fuseTimeout", tempoOlharMs);
-      }
-      var botoesTempo = [
-        { id: "e1-tempo-1000", ms: 1000 },
-        { id: "e1-tempo-1500", ms: 1500 },
-        { id: "e1-tempo-2000", ms: 2000 }
-      ];
-      for (var i = 0; i < botoesTempo.length; i++) {
-        var item = botoesTempo[i];
-        var el = document.getElementById(item.id);
-        if (!el) {
-          continue;
-        }
-        var ativo = item.ms === tempoOlharMs;
-        el.setAttribute("placa-texto", {
-          corFundo: ativo ? "#256f6d" : "#ffffff",
-          corTexto: ativo ? "#ffffff" : "#1d2d2c",
-          corSubtitulo: ativo ? "#d9eeec" : "#4a615f",
-          corBorda: ativo ? "#164947" : "#7fa5a2"
+    function atualizarBotaoModoOlhar() {
+      var btnModo = document.getElementById("e1-btn-modo-olhar");
+      if (btnModo) {
+        btnModo.setAttribute("placa-texto", {
+          titulo: modoOlharOpcionalAtivo ? "Olhar automático: LIGADO" : "Olhar automático: DESLIGADO",
+          subtitulo: modoOlharOpcionalAtivo
+            ? "Clique para voltar ao modo seguro"
+            : "Clique só se quiser testar olhar",
+          corFundo: modoOlharOpcionalAtivo ? "#b87a2c" : "#fbfdfc",
+          corTexto: modoOlharOpcionalAtivo ? "#ffffff" : "#172726",
+          corSubtitulo: modoOlharOpcionalAtivo ? "#fff3df" : "#435957",
+          corBorda: modoOlharOpcionalAtivo ? "#8a5718" : "#246a68"
         });
       }
-      atualizarStatusOlhar("Tempo de olhar ajustado");
+      configurarCursorOlhar(estacaoAtual === "estacao-1" && modoOlharOpcionalAtivo);
     }
 
     // --- ESTACAO 2: CONTROLES E MAOS ---
@@ -1071,7 +1369,7 @@
       if (placa) {
         placa.setAttribute("placa-texto", {
           titulo: "Última ação: " + detalhe,
-          subtitulo: "Origem: " + origem + "  •  Total de testes: " + contagemControles
+          subtitulo: "Origem: " + origem + "  •  Total: " + contagemControles
         });
       }
     }
@@ -1132,7 +1430,7 @@
         return;
       }
       if (!posicaoPinca) {
-        registrarEventoEstacao2(nomeMao, "Pinça detectada no ar");
+        registrarEventoEstacao2(nomeMao, "Pinça detectada");
         return;
       }
 
@@ -1157,7 +1455,7 @@
       }
 
       if (!tocouAlguma) {
-        registrarEventoEstacao2(nomeMao, "Pinça detectada (aproxime das esferas)");
+        registrarEventoEstacao2(nomeMao, "Pinça no ar (aproxime das esferas)");
       }
     }
 
@@ -1167,7 +1465,7 @@
       var placaStatus = document.getElementById("e3-placa-status");
       if (placaStatus) {
         placaStatus.setAttribute("placa-texto", {
-          titulo: "Posição atual: " + ponto.nome,
+          titulo: "Posição: " + ponto.nome,
           subtitulo:
             "Transição: " +
             (usarPiscadaSuave ? "Piscada suave" : "Corte direto") +
@@ -1186,14 +1484,14 @@
         var discoEl = document.getElementById(mapaPads[chave].disco);
         var placaEl = document.getElementById(mapaPads[chave].placa);
         if (discoEl) {
-          discoEl.setAttribute("material", "color", ativo ? "#256f6d" : "#8fb5b1");
+          discoEl.setAttribute("material", "color", ativo ? "#246a68" : "#98b8b3");
         }
         if (placaEl) {
           placaEl.setAttribute("placa-texto", {
-            corFundo: ativo ? "#256f6d" : "#ffffff",
-            corTexto: ativo ? "#ffffff" : "#1d2d2c",
-            corSubtitulo: ativo ? "#d9eeec" : "#4a615f",
-            corBorda: ativo ? "#164947" : "#256f6d"
+            corFundo: ativo ? "#246a68" : "#fbfdfc",
+            corTexto: ativo ? "#ffffff" : "#172726",
+            corSubtitulo: ativo ? "#d9eeec" : "#435957",
+            corBorda: ativo ? "#154745" : "#246a68"
           });
         }
       });
@@ -1202,7 +1500,7 @@
       if (btnTransicao) {
         btnTransicao.setAttribute("placa-texto", {
           titulo: usarPiscadaSuave ? "Piscada suave: LIGADA" : "Piscada suave: DESLIGADA",
-          subtitulo: "Toque para comparar conforto visual"
+          subtitulo: "Clique para comparar conforto"
         });
       }
     }
@@ -1220,32 +1518,32 @@
       });
     }
 
-    // --- ESTACAO 4: MIDIA 360 ---
+    // --- ESTACAO 4: MIDIA 360 HD ---
     function aplicarPanorama360(tipo) {
       if (!cachePanoramas[tipo]) {
         cachePanoramas[tipo] = gerarPanorama360(tipo);
       }
       panoramaAtual = tipo;
-      var meshSky = skyEl && skyEl.getObject3D("mesh");
-      if (meshSky && meshSky.material) {
-        meshSky.material.color.set("#ffffff");
-        meshSky.material.map = cachePanoramas[tipo];
-        meshSky.material.needsUpdate = true;
-      }
+      aplicarTexturaCeu(cachePanoramas[tipo]);
 
-      groundEl.setAttribute("visible", mostrarChao360);
-      anelChaoEl.setAttribute("visible", mostrarChao360);
+      if (pavilhaoEl) {
+        pavilhaoEl.setAttribute("visible", mostrarPavilhao360);
+      }
+      if (groundEl) {
+        groundEl.setAttribute("visible", mostrarPavilhao360);
+      }
 
       var placaStatus = document.getElementById("e4-placa-status");
       if (placaStatus) {
         placaStatus.setAttribute("placa-texto", {
-          titulo: "Mídia 360°: " + (nomesPanorama[tipo] || tipo),
-          subtitulo: "Olhe ao redor (360° completos) para avaliar imersão e nitidez"
+          titulo: nomesPanorama[tipo] || tipo,
+          subtitulo: "Arraste ou gire para explorar em 360° • Use 'Ocultar menu' para tela livre"
         });
       }
 
       var botoes360 = [
         { id: "e4-btn-serra", tipo: "serra" },
+        { id: "e4-btn-lago", tipo: "lago" },
         { id: "e4-btn-estrelas", tipo: "estrelas" },
         { id: "e4-btn-calibracao", tipo: "calibracao" }
       ];
@@ -1256,25 +1554,166 @@
         }
         var ativo = botoes360[i].tipo === tipo;
         el.setAttribute("placa-texto", {
-          corFundo: ativo ? "#256f6d" : "#ffffff",
-          corTexto: ativo ? "#ffffff" : "#1d2d2c",
-          corSubtitulo: ativo ? "#d9eeec" : "#4a615f",
-          corBorda: ativo ? "#164947" : "#256f6d"
+          corFundo: ativo ? "#246a68" : "#fbfdfc",
+          corTexto: ativo ? "#ffffff" : "#172726",
+          corSubtitulo: ativo ? "#d9eeec" : "#435957",
+          corBorda: ativo ? "#154745" : "#246a68"
         });
       }
 
       var btnChao = document.getElementById("e4-btn-chao");
       if (btnChao) {
         btnChao.setAttribute("placa-texto", {
-          titulo: mostrarChao360 ? "Chão de referência: VISÍVEL" : "Chão de referência: OCULTO",
-          subtitulo: "Toque para testar com ou sem apoio visual no chão"
+          titulo: mostrarPavilhao360 ? "Pavilhão: VISÍVEL" : "Pavilhão: OCULTO (360° livre)",
+          subtitulo: "Clique para alternar referência"
         });
       }
     }
 
+    // --- ESTACAO 6: SINCRONIZACAO REMOTA ---
+    function atualizarStatusSync(tipo, texto) {
+      if (hudSyncStatusEl) {
+        hudSyncStatusEl.textContent = "Sincronização: " + texto;
+        hudSyncStatusEl.style.color = tipo === "erro" ? "#9e2a2b" : "#1c625f";
+      }
+      var placa = document.getElementById("e6-placa-status");
+      if (placa) {
+        placa.setAttribute("placa-texto", {
+          titulo: "Estação 6 — Sincronização Remota",
+          subtitulo: texto,
+          corBorda: tipo === "erro" ? "#a34343" : "#246a68"
+        });
+      }
+    }
+
+    function aplicarRespiracaoRemota(modoResp) {
+      var esfera = document.getElementById("e6-esfera-respiracao");
+      var placaRitmo = document.getElementById("e6-placa-ritmo");
+      if (!esfera) {
+        return;
+      }
+      if (modoResp === "lenta") {
+        esfera.setAttribute(
+          "animation__resp",
+          "property: scale; from: 0.88 0.88 0.88; to: 1.28 1.28 1.28; dir: alternate; loop: true; dur: 5000; easing: easeInOutSine"
+        );
+        if (placaRitmo) {
+          placaRitmo.setAttribute("placa-texto", {
+            titulo: "Ritmo visual: Respiração lenta",
+            subtitulo: "Inspire ao expandir • Expire ao recolher"
+          });
+        }
+      } else {
+        esfera.removeAttribute("animation__resp");
+        esfera.setAttribute("scale", "1 1 1");
+        if (placaRitmo) {
+          placaRitmo.setAttribute("placa-texto", {
+            titulo: "Ritmo visual: Esfera parada",
+            subtitulo: "O facilitador comanda tudo pelo painel"
+          });
+        }
+      }
+    }
+
+    function aplicarEstadoRemoto(estado) {
+      if (!estado || typeof estado !== "object") {
+        return;
+      }
+      if (estado.comandoId && estado.comandoId === ultimoComandoRemotoId) {
+        return;
+      }
+      if (estado.comandoId) {
+        ultimoComandoRemotoId = estado.comandoId;
+      }
+
+      if (estado.ambiente) {
+        ambienteRemotoAtual = estado.ambiente;
+        var coresEsfera = {
+          padrao: "#2b7a78",
+          manha: "#65a387",
+          tarde: "#d49a5f",
+          noite: "#5282a6"
+        };
+        var esfera = document.getElementById("e6-esfera-respiracao");
+        if (esfera && coresEsfera[estado.ambiente]) {
+          esfera.setAttribute("material", "color", coresEsfera[estado.ambiente]);
+        }
+      }
+
+      if (estado.respiracao) {
+        aplicarRespiracaoRemota(estado.respiracao);
+      }
+
+      if (estado.mensagem) {
+        var placaMsg = document.getElementById("e6-placa-mensagem");
+        if (placaMsg) {
+          placaMsg.setAttribute("placa-texto", {
+            titulo: estado.mensagem,
+            subtitulo: estado.atualizadoEm
+              ? "Facilitador • " + estado.atualizadoEm
+              : "Comando recebido do facilitador"
+          });
+        }
+      }
+
+      if (estado.encerrar === true) {
+        encerrarSuavemente();
+        return;
+      }
+
+      if (estado.encerrar === false && overlayEl.classList.contains("active")) {
+        overlayEl.classList.remove("active");
+        overlayEl.classList.add("hidden");
+      }
+
+      if (estado.cena && estacoes[estado.cena] && estado.cena !== estacaoAtual) {
+        mostrarEstacao(estado.cena);
+      } else if (estacaoAtual === "estacao-6" && estado.ambiente) {
+        aplicarTemaAmbiente(estado.ambiente);
+      }
+    }
+
     // =========================================================================
-    // 7. LIGACAO DOS EVENTOS (HUD + HUB + ESTACOES 1 A 5 + CONSOLE VR)
+    // 8. LIGACAO DOS EVENTOS
     // =========================================================================
+    if (btnOcultarHudEl) {
+      btnOcultarHudEl.addEventListener("click", function () {
+        definirHudOculto(true);
+      });
+    }
+    if (btnMostrarHudEl) {
+      btnMostrarHudEl.addEventListener("click", function () {
+        definirHudOculto(false);
+      });
+    }
+    window.addEventListener("keydown", function (evt) {
+      if (evt.target && (evt.target.tagName === "INPUT" || evt.target.tagName === "TEXTAREA")) {
+        return;
+      }
+      if (evt.key === "h" || evt.key === "H") {
+        definirHudOculto(!hudOculto);
+      }
+    });
+
+    var btnOcultarConsole = document.getElementById("console-ocultar");
+    var btnMostrarConsole = document.getElementById("console-mostrar");
+    if (btnOcultarConsole) {
+      btnOcultarConsole.addEventListener("click", function () {
+        if (!podeAcionar()) {
+          return;
+        }
+        definirConsoleVrOculto(true);
+      });
+    }
+    if (btnMostrarConsole) {
+      btnMostrarConsole.addEventListener("click", function () {
+        if (!podeAcionar()) {
+          return;
+        }
+        definirConsoleVrOculto(false);
+      });
+    }
+
     var botoesHud = document.querySelectorAll("[data-nav-estacao]");
     for (var i = 0; i < botoesHud.length; i++) {
       botoesHud[i].addEventListener("click", function () {
@@ -1312,7 +1751,7 @@
       })(links3D[k]);
     }
 
-    // Estacao 1: ambientes e tempo de olhar
+    // Estacao 1: ambientes e botao opcional do olhar
     [
       { id: "e1-alvo-manha", tema: "manha" },
       { id: "e1-alvo-tarde", tema: "tarde" },
@@ -1324,28 +1763,28 @@
           if (!podeAcionar()) {
             return;
           }
-          contagemOlhar += 1;
+          contagemEstacao1 += 1;
           var tema = aplicarTemaAmbiente(item.tema);
-          atualizarStatusOlhar("Ambiente ativo: " + tema.nome);
+          atualizarStatusEstacao1("Ambiente ativo: " + tema.nome);
         });
       }
     });
 
-    [
-      { id: "e1-tempo-1000", ms: 1000 },
-      { id: "e1-tempo-1500", ms: 1500 },
-      { id: "e1-tempo-2000", ms: 2000 }
-    ].forEach(function (item) {
-      var el = document.getElementById(item.id);
-      if (el) {
-        el.addEventListener("click", function () {
-          if (!podeAcionar()) {
-            return;
-          }
-          atualizarTempoOlhar(item.ms);
-        });
-      }
-    });
+    var btnModoOlhar = document.getElementById("e1-btn-modo-olhar");
+    if (btnModoOlhar) {
+      btnModoOlhar.addEventListener("click", function () {
+        if (!podeAcionar()) {
+          return;
+        }
+        modoOlharOpcionalAtivo = !modoOlharOpcionalAtivo;
+        atualizarBotaoModoOlhar();
+        atualizarStatusEstacao1(
+          modoOlharOpcionalAtivo
+            ? "Teste pelo olhar ativado"
+            : "Seleção por clique / controle ativa"
+        );
+      });
+    }
 
     // Estacao 2: botoes laser/mouse + esferas + hand tracking
     [
@@ -1427,9 +1866,10 @@
       });
     }
 
-    // Estacao 4: selecao de panoramas 360 e piso de referencia
+    // Estacao 4: selecao de panoramas 360 e pavilhao de referencia
     [
       { id: "e4-btn-serra", tipo: "serra" },
+      { id: "e4-btn-lago", tipo: "lago" },
       { id: "e4-btn-estrelas", tipo: "estrelas" },
       { id: "e4-btn-calibracao", tipo: "calibracao" }
     ].forEach(function (item) {
@@ -1450,7 +1890,7 @@
         if (!podeAcionar()) {
           return;
         }
-        mostrarChao360 = !mostrarChao360;
+        mostrarPavilhao360 = !mostrarPavilhao360;
         aplicarPanorama360(panoramaAtual || "serra");
       });
     }
@@ -1487,7 +1927,7 @@
       });
     }
 
-    // Feedback visual do anel de olhar
+    // Feedback visual do anel de olhar (so aparece se o usuario ligar o teste na Estacao 1)
     if (gazeCursorEl) {
       gazeCursorEl.addEventListener("fusing", function () {
         gazeCursorEl.setAttribute("material", "color", "#e0a94f");
@@ -1501,109 +1941,6 @@
         gazeCursorEl.setAttribute("material", "color", "#1f5f5d");
         gazeCursorEl.setAttribute("scale", "1 1 1");
       });
-    }
-
-    // --- ESTACAO 6: SINCRONIZACAO REMOTA (PAINEL DO FACILITADOR) ---
-    function atualizarStatusSync(tipo, texto) {
-      if (hudSyncStatusEl) {
-        hudSyncStatusEl.textContent = "Sincronização: " + texto;
-        hudSyncStatusEl.style.color = tipo === "erro" ? "#9e2a2b" : "#1f6462";
-      }
-      var placa = document.getElementById("e6-placa-status");
-      if (placa) {
-        placa.setAttribute("placa-texto", {
-          titulo: "Estação 6 — Sincronização Remota",
-          subtitulo: texto,
-          corBorda: tipo === "erro" ? "#a34343" : "#256f6d"
-        });
-      }
-    }
-
-    function aplicarRespiracaoRemota(modoResp) {
-      var esfera = document.getElementById("e6-esfera-respiracao");
-      var placaRitmo = document.getElementById("e6-placa-ritmo");
-      if (!esfera) {
-        return;
-      }
-      if (modoResp === "lenta") {
-        esfera.setAttribute(
-          "animation__resp",
-          "property: scale; from: 0.88 0.88 0.88; to: 1.28 1.28 1.28; dir: alternate; loop: true; dur: 5000; easing: easeInOutSine"
-        );
-        if (placaRitmo) {
-          placaRitmo.setAttribute("placa-texto", {
-            titulo: "Ritmo visual: Respiração lenta",
-            subtitulo: "Inspire enquanto expande • Expire enquanto recolhe"
-          });
-        }
-      } else {
-        esfera.removeAttribute("animation__resp");
-        esfera.setAttribute("scale", "1 1 1");
-        if (placaRitmo) {
-          placaRitmo.setAttribute("placa-texto", {
-            titulo: "Ritmo visual: Esfera parada",
-            subtitulo: "Sem menus complexos — o facilitador comanda tudo"
-          });
-        }
-      }
-    }
-
-    function aplicarEstadoRemoto(estado) {
-      if (!estado || typeof estado !== "object") {
-        return;
-      }
-      if (estado.comandoId && estado.comandoId === ultimoComandoRemotoId) {
-        return;
-      }
-      if (estado.comandoId) {
-        ultimoComandoRemotoId = estado.comandoId;
-      }
-
-      if (estado.ambiente) {
-        ambienteRemotoAtual = estado.ambiente;
-        var coresEsfera = {
-          padrao: "#2b7a78",
-          manha: "#6ca88c",
-          tarde: "#d4a36a",
-          noite: "#5282a6"
-        };
-        var esfera = document.getElementById("e6-esfera-respiracao");
-        if (esfera && coresEsfera[estado.ambiente]) {
-          esfera.setAttribute("material", "color", coresEsfera[estado.ambiente]);
-        }
-      }
-
-      if (estado.respiracao) {
-        aplicarRespiracaoRemota(estado.respiracao);
-      }
-
-      if (estado.mensagem) {
-        var placaMsg = document.getElementById("e6-placa-mensagem");
-        if (placaMsg) {
-          placaMsg.setAttribute("placa-texto", {
-            titulo: estado.mensagem,
-            subtitulo: estado.atualizadoEm
-              ? "Comando do facilitador recebido às " + estado.atualizadoEm
-              : "Comando recebido do facilitador"
-          });
-        }
-      }
-
-      if (estado.encerrar === true) {
-        encerrarSuavemente();
-        return;
-      }
-
-      if (estado.encerrar === false && overlayEl.classList.contains("active")) {
-        overlayEl.classList.remove("active");
-        overlayEl.classList.add("hidden");
-      }
-
-      if (estado.cena && estacoes[estado.cena] && estado.cena !== estacaoAtual) {
-        mostrarEstacao(estado.cena);
-      } else if (estacaoAtual === "estacao-6" && estado.ambiente) {
-        aplicarTemaAmbiente(estado.ambiente);
-      }
     }
 
     // Encerramento suave
@@ -1645,13 +1982,18 @@
       });
     }
 
-    // Entrada e saida do modo VR
     if (sceneEl) {
       sceneEl.addEventListener("enter-vr", function () {
         hudEl.style.display = "none";
+        if (btnMostrarHudEl) {
+          btnMostrarHudEl.style.display = "none";
+        }
       });
       sceneEl.addEventListener("exit-vr", function () {
         hudEl.style.display = "block";
+        if (btnMostrarHudEl) {
+          btnMostrarHudEl.style.display = "";
+        }
       });
     }
 
@@ -1659,7 +2001,7 @@
     window.addEventListener("load", function () {
       if (window.AFRAME && AFRAME.version) {
         statusEl.textContent =
-          "A-Frame " + AFRAME.version + " pronto • Sandbox completo (6 estações ativas)";
+          "A-Frame " + AFRAME.version + " pronto • Interação segura por clique / controle";
         statusEl.classList.remove("error");
       } else {
         statusEl.textContent =
@@ -1667,8 +2009,10 @@
         statusEl.classList.add("error");
       }
 
+      atualizarBotaoModoOlhar();
       atualizarVisualLocomocao();
       atualizarVisualAudio();
+      definirConsoleVrOculto(false);
 
       var hashInicial = (window.location.hash || "").replace("#", "");
       mostrarEstacao(estacoes[hashInicial] ? hashInicial : "hub");

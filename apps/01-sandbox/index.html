@@ -8,38 +8,61 @@
   <script src="./sincronizacao.js"></script>
   <script src="./sandbox.js"></script>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #dce6e2;
+      background-color: #cbd8d5;
     }
 
     #hud {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      max-width: 700px;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 780px;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.94);
-      color: #1d2d2c;
-      border: 1px solid #cddbd7;
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 18px rgba(29, 45, 44, 0.08);
+      background: rgba(251, 253, 252, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #172726;
+      border: 1px solid rgba(36, 106, 104, 0.22);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 34px rgba(18, 36, 35, 0.14);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    #hud.oculto {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+
+    .hud-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     #hud h1 {
       margin: 0 0 4px;
-      font-size: 1.05rem;
+      font-size: 1.28rem;
+      letter-spacing: -0.01em;
     }
 
     .hud-status {
-      font-size: 0.82rem;
+      font-size: 0.94rem;
       font-weight: 600;
-      color: #1f6462;
-      margin-bottom: 10px;
+      color: #1c625f;
+      margin-bottom: 4px;
     }
 
     .hud-status.error {
@@ -47,60 +70,99 @@
     }
 
     .hud-dica {
-      margin: 0 0 10px;
-      font-size: 0.84rem;
-      color: #425755;
-      line-height: 1.4;
+      margin: 8px 0 12px;
+      font-size: 0.96rem;
+      color: #3c5250;
+      line-height: 1.45;
     }
 
     .hud-nav {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .hud-actions {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .hud-btn {
-      border: 1px solid #cddbd7;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.83rem;
+      border: 1px solid rgba(36, 106, 104, 0.24);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
-      background: #f2f6f5;
-      color: #1d2d2c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(242, 247, 246, 0.95);
+      color: #172726;
+      transition: background-color 0.18s ease, transform 0.12s ease;
     }
 
-    .hud-btn.active {
-      background: #256f6d;
-      border-color: #256f6d;
-      color: #ffffff;
+    .hud-btn:hover {
+      background: #e1eeec;
     }
 
+    .hud-btn.active,
     .hud-btn.primary {
-      background: #256f6d;
-      border-color: #256f6d;
+      background: #246a68;
+      border-color: #246a68;
       color: #ffffff;
     }
 
-    .hud-btn.disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .hud-btn.primary:hover {
+      background: #1b5452;
+    }
+
+    .hud-btn.subtle {
+      background: rgba(255, 255, 255, 0.85);
+      color: #2c4543;
+    }
+
+    #btn-mostrar-hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 12;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(23, 39, 38, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f4faf9;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+    }
+
+    #btn-mostrar-hud.visivel {
+      opacity: 0.78;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    #btn-mostrar-hud.visivel:hover {
+      opacity: 1;
+      background: rgba(36, 106, 104, 0.94);
     }
 
     #blink-overlay {
       position: fixed;
       inset: 0;
       z-index: 15;
-      background: #1c2f2e;
+      background: #182a29;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -114,14 +176,14 @@
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: #1c2f2e;
+      background: radial-gradient(circle at center, #223b3a 0%, #142322 100%);
       color: #eef5f3;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 28px;
       opacity: 1;
       pointer-events: none;
       transition: opacity 1.2s ease;
@@ -137,49 +199,61 @@
     }
 
     #fade-overlay h2 {
-      margin: 0 0 10px;
-      font-size: 1.4rem;
+      margin: 0 0 12px;
+      font-size: 1.7rem;
     }
 
     #fade-overlay p {
-      max-width: 460px;
-      margin: 0 0 20px;
-      color: #cfe0dc;
-      line-height: 1.5;
+      max-width: 520px;
+      margin: 0 0 24px;
+      font-size: 1.08rem;
+      color: #d4e4e0;
+      line-height: 1.55;
     }
   </style>
 </head>
 <body>
+  <button id="btn-mostrar-hud" type="button" title="Atalho: tecla H">Mostrar menu (H)</button>
+
   <div id="hud" role="region" aria-label="Controle do Sandbox">
-    <h1>01 — Sandbox de Validação (6 Estações)</h1>
-    <div id="status-aframe" class="hud-status">Carregando motor VR...</div>
-    <div id="hud-sync-status" class="hud-status" style="font-weight: 500; color: #425755; margin-top: -6px;">
-      Sincronização: preparando...
+    <div class="hud-topo">
+      <div>
+        <h1>Instituto Evoluir VR — Sandbox (6 Estações)</h1>
+        <div id="status-aframe" class="hud-status">Carregando motor VR...</div>
+        <div id="hud-sync-status" class="hud-status" style="font-weight: 500; color: #3c5250;">
+          Sincronização: preparando...
+        </div>
+      </div>
+      <button id="btn-ocultar-hud" class="hud-btn subtle" type="button" title="Atalho: tecla H">
+        Ocultar menu (H)
+      </button>
     </div>
+
     <p class="hud-dica">
-      <strong>No computador:</strong> arraste com o mouse para olhar em 360°, mire o pontinho por 1,5 s (ou clique) nos alvos e use fones na Estação 5.
-      <strong>No Quest 2:</strong> toque no botão <strong>VR</strong> no canto inferior direito.
+      <strong>Como usar:</strong> arraste para olhar em 360° e <strong>clique</strong> (mouse ou gatilho do controle no Quest 2) no que deseja acionar.
     </p>
+
     <div class="hud-nav" role="navigation" aria-label="Estações do Sandbox">
       <button class="hud-btn active" type="button" data-nav-estacao="hub">Hub</button>
-      <button class="hud-btn" type="button" data-nav-estacao="estacao-1">1. Olhar</button>
+      <button class="hud-btn" type="button" data-nav-estacao="estacao-1">1. Clima e Seleção</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-2">2. Controles e Mãos</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-3">3. Locomoção</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-4">4. Mídia 360°</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-5">5. Áudio 3D</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-6">6. Sincronização</button>
     </div>
+
     <div class="hud-actions">
-      <a class="hud-btn primary" href="./painel.html" target="_blank" rel="noopener">Abrir Painel do Facilitador</a>
+      <a class="hud-btn primary" href="./painel.html" target="_blank" rel="noopener">Painel do Facilitador</a>
       <button id="btn-encerrar" class="hud-btn" type="button">Encerramento suave</button>
-      <a class="hud-btn" href="../../index.html">Voltar ao portal</a>
+      <a class="hud-btn" href="../../index.html">Portal</a>
     </div>
   </div>
 
   <div id="blink-overlay" aria-hidden="true"></div>
 
   <div id="fade-overlay" aria-live="polite">
-    <h2 id="fade-title">Preparando Sandbox...</h2>
+    <h2 id="fade-title">Preparando ambiente...</h2>
     <p id="fade-text">
       Experiência projetada para uso sentado. Você pode fechar os olhos ou retirar os óculos a qualquer momento.
     </p>
@@ -196,166 +270,211 @@
     cursor="rayOrigin: mouse"
     raycaster="objects: .interativo"
     vr-mode-ui="enabled: true"
-    background="color: #dce6e2">
+    background="color: #9cb9c4">
 
-    <!-- Iluminacao estavel e confortavel -->
-    <a-entity id="luz-ambiente" light="type: ambient; color: #f4f7f6; intensity: 0.78"></a-entity>
-    <a-entity light="type: directional; color: #fff8ee; intensity: 0.60" position="2 4 3"></a-entity>
+    <!-- Iluminacao natural equilibrada -->
+    <a-entity id="luz-ambiente" light="type: ambient; color: #f8f7f2; intensity: 0.84"></a-entity>
+    <a-entity light="type: directional; color: #fff6e6; intensity: 0.68" position="4 7 4"></a-entity>
+    <a-entity light="type: hemisphere; color: #eef5f7; groundColor: #9e9c92; intensity: 0.35"></a-entity>
 
-    <!-- Ceu (usado tambem para panoramas 360 na Estacao 4) e chao de referencia -->
-    <a-sky id="ceu-ambiente" color="#dce6e2" radius="50"></a-sky>
+    <!-- Ceu atmosferico 360 (recebe degradê natural ou panoramas 360 na Estacao 4) -->
+    <a-sky id="ceu-ambiente" color="#ffffff" radius="52"></a-sky>
+
+    <!-- Chão de pedra travertino procedural (leve e organico) -->
     <a-circle
       id="chao-ambiente"
+      piso-santuario
       position="0 0 0"
       rotation="-90 0 0"
-      radius="18"
-      material="color: #c5d3ce; roughness: 1; metalness: 0">
+      radius="10.2"
+      material="color: #ffffff; roughness: 0.92; metalness: 0.02">
     </a-circle>
-    <a-ring
-      id="anel-chao-origem"
-      position="0 0.01 0"
-      rotation="-90 0 0"
-      radius-inner="2.0"
-      radius-outer="2.06"
-      material="color: #9cb5ae; roughness: 1">
-    </a-ring>
 
     <!-- ========================================================= -->
-    <!-- HUB: ENTRADA COM VISAO GERAL DAS 6 ESTACOES               -->
+    <!-- ARQUITETURA DO PAVILHAO SERENO (8 COLUNAS + PERGOLADO)    -->
+    <!-- ========================================================= -->
+    <a-entity id="arquitetura-pavilhao" visible="true">
+      <!-- Borda circular baixa de pedra travertino ao redor do pavilhao -->
+      <a-torus
+        position="0 0.16 0"
+        rotation="90 0 0"
+        radius="9.7"
+        radius-tubular="0.22"
+        segments-tubular="48"
+        material="color: #dfd9cc; roughness: 0.85">
+      </a-torus>
+
+      <!-- Anel superior de madeira clara (pergolado aberto ao ceu) -->
+      <a-torus
+        position="0 4.3 0"
+        rotation="90 0 0"
+        radius="9.5"
+        radius-tubular="0.14"
+        segments-tubular="48"
+        material="color: #8c6d52; roughness: 0.78">
+      </a-torus>
+
+      <!-- 8 colunas de madeira clara ao redor do perimetro (raio 9,5m) -->
+      <a-cylinder position="0 2.15 -9.5" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="6.72 2.15 -6.72" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="9.5 2.15 0" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="6.72 2.15 6.72" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="0 2.15 9.5" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="-6.72 2.15 6.72" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="-9.5 2.15 0" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+      <a-cylinder position="-6.72 2.15 -6.72" radius="0.14" height="4.3" material="color: #9b7a5e; roughness: 0.8"></a-cylinder>
+
+      <!-- Lanternas quentes suaves nas 4 diagonais -->
+      <a-sphere position="6.4 3.6 -6.4" radius="0.16" material="color: #fff3d6; emissive: #f4d394; emissiveIntensity: 0.65"></a-sphere>
+      <a-sphere position="-6.4 3.6 -6.4" radius="0.16" material="color: #fff3d6; emissive: #f4d394; emissiveIntensity: 0.65"></a-sphere>
+      <a-sphere position="6.4 3.6 6.4" radius="0.16" material="color: #fff3d6; emissive: #f4d394; emissiveIntensity: 0.65"></a-sphere>
+      <a-sphere position="-6.4 3.6 6.4" radius="0.16" material="color: #fff3d6; emissive: #f4d394; emissiveIntensity: 0.65"></a-sphere>
+
+      <!-- Vegetacao minimalista externa ao pavilhao (emoldurando a paisagem) -->
+      <a-entity position="-7.8 0 -8.2">
+        <a-cylinder position="0 0.7 0" radius="0.16" height="1.4" material="color: #6b5442; roughness: 0.9"></a-cylinder>
+        <a-cone position="0 2.3 0" radius-bottom="0.95" radius-top="0.06" height="2.4" material="color: #4b7462; roughness: 0.88"></a-cone>
+      </a-entity>
+      <a-entity position="7.8 0 -8.2">
+        <a-cylinder position="0 0.7 0" radius="0.16" height="1.4" material="color: #6b5442; roughness: 0.9"></a-cylinder>
+        <a-cone position="0 2.3 0" radius-bottom="0.95" radius-top="0.06" height="2.4" material="color: #4b7462; roughness: 0.88"></a-cone>
+      </a-entity>
+      <a-entity position="-10.8 0 -2.8">
+        <a-cylinder position="0 0.6 0" radius="0.14" height="1.2" material="color: #6b5442; roughness: 0.9"></a-cylinder>
+        <a-cone position="0 2.0 0" radius-bottom="0.82" radius-top="0.05" height="2.1" material="color: #5a8370; roughness: 0.88"></a-cone>
+      </a-entity>
+      <a-entity position="10.8 0 -2.8">
+        <a-cylinder position="0 0.6 0" radius="0.14" height="1.2" material="color: #6b5442; roughness: 0.9"></a-cylinder>
+        <a-cone position="0 2.0 0" radius-bottom="0.82" radius-top="0.05" height="2.1" material="color: #5a8370; roughness: 0.88"></a-cone>
+      </a-entity>
+    </a-entity>
+
+    <!-- ========================================================= -->
+    <!-- HUB: ENTRADA COM FONTES GRANDES E LEGIVEIS                -->
     <!-- ========================================================= -->
     <a-entity id="estacao-hub" position="0 0 0" visible="true">
       <a-entity
-        position="0 2.18 -2.4"
-        placa-texto="titulo: Sandbox — Instituto Evoluir VR; subtitulo: Todas as 6 estações prontas (olhe por 1,5 s ou clique em uma estação); largura: 2.35; altura: 0.50; tamanhoTitulo: 40; tamanhoSubtitulo: 24">
+        position="0 2.45 -2.65"
+        placa-texto="titulo: Instituto Evoluir — Sandbox VR; subtitulo: Clique em uma estação com o controle ou mouse; largura: 3.15; altura: 0.68; tamanhoTitulo: 60; tamanhoSubtitulo: 38">
       </a-entity>
 
       <!-- Linha superior: Estacoes 1, 2 e 3 -->
       <a-entity
         id="hub-card-e1"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="-0.95 1.50 -2.3"
-        rotation="0 12 0"
-        placa-texto="titulo: Estação 1 — Olhar; subtitulo: Seleção sem controles (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="-1.24 1.66 -2.55"
+        rotation="0 13 0"
+        placa-texto="titulo: 1. Clima e Seleção; subtitulo: Clique vs Olhar opcional; largura: 1.16; altura: 0.54; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="hub-card-e2"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 1.50 -2.4"
-        placa-texto="titulo: Estação 2 — Controles e Mãos; subtitulo: Laser Quest 2 e pinça (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
+        position="0 1.66 -2.70"
+        placa-texto="titulo: 2. Controles e Mãos; subtitulo: Laser Quest 2 e pinça; largura: 1.16; altura: 0.54; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="hub-card-e3"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0.95 1.50 -2.3"
-        rotation="0 -12 0"
-        placa-texto="titulo: Estação 3 — Locomoção; subtitulo: Teleporte com piscada (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
+        position="1.24 1.66 -2.55"
+        rotation="0 -13 0"
+        placa-texto="titulo: 3. Locomoção; subtitulo: Teleporte com piscada; largura: 1.16; altura: 0.54; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <!-- Linha inferior: Estacoes 4, 5 e 6 -->
       <a-entity
         id="hub-card-e4"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="-0.95 1.00 -2.3"
-        rotation="0 12 0"
-        placa-texto="titulo: Estação 4 — Mídia 360°; subtitulo: Panoramas e nitidez (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
+        position="-1.24 1.04 -2.55"
+        rotation="0 13 0"
+        placa-texto="titulo: 4. Mídia 360°; subtitulo: Serra, Lago e Estrelas; largura: 1.16; altura: 0.54; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="hub-card-e5"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 1.00 -2.4"
-        placa-texto="titulo: Estação 5 — Áudio 3D; subtitulo: Som espacial nos fones (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
+        position="0 1.04 -2.70"
+        placa-texto="titulo: 5. Áudio 3D; subtitulo: Som espacial nos fones; largura: 1.16; altura: 0.54; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="hub-card-e6"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0.95 1.00 -2.3"
-        rotation="0 -12 0"
-        placa-texto="titulo: Estação 6 — Sincronização; subtitulo: Painel do facilitador (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
+        position="1.24 1.04 -2.55"
+        rotation="0 -13 0"
+        placa-texto="titulo: 6. Sincronização; subtitulo: Painel do facilitador; largura: 1.16; altura: 0.54; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
     </a-entity>
 
     <!-- ========================================================= -->
-    <!-- ESTACAO 1: SELECAO PELO OLHAR (GAZE / FUSE)               -->
+    <!-- ESTACAO 1: CLIMA E COMPARACAO (CLIQUE PADRAO VS OLHAR)    -->
     <!-- ========================================================= -->
     <a-entity id="estacao-1" position="0 -50 0" visible="false">
       <a-entity
         id="e1-placa-status"
-        position="0 2.20 -2.4"
-        placa-texto="titulo: Estação 1 — Seleção pelo Olhar; subtitulo: Fixe o pontinho central em uma esfera por 1,5 s para mudar o ambiente; largura: 2.35; altura: 0.50; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 2.45 -2.65"
+        placa-texto="titulo: Estação 1 — Clima e Seleção; subtitulo: Seleção por clique / controle (padrão seguro) • Trocas: 0; largura: 3.15; altura: 0.66; tamanhoTitulo: 58; tamanhoSubtitulo: 36">
       </a-entity>
 
-      <a-entity position="-0.95 1.48 -2.25">
+      <!-- Manha Serena -->
+      <a-entity position="-1.18 1.56 -2.45">
         <a-sphere
           id="e1-alvo-manha"
           class="interativo gaze-alvo"
           realce-suave="escala: 1.12"
-          radius="0.24"
-          material="color: #7eb59b; roughness: 0.45">
+          radius="0.28"
+          material="color: #74b299; roughness: 0.35; metalness: 0.08">
         </a-sphere>
         <a-entity
-          position="0 -0.38 0"
-          placa-texto="titulo: Manhã Serena; subtitulo: Luz suave clara; largura: 0.72; altura: 0.28; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+          position="0 -0.48 0"
+          placa-texto="titulo: Manhã Serena; subtitulo: Luz suave clara; largura: 0.96; altura: 0.40; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
         </a-entity>
       </a-entity>
 
-      <a-entity position="0 1.48 -2.35">
+      <!-- Tarde Dourada -->
+      <a-entity position="0 1.56 -2.60">
         <a-sphere
           id="e1-alvo-tarde"
           class="interativo gaze-alvo"
           realce-suave="escala: 1.12"
-          radius="0.24"
-          material="color: #d4a36a; roughness: 0.45">
+          radius="0.28"
+          material="color: #d99c5e; roughness: 0.35; metalness: 0.08">
         </a-sphere>
         <a-entity
-          position="0 -0.38 0"
-          placa-texto="titulo: Tarde Dourada; subtitulo: Tom acolhedor; largura: 0.72; altura: 0.28; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+          position="0 -0.48 0"
+          placa-texto="titulo: Tarde Dourada; subtitulo: Tom acolhedor; largura: 0.96; altura: 0.40; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
         </a-entity>
       </a-entity>
 
-      <a-entity position="0.95 1.48 -2.25">
+      <!-- Noite Calma -->
+      <a-entity position="1.18 1.56 -2.45">
         <a-sphere
           id="e1-alvo-noite"
           class="interativo gaze-alvo"
           realce-suave="escala: 1.12"
-          radius="0.24"
-          material="color: #3f6785; roughness: 0.45">
+          radius="0.28"
+          material="color: #3d6b8e; roughness: 0.35; metalness: 0.08">
         </a-sphere>
         <a-entity
-          position="0 -0.38 0"
-          placa-texto="titulo: Noite Calma; subtitulo: Luz baixa serena; largura: 0.72; altura: 0.28; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+          position="0 -0.48 0"
+          placa-texto="titulo: Noite Calma; subtitulo: Céu estrelado; largura: 0.96; altura: 0.40; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
         </a-entity>
       </a-entity>
 
+      <!-- Botao opcional de comparacao do olhar (desligado por padrao — D-007) -->
       <a-entity
-        id="e1-tempo-1000"
-        class="interativo gaze-alvo"
+        id="e1-btn-modo-olhar"
+        class="interativo"
         realce-suave
-        position="-0.62 0.85 -2.25"
-        placa-texto="titulo: Tempo: 1,0 s; subtitulo: Mais rápido; corBorda: #7fa5a2; largura: 0.56; altura: 0.24; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
-      </a-entity>
-      <a-entity
-        id="e1-tempo-1500"
-        class="interativo gaze-alvo"
-        realce-suave
-        position="0 0.85 -2.25"
-        placa-texto="titulo: Tempo: 1,5 s; subtitulo: Padrão; corFundo: #256f6d; corTexto: #ffffff; corSubtitulo: #d9eeec; corBorda: #164947; largura: 0.56; altura: 0.24; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
-      </a-entity>
-      <a-entity
-        id="e1-tempo-2000"
-        class="interativo gaze-alvo"
-        realce-suave
-        position="0.62 0.85 -2.25"
-        placa-texto="titulo: Tempo: 2,0 s; subtitulo: Mais calmo; corBorda: #7fa5a2; largura: 0.56; altura: 0.24; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
+        position="0 0.72 -2.45"
+        placa-texto="titulo: Olhar automático: DESLIGADO; subtitulo: Clique só se quiser testar olhar; largura: 1.85; altura: 0.44; tamanhoTitulo: 48; tamanhoSubtitulo: 32">
       </a-entity>
     </a-entity>
 
@@ -365,15 +484,17 @@
     <a-entity id="estacao-2" position="0 -50 0" visible="false">
       <a-entity
         id="e2-placa-status"
-        position="0 2.25 -2.4"
-        placa-texto="titulo: Estação 2 — Controles e Mãos; subtitulo: Aponte o laser (ou clique) nos botões ou faça pinça nas esferas próximas; largura: 2.4; altura: 0.52; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 2.48 -2.65"
+        placa-texto="titulo: Estação 2 — Controles e Mãos; subtitulo: Clique nos botões com o laser/mouse ou faça pinça nas esferas; largura: 3.15; altura: 0.66; tamanhoTitulo: 56; tamanhoSubtitulo: 35">
       </a-entity>
 
+      <!-- Pedestal discreto + escultura central -->
+      <a-cylinder position="0 0.45 -2.60" radius="0.34" height="0.90" material="color: #ddd7ca; roughness: 0.82"></a-cylinder>
       <a-entity
         id="e2-escultura"
-        position="0 1.48 -2.35"
-        geometry="primitive: box; width: 0.52; height: 0.52; depth: 0.52"
-        material="color: #5c7fa3; roughness: 0.45; metalness: 0.05"
+        position="0 1.48 -2.60"
+        geometry="primitive: box; width: 0.54; height: 0.54; depth: 0.54"
+        material="color: #5078a1; roughness: 0.35; metalness: 0.1"
         animation="property: rotation; from: 15 0 0; to: 15 360 0; loop: true; dur: 14000; easing: linear">
       </a-entity>
 
@@ -381,302 +502,241 @@
         id="e2-btn-suave"
         class="interativo"
         realce-suave
-        position="-0.82 0.90 -2.2"
-        placa-texto="titulo: Suave; subtitulo: Esfera; largura: 0.68; altura: 0.30; tamanhoTitulo: 40; tamanhoSubtitulo: 26">
+        position="-1.05 0.96 -2.40"
+        rotation="0 10 0"
+        placa-texto="titulo: Suave; subtitulo: Esfera; largura: 0.92; altura: 0.42; tamanhoTitulo: 56; tamanhoSubtitulo: 36">
       </a-entity>
 
       <a-entity
         id="e2-btn-equilibrio"
         class="interativo"
         realce-suave
-        position="0 0.90 -2.25"
-        placa-texto="titulo: Equilíbrio; subtitulo: Cubo; largura: 0.68; altura: 0.30; tamanhoTitulo: 40; tamanhoSubtitulo: 26">
+        position="0 0.96 -2.46"
+        placa-texto="titulo: Equilíbrio; subtitulo: Cubo; largura: 0.92; altura: 0.42; tamanhoTitulo: 54; tamanhoSubtitulo: 36">
       </a-entity>
 
       <a-entity
         id="e2-btn-foco"
         class="interativo"
         realce-suave
-        position="0.82 0.90 -2.2"
-        placa-texto="titulo: Foco; subtitulo: Octaedro; largura: 0.68; altura: 0.30; tamanhoTitulo: 40; tamanhoSubtitulo: 26">
+        position="1.05 0.96 -2.40"
+        rotation="0 -10 0"
+        placa-texto="titulo: Foco; subtitulo: Octaedro; largura: 0.92; altura: 0.42; tamanhoTitulo: 56; tamanhoSubtitulo: 36">
       </a-entity>
 
+      <!-- 2 esferas ao alcance sentado (~0,58m) -->
       <a-sphere
         id="e2-esfera-mao-esq"
         class="interativo"
         realce-suave="escala: 1.15"
-        position="-0.24 1.08 -0.58"
-        radius="0.085"
-        material="color: #2b7a78; roughness: 0.35">
+        position="-0.26 1.12 -0.60"
+        radius="0.09"
+        material="color: #2b7a78; roughness: 0.30; metalness: 0.1">
       </a-sphere>
 
       <a-sphere
         id="e2-esfera-mao-dir"
         class="interativo"
         realce-suave="escala: 1.15"
-        position="0.24 1.08 -0.58"
-        radius="0.085"
-        material="color: #5c7fa3; roughness: 0.35">
+        position="0.26 1.12 -0.60"
+        radius="0.09"
+        material="color: #5078a1; roughness: 0.30; metalness: 0.1">
       </a-sphere>
 
       <a-entity
-        position="0 0.92 -0.62"
-        rotation="-25 0 0"
-        placa-texto="titulo: Alcance das mãos (pinça ou clique); subtitulo: Toque ou clique nas duas esferas acima; largura: 0.64; altura: 0.16; tamanhoTitulo: 32; tamanhoSubtitulo: 22">
+        position="0 0.93 -0.64"
+        rotation="-24 0 0"
+        placa-texto="titulo: Alcance das mãos; subtitulo: Pinça ou clique nas esferas acima; largura: 0.78; altura: 0.24; tamanhoTitulo: 48; tamanhoSubtitulo: 32">
       </a-entity>
     </a-entity>
 
     <!-- ========================================================= -->
-    <!-- ESTACAO 3: LOCOMOCAO CONFORTAVEL (TELEPORTE SEM ENJOO)    -->
+    <!-- ESTACAO 3: LOCOMOCAO CONFORTAVEL (JARDIM ZEN)             -->
     <!-- ========================================================= -->
     <a-entity id="estacao-3" position="0 -50 0" visible="false">
-      <!-- Placa principal visivel dos 3 pontos -->
       <a-entity
         id="e3-placa-status"
-        position="0 2.55 -3.6"
-        placa-texto="titulo: Posição atual: Ponto A — Centro; subtitulo: Transição: Piscada suave  •  Teleportes: 0; largura: 2.6; altura: 0.52; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 2.75 -3.9"
+        placa-texto="titulo: Posição: Ponto A — Centro; subtitulo: Transição: Piscada suave • Teleportes: 0; largura: 3.30; altura: 0.68; tamanhoTitulo: 58; tamanhoSubtitulo: 36">
       </a-entity>
 
-      <!-- Botao de comparacao: piscada suave vs corte direto -->
       <a-entity
         id="e3-btn-transicao"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 1.95 -3.6"
-        placa-texto="titulo: Piscada suave: LIGADA; subtitulo: Toque para comparar conforto visual; largura: 1.45; altura: 0.34; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
+        position="0 2.02 -3.9"
+        placa-texto="titulo: Piscada suave: LIGADA; subtitulo: Clique para comparar conforto; largura: 2.05; altura: 0.48; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
 
-      <!-- Referencias cenicas calmas para notar a mudanca de perspectiva -->
-      <a-cylinder position="0 0.75 -4.4" radius="0.32" height="1.5" material="color: #5b8b87; roughness: 0.7"></a-cylinder>
-      <a-sphere position="0 1.72 -4.4" radius="0.30" material="color: #d4a36a; roughness: 0.45"></a-sphere>
+      <!-- Espelho d'agua sereno + escultura central -->
+      <a-circle position="0 0.02 -4.7" rotation="-90 0 0" radius="1.45" material="color: #4f858d; roughness: 0.15; metalness: 0.25"></a-circle>
+      <a-torus position="0 0.08 -4.7" rotation="90 0 0" radius="1.48" radius-tubular="0.09" material="color: #dfd9cc; roughness: 0.85"></a-torus>
+      <a-cylinder position="0 0.70 -4.7" radius="0.28" height="1.4" material="color: #dfd9cc; roughness: 0.78"></a-cylinder>
+      <a-sphere position="0 1.65 -4.7" radius="0.30" material="color: #d9a060; roughness: 0.3; metalness: 0.18"></a-sphere>
 
-      <!-- Jardim geometrico a esquerda (perto do Ponto B) -->
-      <a-cylinder position="-4.1 0.55 -2.4" radius="0.16" height="1.1" material="color: #7d6854; roughness: 0.9"></a-cylinder>
-      <a-cone position="-4.1 1.55 -2.4" radius-bottom="0.65" radius-top="0.02" height="1.3" material="color: #4f7d69; roughness: 0.85"></a-cone>
-      <a-cylinder position="-3.4 0.45 -3.5" radius="0.13" height="0.9" material="color: #7d6854; roughness: 0.9"></a-cylinder>
-      <a-cone position="-3.4 1.25 -3.5" radius-bottom="0.52" radius-top="0.02" height="1.1" material="color: #62937d; roughness: 0.85"></a-cone>
+      <!-- Jardim esquerdo (Ponto B) -->
+      <a-cylinder position="-4.4 0.65 -2.6" radius="0.16" height="1.3" material="color: #705845; roughness: 0.9"></a-cylinder>
+      <a-cone position="-4.4 1.85 -2.6" radius-bottom="0.82" radius-top="0.04" height="1.7" material="color: #44725e; roughness: 0.85"></a-cone>
+      <a-cylinder position="-3.7 0.5 -3.8" radius="0.13" height="1.0" material="color: #705845; roughness: 0.9"></a-cylinder>
+      <a-cone position="-3.7 1.45 -3.8" radius-bottom="0.65" radius-top="0.04" height="1.4" material="color: #5a8974; roughness: 0.85"></a-cone>
 
-      <!-- Colunas calmas a direita (perto do Ponto C) -->
-      <a-box position="4.0 0.7 -2.4" width="0.55" height="1.4" depth="0.55" material="color: #859fb8; roughness: 0.6"></a-box>
-      <a-box position="3.4 0.45 -3.5" width="0.45" height="0.9" depth="0.45" material="color: #a3b9cc; roughness: 0.6"></a-box>
+      <!-- Lanternas de pedra direita (Ponto C) -->
+      <a-box position="4.2 0.75 -2.6" width="0.52" height="1.5" depth="0.52" material="color: #dad3c6; roughness: 0.72"></a-box>
+      <a-sphere position="4.2 1.68 -2.6" radius="0.20" material="color: #fff3d6; emissive: #f4d394; emissiveIntensity: 0.55"></a-sphere>
+      <a-box position="3.6 0.50 -3.8" width="0.44" height="1.0" depth="0.44" material="color: #c8c1b4; roughness: 0.72"></a-box>
 
-      <!-- Ponto A: Centro (0, 0, 0) -->
-      <a-cylinder
-        id="e3-pad-a"
-        class="interativo gaze-alvo"
-        position="0 0.02 0"
-        radius="0.48"
-        height="0.04"
-        material="color: #256f6d; roughness: 0.6">
-      </a-cylinder>
+      <!-- Ponto A: Centro -->
+      <a-cylinder id="e3-pad-a" class="interativo" position="0 0.025 0" radius="0.55" height="0.05" material="color: #246a68; roughness: 0.6"></a-cylinder>
       <a-entity
         id="e3-placa-a"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 1.05 -1.45"
-        placa-texto="titulo: Ponto A — Centro; subtitulo: Olhe ou clique para ir; corFundo: #256f6d; corTexto: #ffffff; corSubtitulo: #d9eeec; largura: 0.88; altura: 0.34; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 1.10 -1.60"
+        placa-texto="titulo: Ponto A — Centro; subtitulo: Clique para ir; corFundo: #246a68; corTexto: #ffffff; corSubtitulo: #d9eeec; largura: 1.18; altura: 0.46; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
-      <!-- Ponto B: Jardim Esquerdo (-2.3, 0, -1.2) -->
-      <a-cylinder
-        id="e3-pad-b"
-        class="interativo gaze-alvo"
-        position="-2.3 0.02 -1.2"
-        radius="0.48"
-        height="0.04"
-        material="color: #8fb5b1; roughness: 0.6">
-      </a-cylinder>
+      <!-- Ponto B: Jardim -->
+      <a-cylinder id="e3-pad-b" class="interativo" position="-2.5 0.025 -1.3" radius="0.55" height="0.05" material="color: #98b8b3; roughness: 0.6"></a-cylinder>
       <a-entity
         id="e3-placa-b"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="-2.3 1.05 -2.2"
-        rotation="0 25 0"
-        placa-texto="titulo: Ponto B — Jardim; subtitulo: Lado esquerdo; largura: 0.88; altura: 0.34; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="-2.5 1.10 -2.45"
+        rotation="0 24 0"
+        placa-texto="titulo: Ponto B — Jardim; subtitulo: Lado esquerdo; largura: 1.18; altura: 0.46; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
-      <!-- Ponto C: Mirante Direito (2.3, 0, -1.2) -->
-      <a-cylinder
-        id="e3-pad-c"
-        class="interativo gaze-alvo"
-        position="2.3 0.02 -1.2"
-        radius="0.48"
-        height="0.04"
-        material="color: #8fb5b1; roughness: 0.6">
-      </a-cylinder>
+      <!-- Ponto C: Mirante -->
+      <a-cylinder id="e3-pad-c" class="interativo" position="2.5 0.025 -1.3" radius="0.55" height="0.05" material="color: #98b8b3; roughness: 0.6"></a-cylinder>
       <a-entity
         id="e3-placa-c"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="2.3 1.05 -2.2"
-        rotation="0 -25 0"
-        placa-texto="titulo: Ponto C — Mirante; subtitulo: Lado direito; largura: 0.88; altura: 0.34; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="2.5 1.10 -2.45"
+        rotation="0 -24 0"
+        placa-texto="titulo: Ponto C — Mirante; subtitulo: Lado direito; largura: 1.18; altura: 0.46; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
     </a-entity>
 
     <!-- ========================================================= -->
-    <!-- ESTACAO 4: MIDIA 360 (PANORAMAS E CALIBRACAO DE NITIDEZ)  -->
+    <!-- ESTACAO 4: MIDIA 360 HD (4 AMBIENTES)                     -->
     <!-- ========================================================= -->
     <a-entity id="estacao-4" position="0 -50 0" visible="false">
       <a-entity
         id="e4-placa-status"
-        position="0 2.15 -2.4"
-        placa-texto="titulo: Mídia 360°: Amanhecer na Serra 360°; subtitulo: Olhe ao redor (360° completos) para avaliar imersão e nitidez; largura: 2.35; altura: 0.50; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 2.45 -2.65"
+        placa-texto="titulo: Amanhecer na Serra 360°; subtitulo: Arraste ou gire para explorar em 360° • Use 'Ocultar menu' para tela livre; largura: 3.25; altura: 0.66; tamanhoTitulo: 58; tamanhoSubtitulo: 34">
+      </a-entity>
+
+      <!-- 2x2 botoes grandes e legiveis -->
+      <a-entity
+        id="e4-btn-serra"
+        class="interativo"
+        realce-suave
+        position="-0.68 1.66 -2.55"
+        rotation="0 8 0"
+        placa-texto="titulo: Serra 360°; subtitulo: Amanhecer nas montanhas; corFundo: #246a68; corTexto: #ffffff; corSubtitulo: #d9eeec; largura: 1.22; altura: 0.48; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
-        id="e4-btn-serra"
-        class="interativo gaze-alvo"
+        id="e4-btn-lago"
+        class="interativo"
         realce-suave
-        position="-0.85 1.45 -2.25"
-        rotation="0 10 0"
-        placa-texto="titulo: Serra 360°; subtitulo: Amanhecer calmo; corFundo: #256f6d; corTexto: #ffffff; corSubtitulo: #d9eeec; largura: 0.78; altura: 0.36; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0.68 1.66 -2.55"
+        rotation="0 -8 0"
+        placa-texto="titulo: Lago 360°; subtitulo: Entardecer sereno; largura: 1.22; altura: 0.48; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e4-btn-estrelas"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 1.45 -2.35"
-        placa-texto="titulo: Estrelas 360°; subtitulo: Céu noturno estável; largura: 0.78; altura: 0.36; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="-0.68 1.08 -2.55"
+        rotation="0 8 0"
+        placa-texto="titulo: Estrelas 360°; subtitulo: Céu noturno calmo; largura: 1.22; altura: 0.48; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e4-btn-calibracao"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0.85 1.45 -2.25"
-        rotation="0 -10 0"
-        placa-texto="titulo: Grade 360°; subtitulo: Teste de nitidez; largura: 0.78; altura: 0.36; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0.68 1.08 -2.55"
+        rotation="0 -8 0"
+        placa-texto="titulo: Grade 360°; subtitulo: Nitidez das lentes; largura: 1.22; altura: 0.48; tamanhoTitulo: 54; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e4-btn-chao"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 0.96 -2.25"
-        placa-texto="titulo: Chão de referência: VISÍVEL; subtitulo: Toque para testar com ou sem apoio visual no chão; largura: 1.45; altura: 0.32; tamanhoTitulo: 34; tamanhoSubtitulo: 22">
+        position="0 0.56 -2.55"
+        placa-texto="titulo: Pavilhão: OCULTO (360° livre); subtitulo: Clique para alternar referência; largura: 1.95; altura: 0.42; tamanhoTitulo: 48; tamanhoSubtitulo: 32">
       </a-entity>
     </a-entity>
 
     <!-- ========================================================= -->
-    <!-- ESTACAO 5: AUDIO ESPACIAL 3D (HRTF — FONES AUDIO-TECHNICA)-->
+    <!-- ESTACAO 5: AUDIO ESPACIAL 3D (HRTF — AUDIO-TECHNICA)      -->
     <!-- ========================================================= -->
     <a-entity id="estacao-5" position="0 -50 0" visible="false">
       <a-entity
         id="e5-placa-status"
-        position="0 2.15 -2.4"
-        placa-texto="titulo: Estação 5 — Áudio Espacial 3D (HRTF); subtitulo: Use fones e clique/olhe nas fontes ao redor (esquerda, direita e atrás); largura: 2.4; altura: 0.50; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 2.45 -2.65"
+        placa-texto="titulo: Estação 5 — Áudio Espacial 3D; subtitulo: Use fones e clique nas fontes ao redor (esquerda, direita e atrás); largura: 3.25; altura: 0.66; tamanhoTitulo: 58; tamanhoSubtitulo: 34">
       </a-entity>
 
-      <!-- Painel frontal rapido para ligar/desligar cada fonte sem precisar virar -->
       <a-entity
         id="e5-btn-tigela"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="-0.88 1.46 -2.25"
-        rotation="0 10 0"
-        placa-texto="titulo: Tigela (Esquerda); subtitulo: Silenciado (toque para ouvir); largura: 0.80; altura: 0.36; tamanhoTitulo: 34; tamanhoSubtitulo: 22">
+        position="-1.18 1.56 -2.50"
+        rotation="0 12 0"
+        placa-texto="titulo: Tigela (Esq.); subtitulo: Clique para ouvir; largura: 1.08; altura: 0.48; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e5-btn-sino"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 1.46 -2.35"
-        placa-texto="titulo: Sino (Direita); subtitulo: Silenciado (toque para ouvir); largura: 0.80; altura: 0.36; tamanhoTitulo: 34; tamanhoSubtitulo: 22">
+        position="0 1.56 -2.62"
+        placa-texto="titulo: Sino (Dir.); subtitulo: Clique para ouvir; largura: 1.08; altura: 0.48; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e5-btn-brisa"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0.88 1.46 -2.25"
-        rotation="0 -10 0"
-        placa-texto="titulo: Brisa (Atrás); subtitulo: Silenciado (toque para ouvir); largura: 0.80; altura: 0.36; tamanhoTitulo: 34; tamanhoSubtitulo: 22">
+        position="1.18 1.56 -2.50"
+        rotation="0 -12 0"
+        placa-texto="titulo: Brisa (Atrás); subtitulo: Clique para ouvir; largura: 1.08; altura: 0.48; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e5-btn-silenciar"
-        class="interativo gaze-alvo"
+        class="interativo"
         realce-suave
-        position="0 0.96 -2.25"
-        placa-texto="titulo: Silenciar tudo; subtitulo: Pausa imediata de todos os sons; corFundo: #f6e7e7; corBorda: #a34343; corTexto: #6e2222; corSubtitulo: #7d4040; largura: 1.25; altura: 0.32; tamanhoTitulo: 36; tamanhoSubtitulo: 22">
+        position="0 0.94 -2.55"
+        placa-texto="titulo: Silenciar tudo; subtitulo: Pausa imediata de todos os sons; corFundo: #faeaea; corBorda: #a34343; corTexto: #6e2222; corSubtitulo: #7d4040; largura: 1.75; altura: 0.44; tamanhoTitulo: 52; tamanhoSubtitulo: 32">
       </a-entity>
 
-      <!-- Fonte 3D real a ESQUERDA (-2.2, 1.35, -0.6) -->
-      <a-entity position="-2.2 1.35 -0.6">
-        <a-sphere
-          id="e5-esfera-tigela"
-          class="interativo gaze-alvo"
-          realce-suave="escala: 1.12"
-          radius="0.22"
-          material="color: #2b7a78; roughness: 0.4">
-        </a-sphere>
-        <a-ring
-          id="e5-halo-tigela"
-          visible="false"
-          rotation="0 75 0"
-          radius-inner="0.28"
-          radius-outer="0.34"
-          material="color: #e0a94f; side: double; shader: flat"
-          animation="property: scale; from: 0.95 0.95 0.95; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine">
-        </a-ring>
-        <a-entity
-          position="0 -0.36 0"
-          rotation="0 75 0"
-          placa-texto="titulo: Tigela Sonora; subtitulo: Fonte à esquerda; largura: 0.72; altura: 0.26; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
-        </a-entity>
+      <!-- Fonte 3D real a ESQUERDA -->
+      <a-entity position="-2.4 1.35 -0.6">
+        <a-sphere id="e5-esfera-tigela" class="interativo" realce-suave="escala: 1.12" radius="0.25" material="color: #2b7a78; roughness: 0.35"></a-sphere>
+        <a-ring id="e5-halo-tigela" visible="false" rotation="0 75 0" radius-inner="0.31" radius-outer="0.38" material="color: #e0a94f; side: double; shader: flat" animation="property: scale; from: 0.95 0.95 0.95; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine"></a-ring>
+        <a-entity position="0 -0.46 0" rotation="0 75 0" placa-texto="titulo: Tigela Sonora; subtitulo: Esquerda; largura: 1.02; altura: 0.38; tamanhoTitulo: 54; tamanhoSubtitulo: 36"></a-entity>
       </a-entity>
 
-      <!-- Fonte 3D real a DIREITA (+2.2, 1.35, -0.6) -->
-      <a-entity position="2.2 1.35 -0.6">
-        <a-sphere
-          id="e5-esfera-sino"
-          class="interativo gaze-alvo"
-          realce-suave="escala: 1.12"
-          radius="0.22"
-          material="color: #d4a36a; roughness: 0.4">
-        </a-sphere>
-        <a-ring
-          id="e5-halo-sino"
-          visible="false"
-          rotation="0 -75 0"
-          radius-inner="0.28"
-          radius-outer="0.34"
-          material="color: #e0a94f; side: double; shader: flat"
-          animation="property: scale; from: 0.95 0.95 0.95; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine">
-        </a-ring>
-        <a-entity
-          position="0 -0.36 0"
-          rotation="0 -75 0"
-          placa-texto="titulo: Sino Suave; subtitulo: Fonte à direita; largura: 0.72; altura: 0.26; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
-        </a-entity>
+      <!-- Fonte 3D real a DIREITA -->
+      <a-entity position="2.4 1.35 -0.6">
+        <a-sphere id="e5-esfera-sino" class="interativo" realce-suave="escala: 1.12" radius="0.25" material="color: #d49a5f; roughness: 0.35"></a-sphere>
+        <a-ring id="e5-halo-sino" visible="false" rotation="0 -75 0" radius-inner="0.31" radius-outer="0.38" material="color: #e0a94f; side: double; shader: flat" animation="property: scale; from: 0.95 0.95 0.95; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine"></a-ring>
+        <a-entity position="0 -0.46 0" rotation="0 -75 0" placa-texto="titulo: Sino Suave; subtitulo: Direita; largura: 1.02; altura: 0.38; tamanhoTitulo: 54; tamanhoSubtitulo: 36"></a-entity>
       </a-entity>
 
-      <!-- Fonte 3D real ATRAS (0, 1.45, +2.0) -->
-      <a-entity position="0 1.45 2.0">
-        <a-sphere
-          id="e5-esfera-brisa"
-          class="interativo gaze-alvo"
-          realce-suave="escala: 1.12"
-          radius="0.22"
-          material="color: #5c7fa3; roughness: 0.4">
-        </a-sphere>
-        <a-ring
-          id="e5-halo-brisa"
-          visible="false"
-          rotation="0 180 0"
-          radius-inner="0.28"
-          radius-outer="0.34"
-          material="color: #e0a94f; side: double; shader: flat"
-          animation="property: scale; from: 0.95 0.95 0.95; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine">
-        </a-ring>
-        <a-entity
-          position="0 -0.36 0"
-          rotation="0 180 0"
-          placa-texto="titulo: Brisa Suave; subtitulo: Fonte atrás de você; largura: 0.72; altura: 0.26; tamanhoTitulo: 36; tamanhoSubtitulo: 24">
-        </a-entity>
+      <!-- Fonte 3D real ATRAS -->
+      <a-entity position="0 1.45 2.2">
+        <a-sphere id="e5-esfera-brisa" class="interativo" realce-suave="escala: 1.12" radius="0.25" material="color: #5078a1; roughness: 0.35"></a-sphere>
+        <a-ring id="e5-halo-brisa" visible="false" rotation="0 180 0" radius-inner="0.31" radius-outer="0.38" material="color: #e0a94f; side: double; shader: flat" animation="property: scale; from: 0.95 0.95 0.95; to: 1.18 1.18 1.18; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine"></a-ring>
+        <a-entity position="0 -0.46 0" rotation="0 180 0" placa-texto="titulo: Brisa Suave; subtitulo: Atrás de você; largura: 1.02; altura: 0.38; tamanhoTitulo: 54; tamanhoSubtitulo: 36"></a-entity>
       </a-entity>
     </a-entity>
 
@@ -686,33 +746,32 @@
     <a-entity id="estacao-6" position="0 -50 0" visible="false">
       <a-entity
         id="e6-placa-status"
-        position="0 2.30 -2.45"
-        placa-texto="titulo: Estação 6 — Sincronização Remota; subtitulo: Aguardando conexão com o Painel do Facilitador...; largura: 2.45; altura: 0.46; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+        position="0 2.52 -2.65"
+        placa-texto="titulo: Estação 6 — Sincronização Remota; subtitulo: Aguardando conexão com o Painel do Facilitador...; largura: 3.25; altura: 0.62; tamanhoTitulo: 56; tamanhoSubtitulo: 34">
       </a-entity>
 
       <a-entity
         id="e6-placa-mensagem"
-        position="0 1.78 -2.45"
-        placa-texto="titulo: Aguardando comando do facilitador.; subtitulo: Abra o Painel do Facilitador no celular, tablet ou outra aba; corFundo: #f7fbfa; corBorda: #5d9a96; largura: 2.35; altura: 0.44; tamanhoTitulo: 34; tamanhoSubtitulo: 22">
+        position="0 1.88 -2.65"
+        placa-texto="titulo: Aguardando comando do facilitador.; subtitulo: Use o Painel no celular, tablet ou computador; corFundo: #f6fbfa; corBorda: #4d918d; largura: 3.10; altura: 0.60; tamanhoTitulo: 52; tamanhoSubtitulo: 34">
       </a-entity>
 
-      <!-- Esfera guia de respiracao controlada pelo facilitador -->
       <a-sphere
         id="e6-esfera-respiracao"
-        position="0 1.18 -2.30"
-        radius="0.27"
-        material="color: #2b7a78; roughness: 0.4; metalness: 0.05">
+        position="0 1.20 -2.45"
+        radius="0.30"
+        material="color: #2b7a78; roughness: 0.32; metalness: 0.08">
       </a-sphere>
 
       <a-entity
         id="e6-placa-ritmo"
-        position="0 0.78 -2.30"
-        placa-texto="titulo: Ritmo visual: Esfera parada; subtitulo: Sem menus complexos — o facilitador comanda tudo; largura: 1.50; altura: 0.28; tamanhoTitulo: 32; tamanhoSubtitulo: 22">
+        position="0 0.72 -2.45"
+        placa-texto="titulo: Ritmo visual: Esfera parada; subtitulo: O facilitador comanda tudo pelo painel; largura: 2.05; altura: 0.40; tamanhoTitulo: 48; tamanhoSubtitulo: 32">
       </a-entity>
     </a-entity>
 
     <!-- ========================================================= -->
-    <!-- RIG SENTADO: CAMERA + CONSOLE VR + CONTROLES + MAOS       -->
+    <!-- RIG SENTADO: CAMERA + CONSOLE VR RETRATIL + CONTROLES     -->
     <!-- ========================================================= -->
     <a-entity id="rig" position="0 0 0">
       <a-camera
@@ -720,110 +779,64 @@
         ouvinte-espacial
         look-controls="reverseMouseDrag: false"
         wasd-controls="acceleration: 15">
+        <!-- Desligado por padrao (D-007); so aparece se o usuario ligar o teste opcional na Estacao 1 -->
         <a-entity
           id="cursor-olhar"
-          cursor="fuse: true; fuseTimeout: 1500"
-          raycaster="objects: .gaze-alvo; far: 14"
+          visible="false"
+          cursor="fuse: false; fuseTimeout: 1500"
+          raycaster="enabled: false; objects: .gaze-alvo; far: 14"
           position="0 0 -1.1"
           geometry="primitive: ring; radiusInner: 0.011; radiusOuter: 0.018"
           material="color: #1f5f5d; shader: flat; opacity: 0.9">
         </a-entity>
 
-        <!-- Esfera interna de piscada suave para funcionar tambem em VR no Quest 2 -->
         <a-sphere
           id="vr-blink-sphere"
           visible="false"
           radius="0.35"
-          material="color: #1c2f2e; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
+          material="color: #182a29; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
         </a-sphere>
       </a-camera>
 
-      <!-- Console fixo ao rig (acompanha o participante no teleporte) -->
-      <a-entity id="console-vr" position="0 0.44 -1.62" rotation="-28 0 0">
-        <!-- Linha 1: Hub, 1. Olhar, 2. Maos, 3. Locomocao -->
-        <a-entity
-          id="console-hub"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="-0.69 0.12 0"
-          placa-texto="titulo: Hub; corFundo: #256f6d; corTexto: #ffffff; corBorda: #164947; largura: 0.42; altura: 0.19; tamanhoTitulo: 40">
-        </a-entity>
-        <a-entity
-          id="console-e1"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="-0.23 0.12 0"
-          placa-texto="titulo: 1. Olhar; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
-        </a-entity>
-        <a-entity
-          id="console-e2"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="0.23 0.12 0"
-          placa-texto="titulo: 2. Mãos; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
-        </a-entity>
-        <a-entity
-          id="console-e3"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="0.69 0.12 0"
-          placa-texto="titulo: 3. Telep.; largura: 0.42; altura: 0.19; tamanhoTitulo: 36">
+      <!-- Console VR inferior (com opcao de ocultar para tela 100% livre no Quest 2) -->
+      <a-entity id="console-vr" position="0 0.34 -1.80" rotation="-28 0 0">
+        <a-entity id="console-expandido" position="0 0 0" visible="true">
+          <!-- Linha 1: Hub, 1. Clima, 2. Maos, 3. Telep. -->
+          <a-entity id="console-hub" class="interativo" realce-suave position="-0.87 0.14 0" placa-texto="titulo: Hub; corFundo: #246a68; corTexto: #ffffff; corBorda: #154745; largura: 0.54; altura: 0.24; tamanhoTitulo: 58; faixaTopo: false"></a-entity>
+          <a-entity id="console-e1" class="interativo" realce-suave position="-0.29 0.14 0" placa-texto="titulo: 1. Clima; largura: 0.54; altura: 0.24; tamanhoTitulo: 54; faixaTopo: false"></a-entity>
+          <a-entity id="console-e2" class="interativo" realce-suave position="0.29 0.14 0" placa-texto="titulo: 2. Mãos; largura: 0.54; altura: 0.24; tamanhoTitulo: 54; faixaTopo: false"></a-entity>
+          <a-entity id="console-e3" class="interativo" realce-suave position="0.87 0.14 0" placa-texto="titulo: 3. Telep.; largura: 0.54; altura: 0.24; tamanhoTitulo: 52; faixaTopo: false"></a-entity>
+
+          <!-- Linha 2: 4. 360, 5. Audio, 6. Sinc., Ocultar / Encerrar -->
+          <a-entity id="console-e4" class="interativo" realce-suave position="-1.16 -0.14 0" placa-texto="titulo: 4. 360°; largura: 0.54; altura: 0.24; tamanhoTitulo: 54; faixaTopo: false"></a-entity>
+          <a-entity id="console-e5" class="interativo" realce-suave position="-0.58 -0.14 0" placa-texto="titulo: 5. Áudio; largura: 0.54; altura: 0.24; tamanhoTitulo: 52; faixaTopo: false"></a-entity>
+          <a-entity id="console-e6" class="interativo" realce-suave position="0 -0.14 0" placa-texto="titulo: 6. Sinc.; largura: 0.54; altura: 0.24; tamanhoTitulo: 54; faixaTopo: false"></a-entity>
+          <a-entity id="console-ocultar" class="interativo" realce-suave position="0.58 -0.14 0" placa-texto="titulo: Ocultar; corFundo: #edf2f1; corBorda: #5d7875; corTexto: #2a403e; largura: 0.54; altura: 0.24; tamanhoTitulo: 52; faixaTopo: false"></a-entity>
+          <a-entity id="console-encerrar" class="interativo" realce-suave position="1.16 -0.14 0" placa-texto="titulo: Encerrar; corFundo: #faeaea; corBorda: #a34343; corTexto: #6e2222; largura: 0.54; altura: 0.24; tamanhoTitulo: 50; faixaTopo: false"></a-entity>
         </a-entity>
 
-        <!-- Linha 2: 4. 360, 5. Audio 3D, 6. Sinc., Encerrar -->
-        <a-entity
-          id="console-e4"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="-0.69 -0.11 0"
-          placa-texto="titulo: 4. 360°; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
-        </a-entity>
-        <a-entity
-          id="console-e5"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="-0.23 -0.11 0"
-          placa-texto="titulo: 5. Áudio; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
-        </a-entity>
-        <a-entity
-          id="console-e6"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="0.23 -0.11 0"
-          placa-texto="titulo: 6. Sinc.; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
-        </a-entity>
-        <a-entity
-          id="console-encerrar"
-          class="interativo gaze-alvo"
-          realce-suave
-          position="0.69 -0.11 0"
-          placa-texto="titulo: Encerrar; corFundo: #f6e7e7; corBorda: #a34343; corTexto: #6e2222; largura: 0.42; altura: 0.19; tamanhoTitulo: 36">
+        <a-entity id="console-minimizado" position="0 -50 0" visible="false">
+          <a-entity id="console-mostrar" class="interativo" realce-suave position="0 0 0" placa-texto="titulo: Mostrar menu; corFundo: #246a68; corTexto: #ffffff; corBorda: #154745; largura: 0.86; altura: 0.24; tamanhoTitulo: 52; faixaTopo: false"></a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- Controles do Meta Quest 2 com laser -->
+      <!-- Controles do Meta Quest 2 com laser (interacao padrao D-007) -->
       <a-entity
         id="laser-left"
         laser-controls="hand: left"
-        raycaster="objects: .interativo; far: 14"
-        line="color: #256f6d; opacity: 0.85">
+        raycaster="objects: .interativo; far: 16"
+        line="color: #246a68; opacity: 0.9">
       </a-entity>
       <a-entity
         id="laser-right"
         laser-controls="hand: right"
-        raycaster="objects: .interativo; far: 14"
-        line="color: #256f6d; opacity: 0.85">
+        raycaster="objects: .interativo; far: 16"
+        line="color: #246a68; opacity: 0.9">
       </a-entity>
 
       <!-- Rastreamento de maos nativo do Meta Quest 2 -->
-      <a-entity
-        id="hand-left"
-        hand-tracking-controls="hand: left; modelColor: #4f9b98">
-      </a-entity>
-      <a-entity
-        id="hand-right"
-        hand-tracking-controls="hand: right; modelColor: #4f9b98">
-      </a-entity>
+      <a-entity id="hand-left" hand-tracking-controls="hand: left; modelColor: #4f9b98"></a-entity>
+      <a-entity id="hand-right" hand-tracking-controls="hand: right; modelColor: #4f9b98"></a-entity>
     </a-entity>
   </a-scene>
 </body>
