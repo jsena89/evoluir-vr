@@ -3,9 +3,15 @@
 (function () {
   "use strict";
 
-  var NIVEL_AGUA = -0.58;
-  var RAIO_JOGADOR = 0.34;
-  var DISTANCIA_PASSO = 0.72;
+  var NIVEL_AGUA = -0.52;
+  var RAIO_JOGADOR = 0.36;
+  var DISTANCIA_PASSO = 0.68;
+
+  // Limites internos das paredes do santuario fechado (27m x 28m)
+  var MURO_OESTE = -13.5;
+  var MURO_LESTE = 13.5;
+  var MURO_NORTE = -15.5;
+  var MURO_SUL = 12.5;
 
   // =========================================================================
   // 1. RUIDO DETERMINISTICO (fBm) E GERADOR PBR HD 512x512
@@ -127,7 +133,7 @@
     return tex;
   }
 
-  function criarTexturaPBR(tipo, repeticao) {
+  function criarTexturaPBR(tipo, repX, repY) {
     var size = 512;
     var canvasCor = document.createElement("canvas");
     canvasCor.width = size;
@@ -165,6 +171,22 @@
           b = Math.round(68 * tom + 10);
           h = (anel * 0.35 + fibra * 0.35) * junta;
           rough = Math.round(128 + (1 - anel) * 58 + (junta < 1 ? 65 : 0));
+        } else if (tipo === "muro") {
+          // Blocos de pedra travertino/alvenaria rustica de santuario
+          var linha = Math.floor(v * 6);
+          var desloc = (linha % 2) * 0.5;
+          var bx = ((u * 4 + desloc) % 1);
+          var by = (v * 6) % 1;
+          var rejunte = (bx < 0.032 || by < 0.055) ? 0.38 : 1.0;
+          var baseM = fbmTileable(u, v, 10, 10, 4);
+          var poroM = fbmTileable(u, v, 32, 32, 3);
+          var variacaoBloco = 0.88 + hash2D(Math.floor(u * 4 + desloc), linha) * 0.22;
+          var tomM = (0.52 + baseM * 0.30 + poroM * 0.14) * variacaoBloco * rejunte;
+          r = Math.round(176 * tomM + 16);
+          g = Math.round(168 * tomM + 14);
+          b = Math.round(154 * tomM + 12);
+          h = (baseM * 0.55 + poroM * 0.30) * rejunte;
+          rough = Math.round(165 + poroM * 65 + (rejunte < 1 ? 45 : 0));
         } else if (tipo === "pedra") {
           var base = fbmTileable(u, v, 8, 8, 4);
           var poro = fbmTileable(u, v, 28, 28, 3);
@@ -220,10 +242,13 @@
     ctxCor.putImageData(imgCor, 0, 0);
     ctxRough.putImageData(imgRough, 0, 0);
 
+    var rx = repX || 1;
+    var ry = repY || rx;
+
     var map = new THREE.CanvasTexture(canvasCor);
     map.wrapS = THREE.RepeatWrapping;
     map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(repeticao, repeticao);
+    map.repeat.set(rx, ry);
     if (THREE.SRGBColorSpace) {
       map.colorSpace = THREE.SRGBColorSpace;
     }
@@ -231,27 +256,27 @@
     var roughnessMap = new THREE.CanvasTexture(canvasRough);
     roughnessMap.wrapS = THREE.RepeatWrapping;
     roughnessMap.wrapT = THREE.RepeatWrapping;
-    roughnessMap.repeat.set(repeticao, repeticao);
+    roughnessMap.repeat.set(rx, ry);
 
     var normalMap = criarNormalMapDeAltura(
       alturas,
       size,
-      tipo === "casca" ? 4.8 : tipo === "pedra" ? 3.8 : 2.8
+      tipo === "casca" ? 4.8 : tipo === "muro" ? 4.4 : tipo === "pedra" ? 3.8 : 2.8
     );
-    normalMap.repeat.set(repeticao, repeticao);
+    normalMap.repeat.set(rx, ry);
 
     return { map: map, normalMap: normalMap, roughnessMap: roughnessMap };
   }
 
   // =========================================================================
-  // 2. GEOGRAFIA DO VALE, DECK, ESCADA E DETECCAO DE SUPERFICIE / ALTURA
+  // 2. GEOGRAFIA DO SANTUARIO FECHADO E LEITO PROFUNDO DO RIACHO
   // =========================================================================
   function centroRiachoX(z) {
-    return 2.9 + Math.sin(z * 0.11 + 0.5) * 3.1 + z * 0.12;
+    return 2.8 + Math.sin(z * 0.12 + 0.55) * 2.6 + z * 0.08;
   }
 
   function larguraRiacho(z) {
-    return 2.65 + Math.sin(z * 0.17 + 1.2) * 0.45;
+    return 2.45 + Math.sin(z * 0.19 + 1.1) * 0.35;
   }
 
   function alturaTerreno(x, z) {
@@ -259,39 +284,32 @@
     var distRio = Math.abs(x - centroRiachoX(z));
     var meiaLargura = larguraRiacho(z);
 
-    var elevacaoBorda = Math.max(0, (distDeck - 8.5) * 0.22);
-    var colinas =
-      Math.sin(x * 0.08 + 0.4) * Math.cos(z * 0.07 - 0.3) * 2.7 +
-      Math.sin(x * 0.19 - z * 0.14) * 0.72 +
-      Math.cos(x * 0.35 + z * 0.28) * 0.22;
+    // Ondulacoes naturais suaves dentro do jardim murado
+    var relevo =
+      Math.sin(x * 0.14 + 0.4) * Math.cos(z * 0.13 - 0.3) * 0.42 +
+      Math.sin(x * 0.28 - z * 0.22) * 0.18;
 
-    var pesoColina = Math.min(1, Math.max(0, (distDeck - 4.5) / 14.0));
-    var h = -0.34 + elevacaoBorda + colinas * pesoColina;
+    var pesoRelevo = Math.min(1, Math.max(0, (distDeck - 3.6) / 6.0));
+    var h = -0.34 + relevo * pesoRelevo;
 
-    // Area suavizada sob o deck e entrada da escada
-    if (distDeck < 4.8) {
-      var tDeck = Math.max(0, Math.min(1, (distDeck - 2.6) / 2.2));
-      h = -0.34 * (1 - tDeck) + h * tDeck;
-    }
-
-    // Escava leito amplo e suave do riacho
-    var fatorRio = Math.max(0, 1 - distRio / (meiaLargura + 1.9));
+    // Leito real do riacho (~44 cm abaixo da lamina d'agua NIVEL_AGUA = -0.52 -> fundo em -0.96)
+    var fatorRio = Math.max(0, 1 - distRio / (meiaLargura + 1.65));
     var curvaRio = fatorRio * fatorRio * (3 - 2 * fatorRio);
-    var fundoRio = -1.32;
+    var fundoRio = -0.96;
     h = h * (1 - curvaRio) + fundoRio * curvaRio;
 
     return h;
   }
 
   function obterInfoSuperficie(x, z) {
-    // 1. Em cima do deck principal de madeira
+    // 1. Deck principal de madeira
     if (x >= -2.42 && x <= 2.42 && z >= -2.36 && z <= 2.10) {
       return { altura: 0.0, superficie: "madeira" };
     }
 
-    // 2. Na escada/rampa aberta de madeira (lado esquerdo do deck)
+    // 2. Escada/rampa aberta de madeira (lado esquerdo do deck)
     if (x >= -4.05 && x < -2.42 && z >= -0.90 && z <= 0.90) {
-      var t = (-2.42 - x) / (4.05 - 2.42); // 0 no deck -> 1 na grama
+      var t = (-2.42 - x) / (4.05 - 2.42);
       var hSolo = alturaTerreno(-4.05, z);
       return {
         altura: 0.0 * (1 - t) + hSolo * t,
@@ -299,119 +317,137 @@
       };
     }
 
-    // 3. No terreno natural (grama ou dentro do riacho raso)
+    // 3. Terreno natural: ao entrar no riacho, os pes descem ate o chao REAL embaixo da agua!
     var hTerreno = alturaTerreno(x, z);
-    if (hTerreno < NIVEL_AGUA - 0.03) {
-      // Caminha na agua rasa sem afundar demais (minimo 42 cm de profundidade visual)
-      var hAguaPiso = Math.max(hTerreno, NIVEL_AGUA - 0.42);
-      return { altura: hAguaPiso, superficie: "agua" };
+    if (hTerreno < NIVEL_AGUA - 0.02) {
+      return { altura: hTerreno, superficie: "agua" };
     }
     return { altura: hTerreno, superficie: "grama" };
   }
 
   // =========================================================================
-  // 3. PRESETS DE FILTROS CINEMATOGRAFICOS E CEU 360 HDR / IBL
+  // 3. PRESETS DE FILTROS CINEMATOGRAFICOS (AMANHECER ALARANJADO NO HORIZONTE)
   // =========================================================================
   var PRESETS_FILTRO = {
     amanhecer: {
       nome: "Amanhecer Dourado",
-      ceuTop: "#3b6998",
-      ceuMeio: "#8ab5ce",
-      ceuHorizonte: "#f6d5aa",
-      ceuBase: "#4f6d65",
-      solCor: "#ffe2b0",
-      solIntensidade: 2.25,
-      solPos: [-18, 12, -30],
-      ambCor: "#c8d8e6",
-      ambIntensidade: 0.72,
-      hemiCeu: "#e8f0f7",
-      hemiChao: "#4c5c4a",
-      fogCor: "#c9d4cc",
-      fogDensidade: 0.0145,
-      aguaFunda: "#135259",
-      aguaRasa: "#2d8d8a",
-      aguaReflexo: "#f7dfb9",
-      exposure: 1.08,
-      raiosOpacidade: 0.13,
+      ceuTop: "#284c7a",
+      ceuMeio: "#7b8eb0",
+      ceuLaranjaAlto: "#ee985a",
+      ceuHorizonte: "#ff7e38",
+      ceuBase: "#4f564f",
+      solCor: "#ff9b42",
+      solNucleo: "#fff3cc",
+      solHalo: "#ff7b29",
+      solIntensidade: 2.35,
+      solPos: [-4.5, 5.2, -44],
+      solVisivel: true,
+      solTamanho: 4.8,
+      ambCor: "#e6c4a8",
+      ambIntensidade: 0.68,
+      hemiCeu: "#f7c99e",
+      hemiChao: "#4c5442",
+      fogCor: "#d9a984",
+      fogDensidade: 0.012,
+      aguaFunda: "#134b52",
+      aguaRasa: "#2d827d",
+      aguaReflexo: "#ffad69",
+      exposure: 1.06,
       lanternaIntensidade: 0.35,
       vagalumes: false,
-      estrelas: false,
-      nuvemCor: "255,236,210"
+      estrelasVisivel: 0.0,
+      luaVisivel: false,
+      nuvemCor: "255,196,142"
     },
     meiodia: {
       nome: "Meio-Dia Cristalino",
-      ceuTop: "#286bb3",
-      ceuMeio: "#78b5e3",
-      ceuHorizonte: "#d9eef8",
+      ceuTop: "#2467b0",
+      ceuMeio: "#6eb0e0",
+      ceuLaranjaAlto: "#a8d4ef",
+      ceuHorizonte: "#d9effa",
       ceuBase: "#4a7357",
       solCor: "#fffaf0",
-      solIntensidade: 2.5,
-      solPos: [10, 28, -18],
+      solNucleo: "#ffffff",
+      solHalo: "#fff5d6",
+      solIntensidade: 2.55,
+      solPos: [10, 30, -24],
+      solVisivel: true,
+      solTamanho: 3.4,
       ambCor: "#d6e8f7",
       ambIntensidade: 0.85,
       hemiCeu: "#dff0ff",
       hemiChao: "#516b4a",
       fogCor: "#c8e0ea",
-      fogDensidade: 0.010,
-      aguaFunda: "#106073",
+      fogDensidade: 0.0085,
+      aguaFunda: "#0f5e70",
       aguaRasa: "#2ea3ab",
       aguaReflexo: "#d4eefc",
       exposure: 1.05,
-      raiosOpacidade: 0.07,
       lanternaIntensidade: 0.08,
       vagalumes: false,
-      estrelas: false,
+      estrelasVisivel: 0.0,
+      luaVisivel: false,
       nuvemCor: "255,255,255"
     },
     pordosol: {
       nome: "Pôr do Sol Âmbar",
-      ceuTop: "#273a61",
-      ceuMeio: "#7d6887",
-      ceuHorizonte: "#f29d6b",
-      ceuBase: "#3b3840",
-      solCor: "#ffaa6b",
+      ceuTop: "#1f2e57",
+      ceuMeio: "#6d567a",
+      ceuLaranjaAlto: "#d46f5c",
+      ceuHorizonte: "#ff723b",
+      ceuBase: "#3b353c",
+      solCor: "#ff7c43",
+      solNucleo: "#ffe5ad",
+      solHalo: "#ff5c26",
       solIntensidade: 2.1,
-      solPos: [-24, 7, -26],
-      ambCor: "#c29aa4",
-      ambIntensidade: 0.62,
-      hemiCeu: "#f0b89e",
-      hemiChao: "#3d3b38",
-      fogCor: "#b99386",
-      fogDensidade: 0.016,
-      aguaFunda: "#1c3c4f",
-      aguaRasa: "#3f6e78",
-      aguaReflexo: "#f7b07e",
-      exposure: 1.06,
-      raiosOpacidade: 0.14,
-      lanternaIntensidade: 1.15,
+      solPos: [-10.5, 4.3, -44],
+      solVisivel: true,
+      solTamanho: 5.2,
+      ambCor: "#c79194",
+      ambIntensidade: 0.60,
+      hemiCeu: "#f0a786",
+      hemiChao: "#3d3734",
+      fogCor: "#c48472",
+      fogDensidade: 0.0135,
+      aguaFunda: "#1c384a",
+      aguaRasa: "#3c6670",
+      aguaReflexo: "#ff9b66",
+      exposure: 1.05,
+      lanternaIntensidade: 1.20,
       vagalumes: false,
-      estrelas: false,
-      nuvemCor: "255,190,152"
+      estrelasVisivel: 0.22,
+      luaVisivel: false,
+      nuvemCor: "255,168,128"
     },
     crepusculo: {
       nome: "Crepúsculo com Vagalumes",
-      ceuTop: "#07101f",
-      ceuMeio: "#12243d",
-      ceuHorizonte: "#274763",
-      ceuBase: "#0c1721",
-      solCor: "#94bce8",
-      solIntensidade: 0.90,
-      solPos: [16, 18, -28],
-      ambCor: "#4c6c91",
-      ambIntensidade: 0.46,
-      hemiCeu: "#5d82ad",
-      hemiChao: "#1a2626",
-      fogCor: "#172a3b",
-      fogDensidade: 0.0175,
-      aguaFunda: "#092130",
-      aguaRasa: "#1a485e",
-      aguaReflexo: "#709bc4",
+      ceuTop: "#040a14",
+      ceuMeio: "#0a172b",
+      ceuLaranjaAlto: "#132945",
+      ceuHorizonte: "#1f3c57",
+      ceuBase: "#0a131c",
+      solCor: "#8fb7e6",
+      solNucleo: "#eef6ff",
+      solHalo: "#7fa8d4",
+      solIntensidade: 0.88,
+      solPos: [14, 22, -32],
+      solVisivel: false,
+      solTamanho: 2.8,
+      ambCor: "#4a6a91",
+      ambIntensidade: 0.45,
+      hemiCeu: "#5a80ab",
+      hemiChao: "#182424",
+      fogCor: "#142536",
+      fogDensidade: 0.014,
+      aguaFunda: "#081d2c",
+      aguaRasa: "#174257",
+      aguaReflexo: "#6b96bf",
       exposure: 1.02,
-      raiosOpacidade: 0.0,
-      lanternaIntensidade: 1.80,
+      lanternaIntensidade: 1.85,
       vagalumes: true,
-      estrelas: true,
-      nuvemCor: "120,155,190"
+      estrelasVisivel: 1.0,
+      luaVisivel: true,
+      nuvemCor: "96,130,170"
     }
   };
 
@@ -425,87 +461,53 @@
 
     var grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0.0, preset.ceuTop);
-    grad.addColorStop(0.30, preset.ceuMeio);
-    grad.addColorStop(0.495, preset.ceuHorizonte);
-    grad.addColorStop(0.56, preset.ceuBase);
+    grad.addColorStop(0.26, preset.ceuMeio);
+    grad.addColorStop(0.41, preset.ceuLaranjaAlto);
+    grad.addColorStop(0.50, preset.ceuHorizonte);
+    grad.addColorStop(0.58, preset.ceuBase);
     grad.addColorStop(1.0, preset.ceuBase);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
+    // Brilho atmosferico alaranjado localizado na direcao do Sol nascendo/pondo no horizonte
+    if (preset.solVisivel && preset.solPos[1] < 12) {
+      var angSol = Math.atan2(preset.solPos[0], preset.solPos[2]);
+      // Equiretangular do Three.js background: u mapeia longitude
+      var uSol = 0.75 - angSol / (Math.PI * 2);
+      uSol = ((uSol % 1) + 1) % 1;
+      var sx = uSol * w;
+      var sy = h * 0.48;
+      var glow = ctx.createRadialGradient(sx, sy, 30, sx, sy, 520);
+      glow.addColorStop(0.0, "rgba(255, 224, 150, 0.78)");
+      glow.addColorStop(0.32, "rgba(255, 146, 62, 0.46)");
+      glow.addColorStop(0.70, "rgba(240, 102, 46, 0.16)");
+      glow.addColorStop(1.0, "rgba(240, 102, 46, 0.0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Nuvens suaves iluminadas pelo horizonte
     var seed = 55;
     function rand() {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       return seed / 4294967296;
     }
-    for (var i = 0; i < 48; i++) {
+    for (var i = 0; i < 42; i++) {
       var cx = rand() * w;
-      var cy = h * (0.18 + rand() * 0.25);
-      var rx = 110 + rand() * 260;
-      var ry = 20 + rand() * 44;
+      var cy = h * (0.20 + rand() * 0.24);
+      var rx = 110 + rand() * 250;
+      var ry = 18 + rand() * 38;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(1, ry / rx);
       var g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
-      g.addColorStop(0, "rgba(" + preset.nuvemCor + "," + (preset.estrelas ? 0.10 : 0.25) + ")");
+      g.addColorStop(0, "rgba(" + preset.nuvemCor + "," + (preset.vagalumes ? 0.08 : 0.24) + ")");
       g.addColorStop(1, "rgba(" + preset.nuvemCor + ",0)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(0, 0, rx, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-    }
-
-    if (preset.estrelas) {
-      for (var s = 0; s < 650; s++) {
-        var sx = rand() * w;
-        var sy = rand() * (h * 0.46);
-        var sr = 0.7 + rand() * 1.7;
-        ctx.fillStyle = "rgba(232,244,255," + (0.35 + rand() * 0.6).toFixed(2) + ")";
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      var luaX = w * 0.64;
-      var luaY = h * 0.24;
-      var haloL = ctx.createRadialGradient(luaX, luaY, 18, luaX, luaY, 150);
-      haloL.addColorStop(0, "rgba(220,238,255,0.45)");
-      haloL.addColorStop(1, "rgba(220,238,255,0)");
-      ctx.fillStyle = haloL;
-      ctx.beginPath();
-      ctx.arc(luaX, luaY, 150, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(luaX, luaY, 26, 0, Math.PI * 2);
-      ctx.fillStyle = "#f0f7ff";
-      ctx.fill();
-    } else {
-      var solX = preset.solPos[0] < 0 ? w * 0.66 : w * 0.80;
-      var solY = preset.solPos[1] > 20 ? h * 0.25 : preset.solPos[1] < 9 ? h * 0.45 : h * 0.39;
-      var haloS = ctx.createRadialGradient(solX, solY, 16, solX, solY, 340);
-      haloS.addColorStop(0, "rgba(255,252,238,0.98)");
-      haloS.addColorStop(0.28, "rgba(255,224,172,0.52)");
-      haloS.addColorStop(1, "rgba(255,214,160,0)");
-      ctx.fillStyle = haloS;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    var camadas = [
-      { base: 0.515, amp: 46, f: 3, fase: 0.5, cor: preset.fogCor },
-      { base: 0.535, amp: 28, f: 5, fase: 1.9, cor: preset.ceuBase }
-    ];
-    for (var c = 0; c < camadas.length; c++) {
-      var cam = camadas[c];
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (var x = 0; x <= w; x += 8) {
-        var ang = (x / w) * Math.PI * 2;
-        var ym = h * cam.base - Math.sin(ang * cam.f + cam.fase) * cam.amp - Math.cos(ang * (cam.f * 2 + 1)) * (cam.amp * 0.35);
-        ctx.lineTo(x, ym);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = cam.cor;
-      ctx.fill();
     }
 
     var tex = new THREE.CanvasTexture(canvas);
@@ -518,7 +520,7 @@
   }
 
   // =========================================================================
-  // 4. SHADER GLSL DE AGUA CORRENDO (CORRIGIDO: NORMAL PARA CIMA + DOUBLESIDE)
+  // 4. SHADER GLSL DE AGUA CORRENDO TRANSPARENTE (PERMITE VER O LEITO EMBAIXO)
   // =========================================================================
   function criarMaterialAgua(preset) {
     var vertexShader = [
@@ -528,8 +530,8 @@
       "void main() {",
       "  vUv = uv;",
       "  vec3 pos = position;",
-      "  float onda1 = sin(pos.z * 1.45 - uTime * 2.2 + pos.x * 0.85) * 0.028;",
-      "  float onda2 = cos(pos.x * 2.3 - uTime * 1.6 - pos.z * 1.15) * 0.018;",
+      "  float onda1 = sin(pos.z * 1.45 - uTime * 2.1 + pos.x * 0.85) * 0.022;",
+      "  float onda2 = cos(pos.x * 2.3 - uTime * 1.5 - pos.z * 1.15) * 0.014;",
       "  pos.y += onda1 + onda2;",
       "  vec4 worldPosition = modelMatrix * vec4(pos, 1.0);",
       "  vWorldPos = worldPosition.xyz;",
@@ -572,7 +574,6 @@
       "  vec3 corAgua = mix(uDeepColor, uShallowColor, smoothstep(0.10, 0.90, borda));",
       "  vec3 corFinal = mix(corAgua, uSkyColor, clamp(fresnel * 0.78 + 0.14, 0.0, 0.85));",
       "",
-      "  // Brilho solar e filetes de correnteza visiveis",
       "  vec3 H = normalize(L + V);",
       "  float spec = pow(max(dot(N, H), 0.0), 56.0) * 0.95;",
       "  corFinal += uSunColor * spec;",
@@ -586,7 +587,9 @@
       "  float fogFactor = 1.0 - exp(-pow(dist * uFogDensity, 2.0));",
       "  corFinal = mix(corFinal, uFogColor, clamp(fogFactor, 0.0, 1.0));",
       "",
-      "  float alfa = smoothstep(1.0, 0.80, borda) * 0.92;",
+      "  // Mais transparente quando olhando para baixo (ve o fundo do riacho ao caminhar dentro)",
+      "  float alfaBase = mix(0.68, 0.90, fresnel);",
+      "  float alfa = smoothstep(1.0, 0.78, borda) * alfaBase;",
       "  gl_FragColor = vec4(corFinal, alfa);",
       "}"
     ].join("\n");
@@ -610,8 +613,57 @@
   }
 
   // =========================================================================
-  // 5. SHADER DE VAGALUMES INDIVIDUAIS PISCANDO SUAVEMENTE A NOITE
+  // 5. SHADERS: ESTRELAS 3D DELICADAS/BRILHANTES + VAGALUMES PISCANDO
   // =========================================================================
+  function criarMaterialEstrelasHD() {
+    var vertexShader = [
+      "uniform float uTime;",
+      "uniform float uVisivel;",
+      "attribute float aSize;",
+      "attribute float aPhase;",
+      "attribute float aTwinkle;",
+      "attribute vec3 aColor;",
+      "varying vec3 vColor;",
+      "varying float vAlpha;",
+      "void main() {",
+      "  vColor = aColor;",
+      "  float cintila = 0.80 + 0.20 * sin(uTime * aTwinkle + aPhase);",
+      "  vAlpha = uVisivel * cintila;",
+      "  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);",
+      "  gl_PointSize = aSize;",
+      "  gl_Position = projectionMatrix * mvPosition;",
+      "}"
+    ].join("\n");
+
+    var fragmentShader = [
+      "varying vec3 vColor;",
+      "varying float vAlpha;",
+      "void main() {",
+      "  if (vAlpha < 0.01) discard;",
+      "  vec2 p = gl_PointCoord - vec2(0.5);",
+      "  float d = length(p) * 2.0;",
+      "  if (d > 1.0) discard;",
+      "  // Nucleo nitido pontual + brilho delicado de estrela real",
+      "  float core = pow(max(0.0, 1.0 - d), 4.2);",
+      "  float halo = pow(max(0.0, 1.0 - d), 1.8) * 0.25;",
+      "  float intensidade = clamp(core * 1.45 + halo, 0.0, 1.0);",
+      "  gl_FragColor = vec4(vColor, intensidade * vAlpha);",
+      "}"
+    ].join("\n");
+
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uVisivel: { value: 0.0 }
+      },
+      vertexShader: vertexShader,
+      fragmentShader: fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+  }
+
   function criarMaterialVagalumes() {
     var vertexShader = [
       "uniform float uTime;",
@@ -625,11 +677,10 @@
       "  pos.x += sin(uTime * 0.45 + aPhase) * 0.85;",
       "  pos.y += cos(uTime * 0.38 + aPhase * 1.3) * 0.48;",
       "  pos.z += cos(uTime * 0.40 + aPhase * 0.8) * 0.85;",
-      "  // Pisca de forma organica e lenta: acende suave, brilha e descansa apagado",
       "  float onda = sin(uTime * aSpeed + aPhase);",
-      "  vGlow = smoothstep(0.32, 0.95, onda) * uVisivel;",
+      "  vGlow = smoothstep(0.35, 0.96, onda) * uVisivel;",
       "  vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);",
-      "  gl_PointSize = aSize * (220.0 / max(1.5, -mvPosition.z)) * (0.55 + 0.55 * vGlow);",
+      "  gl_PointSize = aSize * (210.0 / max(1.5, -mvPosition.z)) * (0.55 + 0.55 * vGlow);",
       "  gl_Position = projectionMatrix * mvPosition;",
       "}"
     ].join("\n");
@@ -788,7 +839,6 @@
   function criarMotorSonoroFloresta() {
     var ctx = null;
     var ambienteAtivo = false;
-    var passosSilenciados = false;
     var periodoAtual = "amanhecer";
     var bufferRuido = null;
     var nosBase = [];
@@ -846,11 +896,7 @@
       return p;
     }
 
-    // --- PASSOS REALISTAS POR SUPERFICIE (MADEIRA, GRAMA, AGUA) ---
     function tocarPasso(superficie) {
-      if (passosSilenciados) {
-        return;
-      }
       if (!garantirContexto()) {
         return;
       }
@@ -859,7 +905,6 @@
       var varTom = passoAlternado ? 1.0 : 0.92 + Math.random() * 0.14;
 
       if (superficie === "madeira") {
-        // Batida oca suave em tabua de cedro
         var osc = ctx.createOscillator();
         var g = ctx.createGain();
         osc.type = "triangle";
@@ -873,7 +918,6 @@
         osc.start(t);
         osc.stop(t + 0.12);
 
-        // Leve estalo de contato da sola na madeira
         var nSrc = ctx.createBufferSource();
         nSrc.buffer = bufferRuido;
         var bp = ctx.createBiquadFilter();
@@ -889,7 +933,6 @@
         ng.connect(ctx.destination);
         nSrc.start(t, Math.random() * 1.5, 0.07);
       } else if (superficie === "agua") {
-        // Chapinhar suave na agua rasa do riacho
         var wSrc = ctx.createBufferSource();
         wSrc.buffer = bufferRuido;
         var wFilt = ctx.createBiquadFilter();
@@ -899,28 +942,26 @@
         wFilt.Q.value = 1.1;
         var wg = ctx.createGain();
         wg.gain.setValueAtTime(0.001, t);
-        wg.gain.linearRampToValueAtTime(0.19, t + 0.02);
-        wg.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        wg.gain.linearRampToValueAtTime(0.20, t + 0.02);
+        wg.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
         wSrc.connect(wFilt);
         wFilt.connect(wg);
         wg.connect(ctx.destination);
         wSrc.start(t, Math.random() * 1.5, 0.26);
 
-        // Bolhinha sutil d'agua
         var bolha = ctx.createOscillator();
         var bg = ctx.createGain();
         bolha.type = "sine";
         bolha.frequency.setValueAtTime(420 * varTom, t + 0.02);
         bolha.frequency.exponentialRampToValueAtTime(880 * varTom, t + 0.11);
         bg.gain.setValueAtTime(0.001, t + 0.02);
-        bg.gain.linearRampToValueAtTime(0.045, t + 0.04);
+        bg.gain.linearRampToValueAtTime(0.05, t + 0.04);
         bg.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
         bolha.connect(bg);
         bg.connect(ctx.destination);
         bolha.start(t + 0.02);
         bolha.stop(t + 0.13);
       } else {
-        // Passo macio na grama / terra fofa
         var gSrc = ctx.createBufferSource();
         gSrc.buffer = bufferRuido;
         var gFilt = ctx.createBiquadFilter();
@@ -951,7 +992,6 @@
       }
     }
 
-    // --- SONS DA FAUNA POR PERIODO DO DIA ---
     function tocarPassaro(panner, estilo) {
       if (!ambienteAtivo || !ctx || !panner) {
         return;
@@ -1035,7 +1075,6 @@
         return;
       }
 
-      // Cigarra suave apenas no meio-dia
       if (gainCigarra) {
         var alvoCig = periodo === "meiodia" ? 0.014 : 0.0001;
         gainCigarra.gain.setTargetAtTime(alvoCig, ctx.currentTime, 0.5);
@@ -1067,10 +1106,8 @@
       if (!garantirContexto()) {
         return false;
       }
-      passosSilenciados = false;
       var agora = ctx.currentTime;
 
-      // 1. Riacho continuo na direita/frente
       var panRio = criarPanner(3.0, 0.1, -3.5);
       var srcRio = ctx.createBufferSource();
       srcRio.buffer = bufferRuido;
@@ -1096,7 +1133,6 @@
       gainRio.connect(panRio);
       srcRio.start();
 
-      // 2. Brisa nas copas
       var panBrisa = criarPanner(-4.5, 3.2, -4.5);
       var srcBrisa = ctx.createBufferSource();
       srcBrisa.buffer = bufferRuido;
@@ -1112,7 +1148,6 @@
       gainBrisa.connect(panBrisa);
       srcBrisa.start();
 
-      // 3. Cigarra distante sutil (ativa no meio-dia)
       var panCigarra = criarPanner(-7.0, 4.0, -8.0);
       var srcCig = ctx.createBufferSource();
       srcCig.buffer = bufferRuido;
@@ -1147,12 +1182,9 @@
       return true;
     }
 
-    function pararTudo(silenciarPassosTambem) {
+    function pararAmbiente() {
       ambienteAtivo = false;
       audioListenerState.ativo = false;
-      if (silenciarPassosTambem) {
-        passosSilenciados = true;
-      }
       limparTimersFauna();
       for (var i = 0; i < nosBase.length; i++) {
         nosBase[i].stop();
@@ -1164,41 +1196,47 @@
     return {
       alternarAmbiente: function () {
         if (ambienteAtivo) {
-          pararTudo(false);
+          pararAmbiente();
           return false;
         }
         return iniciarAmbiente();
       },
       definirPeriodo: aplicarFaunaPeriodo,
       tocarPasso: tocarPasso,
-      pararTudo: pararTudo
+      pararAmbiente: pararAmbiente
     };
   }
 
   // =========================================================================
-  // 8. COMPONENTE DE CAMINHADA FISICA (ALTURA + COLISOES + SOM DE PASSOS)
+  // 8. CAMINHADA HUMANA REALISTA (SEM wasd-controls + BARREIRAS + CONTADOR)
   // =========================================================================
   var sistemaFisicaGlobal = {
     circulos: [],
     caixas: [],
     motorSom: null,
-    onSuperficieMudar: null
+    onSuperficieMudar: null,
+    onPassosMudar: null
   };
 
   AFRAME.registerComponent("caminhada-fisica", {
     schema: {
-      velocidade: { type: "number", default: 2.35 }
+      velocidade: { type: "number", default: 1.25 }
     },
     init: function () {
       this.teclas = {};
       this.eixoStick = { x: 0, y: 0 };
-      this.camEl = this.el.querySelector("a-camera");
+      this.camEl = document.getElementById("cam-principal");
       this.dirFrente = new THREE.Vector3();
       this.dirDireita = new THREE.Vector3();
       this.quatCam = new THREE.Quaternion();
+      this.velX = 0;
+      this.velZ = 0;
       this.distAcumulada = 0;
+      this.faseCadencia = 0;
+      this.totalPassos = 0;
       this.ultimaSuperficie = "madeira";
       this.ySuave = 0;
+      this.alturaBaseOlho = 1.62;
 
       var self = this;
       window.addEventListener("keydown", function (evt) {
@@ -1209,9 +1247,10 @@
       });
       window.addEventListener("blur", function () {
         self.teclas = {};
+        self.velX = 0;
+        self.velZ = 0;
       });
 
-      // Suporte ao analogico dos controles no Meta Quest 2 (so move quando o usuario empurra)
       ["laser-left", "laser-right"].forEach(function (idCtrl) {
         var ctrl = document.getElementById(idCtrl);
         if (ctrl) {
@@ -1229,8 +1268,12 @@
       var nx = x;
       var nz = z;
 
-      for (var passo = 0; passo < 2; passo++) {
-        // 1. Barreiras retangulares (guarda-corpos e bordas fechadas do deck)
+      for (var passo = 0; passo < 3; passo++) {
+        // 1. Paredes fisicas fechadas do santuario (impossivel sair da sala)
+        nx = Math.max(MURO_OESTE + RAIO_JOGADOR + 0.15, Math.min(MURO_LESTE - RAIO_JOGADOR - 0.15, nx));
+        nz = Math.max(MURO_NORTE + RAIO_JOGADOR + 0.15, Math.min(MURO_SUL - RAIO_JOGADOR - 0.15, nz));
+
+        // 2. Barreiras retangulares (guarda-corpos e bordas fechadas do deck)
         var caixas = sistemaFisicaGlobal.caixas;
         for (var b = 0; b < caixas.length; b++) {
           var box = caixas[b];
@@ -1246,7 +1289,6 @@
               nx += (dx / d) * empurrao;
               nz += (dz / d) * empurrao;
             } else {
-              // Dentro da caixa: empurra pela menor distancia ate uma borda
               var dLeft = Math.abs(nx - box.minX);
               var dRight = Math.abs(box.maxX - nx);
               var dFront = Math.abs(nz - box.minZ);
@@ -1265,7 +1307,7 @@
           }
         }
 
-        // 2. Obstaculos cilindricos (troncos de arvores, pedras grandes e lanternas)
+        // 3. Obstaculos cilindricos (troncos das arvores, pedras grandes e lanternas)
         var circs = sistemaFisicaGlobal.circulos;
         for (var c = 0; c < circs.length; c++) {
           var obs = circs[c];
@@ -1280,13 +1322,6 @@
             nz += (oz / dist) * corr;
           }
         }
-
-        // 3. Limite suave da borda do vale (raio 25m)
-        var distOrigem = Math.sqrt(nx * nx + nz * nz);
-        if (distOrigem > 25.0) {
-          nx = (nx / distOrigem) * 25.0;
-          nz = (nz / distOrigem) * 25.0;
-        }
       }
 
       return { x: nx, z: nz };
@@ -1296,6 +1331,13 @@
       if (!deltaMs) {
         return;
       }
+      var overlay = document.getElementById("fade-overlay");
+      if (overlay && overlay.classList.contains("active")) {
+        this.velX = 0;
+        this.velZ = 0;
+        return;
+      }
+
       var dt = Math.min(deltaMs / 1000, 0.05);
       var frenteIn = 0;
       var ladoIn = 0;
@@ -1312,22 +1354,18 @@
       if (this.teclas.KeyA || this.teclas.ArrowLeft) {
         ladoIn -= 1;
       }
-
-      if (Math.abs(this.eixoStick.y) > 0.16) {
+      if (Math.abs(this.eixoStick.y) > 0.18) {
         frenteIn -= this.eixoStick.y;
       }
-      if (Math.abs(this.eixoStick.x) > 0.16) {
+      if (Math.abs(this.eixoStick.x) > 0.18) {
         ladoIn += this.eixoStick.x;
       }
 
-      var overlay = document.getElementById("fade-overlay");
-      if (overlay && overlay.classList.contains("active")) {
-        return;
-      }
       var pos = this.el.object3D.position;
-      var moveu = Math.abs(frenteIn) > 0.01 || Math.abs(ladoIn) > 0.01;
+      var alvoVx = 0;
+      var alvoVz = 0;
 
-      if (moveu && this.camEl && this.camEl.object3D) {
+      if ((Math.abs(frenteIn) > 0.01 || Math.abs(ladoIn) > 0.01) && this.camEl && this.camEl.object3D) {
         this.camEl.object3D.getWorldQuaternion(this.quatCam);
         this.dirFrente.set(0, 0, -1).applyQuaternion(this.quatCam);
         this.dirFrente.y = 0;
@@ -1346,44 +1384,68 @@
           ladoIn /= mag;
         }
 
-        // Velocidade ligeiramente menor ao caminhar dentro da agua
-        var fatorVel = this.ultimaSuperficie === "agua" ? 0.68 : 1.0;
-        var vel = this.data.velocidade * fatorVel * dt;
+        // Velocidade humana realista: 1,25 m/s na terra/madeira e 0,78 m/s andando dentro do riacho
+        var velMax = this.ultimaSuperficie === "agua" ? 0.78 : this.data.velocidade;
+        alvoVx = (this.dirFrente.x * frenteIn + this.dirDireita.x * ladoIn) * velMax;
+        alvoVz = (this.dirFrente.z * frenteIn + this.dirDireita.z * ladoIn) * velMax;
+      }
 
-        var alvoX = pos.x + (this.dirFrente.x * frenteIn + this.dirDireita.x * ladoIn) * vel;
-        var alvoZ = pos.z + (this.dirFrente.z * frenteIn + this.dirDireita.z * ladoIn) * vel;
+      // Aceleracao e desaceleracao humanas suaves (sem arranques roboticos)
+      var suavizacao = 1 - Math.exp(-dt * 8.0);
+      this.velX += (alvoVx - this.velX) * suavizacao;
+      this.velZ += (alvoVz - this.velZ) * suavizacao;
 
-        var resolvido = this.resolverColisoes(alvoX, alvoZ);
-        var deslocado = Math.hypot(resolvido.x - pos.x, resolvido.z - pos.z);
+      var velAtual = Math.hypot(this.velX, this.velZ);
+      var deslocado = 0;
+
+      if (velAtual > 0.01) {
+        var tentX = pos.x + this.velX * dt;
+        var tentZ = pos.z + this.velZ * dt;
+        var resolvido = this.resolverColisoes(tentX, tentZ);
+        deslocado = Math.hypot(resolvido.x - pos.x, resolvido.z - pos.z);
         pos.x = resolvido.x;
         pos.z = resolvido.z;
+      }
 
-        var info = obterInfoSuperficie(pos.x, pos.z);
-        this.ultimaSuperficie = info.superficie;
+      // Altura real do solo sob os pes (deck -> escada -> grama -> chao real EMBAIXO da agua do riacho)
+      var infoAtual = obterInfoSuperficie(pos.x, pos.z);
+      if (infoAtual.superficie !== this.ultimaSuperficie) {
+        this.ultimaSuperficie = infoAtual.superficie;
         if (sistemaFisicaGlobal.onSuperficieMudar) {
-          sistemaFisicaGlobal.onSuperficieMudar(info.superficie);
+          sistemaFisicaGlobal.onSuperficieMudar(infoAtual.superficie);
         }
+      }
 
-        if (deslocado > 0.002) {
-          this.distAcumulada += deslocado;
-          if (this.distAcumulada >= DISTANCIA_PASSO) {
-            this.distAcumulada = 0;
-            if (sistemaFisicaGlobal.motorSom) {
-              sistemaFisicaGlobal.motorSom.tocarPasso(info.superficie);
-            }
+      this.ySuave += (infoAtual.altura - this.ySuave) * Math.min(1, dt * 10);
+      pos.y = this.ySuave;
+
+      // Cadencia natural de caminhada (balanco vertical super sutil no computador; desligado em VR por conforto)
+      var emVR = this.el.sceneEl && this.el.sceneEl.is && this.el.sceneEl.is("vr-mode");
+      if (deslocado > 0.001) {
+        this.distAcumulada += deslocado;
+        this.faseCadencia += (deslocado / DISTANCIA_PASSO) * Math.PI;
+        if (this.distAcumulada >= DISTANCIA_PASSO) {
+          this.distAcumulada -= DISTANCIA_PASSO;
+          this.totalPassos += 1;
+          if (sistemaFisicaGlobal.motorSom) {
+            sistemaFisicaGlobal.motorSom.tocarPasso(infoAtual.superficie);
+          }
+          if (sistemaFisicaGlobal.onPassosMudar) {
+            sistemaFisicaGlobal.onPassosMudar(this.totalPassos);
           }
         }
       }
 
-      // Acompanha suavemente a altura exata do piso (deck, escada, grama ou leito do riacho)
-      var infoAtual = obterInfoSuperficie(pos.x, pos.z);
-      this.ySuave += (infoAtual.altura - this.ySuave) * Math.min(1, dt * 12);
-      pos.y = this.ySuave;
+      if (this.camEl && !emVR) {
+        var intensidadeCadencia = Math.min(1, velAtual / this.data.velocidade);
+        var bobY = Math.abs(Math.sin(this.faseCadencia)) * 0.022 * intensidadeCadencia;
+        this.camEl.object3D.position.y = this.alturaBaseOlho + bobY;
+      }
     }
   });
 
   // =========================================================================
-  // 9. COMPONENTE PRINCIPAL DO SANTUARIO 3D REALISTA (V2 HD)
+  // 9. COMPONENTE PRINCIPAL DO SANTUARIO 3D FECHADO (V3)
   // =========================================================================
   AFRAME.registerComponent("santuario-realista", {
     init: function () {
@@ -1392,7 +1454,6 @@
       this.copasVento = [];
       this.juncosVento = [];
       this.passaros = [];
-      this.raiosLuz = [];
       this.lanternasLuz = [];
       this.lanternasVidro = [];
       this.forcaVento = 1.0;
@@ -1415,23 +1476,26 @@
 
       this.pmrem = renderer ? new THREE.PMREMGenerator(renderer) : null;
 
-      this.pbrMadeira = criarTexturaPBR("madeira", 2);
-      this.pbrPedra = criarTexturaPBR("pedra", 2);
-      this.pbrCasca = criarTexturaPBR("casca", 2);
-      this.pbrFolha = criarTexturaPBR("folha", 2);
-      this.pbrSolo = criarTexturaPBR("solo", 20);
+      this.pbrMadeira = criarTexturaPBR("madeira", 2, 2);
+      this.pbrMuro = criarTexturaPBR("muro", 6, 1.5);
+      this.pbrPedra = criarTexturaPBR("pedra", 2, 2);
+      this.pbrCasca = criarTexturaPBR("casca", 2, 2);
+      this.pbrFolha = criarTexturaPBR("folha", 2, 2);
+      this.pbrSolo = criarTexturaPBR("solo", 14, 14);
 
       this.mundo = new THREE.Group();
       sceneEl.object3D.add(this.mundo);
 
       this.criarIluminacao();
+      this.criarSolELua();
+      this.criarEstrelasHD();
       this.criarTerrenoVale();
       this.criarRiachoAnimado();
+      this.criarParedesSantuario();
       this.criarDeckMadeiraHD();
       this.criarPedrasESamambaiasHD();
       this.criarFlorestaOrganicaHD();
       this.criarPassarosHD();
-      this.criarRaiosDeSol();
       this.criarParticulasEVagalumes();
 
       this.aplicarFiltro("amanhecer");
@@ -1455,7 +1519,7 @@
       this.luzSol.shadow.mapSize.width = 1024;
       this.luzSol.shadow.mapSize.height = 1024;
       this.luzSol.shadow.camera.near = 2;
-      this.luzSol.shadow.camera.far = 65;
+      this.luzSol.shadow.camera.far = 75;
       this.luzSol.shadow.camera.left = -20;
       this.luzSol.shadow.camera.right = 20;
       this.luzSol.shadow.camera.top = 20;
@@ -1470,35 +1534,153 @@
       this.mundo.add(this.luzHemi);
     },
 
+    criarSolELua: function () {
+      // Textura de disco solar + corona alaranjada suave no horizonte (sem faixas!)
+      var cSol = document.createElement("canvas");
+      cSol.width = 512;
+      cSol.height = 512;
+      var ctx = cSol.getContext("2d");
+      var g = ctx.createRadialGradient(256, 256, 18, 256, 256, 250);
+      g.addColorStop(0.0, "rgba(255, 252, 230, 1.0)");
+      g.addColorStop(0.18, "rgba(255, 232, 168, 0.96)");
+      g.addColorStop(0.32, "rgba(255, 168, 82, 0.65)");
+      g.addColorStop(0.62, "rgba(255, 118, 46, 0.22)");
+      g.addColorStop(1.0, "rgba(255, 118, 46, 0.0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+
+      var texSol = new THREE.CanvasTexture(cSol);
+      if (THREE.SRGBColorSpace) {
+        texSol.colorSpace = THREE.SRGBColorSpace;
+      }
+      this.solMat = new THREE.SpriteMaterial({
+        map: texSol,
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        blending: THREE.AdditiveBlending
+      });
+      this.solSprite = new THREE.Sprite(this.solMat);
+      this.mundo.add(this.solSprite);
+
+      // Disco nitido do Sol nascendo no horizonte
+      this.solDiscoMat = new THREE.MeshBasicMaterial({
+        color: "#fff3cc",
+        fog: false
+      });
+      this.solDisco = new THREE.Mesh(new THREE.SphereGeometry(1.45, 24, 24), this.solDiscoMat);
+      this.mundo.add(this.solDisco);
+
+      // Lua suave visivel apenas no Crepusculo
+      var cLua = document.createElement("canvas");
+      cLua.width = 256;
+      cLua.height = 256;
+      var ctxL = cLua.getContext("2d");
+      var gL = ctxL.createRadialGradient(128, 128, 16, 128, 128, 124);
+      gL.addColorStop(0.0, "rgba(244, 249, 255, 1.0)");
+      gL.addColorStop(0.24, "rgba(232, 242, 255, 0.92)");
+      gL.addColorStop(0.45, "rgba(175, 206, 240, 0.28)");
+      gL.addColorStop(1.0, "rgba(175, 206, 240, 0.0)");
+      ctxL.fillStyle = gL;
+      ctxL.fillRect(0, 0, 256, 256);
+
+      var texLua = new THREE.CanvasTexture(cLua);
+      this.luaSprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: texLua,
+          transparent: true,
+          depthWrite: false,
+          fog: false
+        })
+      );
+      this.luaSprite.position.set(14, 22, -36);
+      this.luaSprite.scale.set(7.5, 7.5, 1);
+      this.luaSprite.visible = false;
+      this.mundo.add(this.luaSprite);
+    },
+
+    criarEstrelasHD: function () {
+      // 1350 estrelas pontuais delicadas, pequenas e brilhantes na abobada celeste 3D
+      var total = 1350;
+      var pos = new Float32Array(total * 3);
+      var sizes = new Float32Array(total);
+      var phases = new Float32Array(total);
+      var twinkles = new Float32Array(total);
+      var colors = new Float32Array(total * 3);
+
+      var seed = 2026;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+
+      var paleta = [
+        new THREE.Color("#ffffff"),
+        new THREE.Color("#dbeaff"),
+        new THREE.Color("#fff1d6"),
+        new THREE.Color("#c4dcff")
+      ];
+
+      for (var i = 0; i < total; i++) {
+        var theta = rand() * Math.PI * 2;
+        var phi = Math.acos(0.12 + rand() * 0.88); // Sempre acima dos muros e horizonte
+        var r = 46;
+        pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pos[i * 3 + 1] = r * Math.cos(phi);
+        pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+        // Distribuicao astronomica real: maioria bem pequena e delicada, poucas mais brilhantes
+        var mag = rand();
+        sizes[i] = mag > 0.94 ? 5.2 + rand() * 1.4 : mag > 0.78 ? 3.2 + rand() * 1.1 : 1.7 + rand() * 1.2;
+        phases[i] = rand() * Math.PI * 2;
+        twinkles[i] = 0.6 + rand() * 1.4;
+
+        var cor = paleta[Math.floor(rand() * paleta.length)];
+        var brilho = mag > 0.94 ? 1.0 : 0.65 + rand() * 0.35;
+        colors[i * 3] = cor.r * brilho;
+        colors[i * 3 + 1] = cor.g * brilho;
+        colors[i * 3 + 2] = cor.b * brilho;
+      }
+
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+      geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+      geo.setAttribute("aTwinkle", new THREE.BufferAttribute(twinkles, 1));
+      geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+
+      this.estrelasMat = criarMaterialEstrelasHD();
+      this.estrelasPoints = new THREE.Points(geo, this.estrelasMat);
+      this.estrelasPoints.frustumCulled = false;
+      this.mundo.add(this.estrelasPoints);
+    },
+
     criarTerrenoVale: function () {
-      var geo = new THREE.PlaneGeometry(92, 92, 132, 132);
+      var geo = new THREE.PlaneGeometry(36, 36, 110, 110);
       geo.rotateX(-Math.PI / 2);
 
       var pos = geo.attributes.position;
       var cores = new Float32Array(pos.count * 3);
       var corGrama = new THREE.Color("#4f7448");
       var corMusgo = new THREE.Color("#446648");
-      var corCascalho = new THREE.Color("#635e54");
-      var corColina = new THREE.Color("#3a5d45");
+      var corCascalho = new THREE.Color("#6b6457");
       var temp = new THREE.Color();
 
       for (var i = 0; i < pos.count; i++) {
         var x = pos.getX(i);
-        var z = pos.getZ(i);
+        var z = pos.getZ(i) - 1.5;
+        pos.setZ(i, z);
         var y = alturaTerreno(x, z);
         pos.setY(i, y);
 
         var distRio = Math.abs(x - centroRiachoX(z));
         var larg = larguraRiacho(z);
 
-        if (distRio < larg + 0.45) {
+        if (distRio < larg + 0.35) {
           temp.copy(corCascalho);
-        } else if (distRio < larg + 2.6) {
-          var t = (distRio - (larg + 0.45)) / 2.15;
+        } else if (distRio < larg + 2.3) {
+          var t = (distRio - (larg + 0.35)) / 1.95;
           temp.copy(corCascalho).lerp(corMusgo, t);
-        } else if (y > 1.8) {
-          var tCol = Math.min(1, (y - 1.8) / 4.5);
-          temp.copy(corGrama).lerp(corColina, tCol);
         } else {
           temp.copy(corGrama);
         }
@@ -1528,10 +1710,10 @@
     },
 
     criarRiachoAnimado: function () {
-      var segZ = 110;
+      var segZ = 96;
       var segX = 20;
-      var zMin = -40;
-      var zMax = 32;
+      var zMin = MURO_NORTE - 1.2;
+      var zMax = MURO_SUL + 1.2;
       var geo = new THREE.PlaneGeometry(1, 1, segX, segZ);
       geo.rotateX(-Math.PI / 2);
 
@@ -1540,10 +1722,9 @@
       for (var i = 0; i < pos.count; i++) {
         var u = uvs.getX(i);
         var v = uvs.getY(i);
-        // Mantem a orientacao original dos triangulos com a normal apontando para CIMA (+Y)!
         var z = zMax - v * (zMax - zMin);
         var cx = centroRiachoX(z);
-        var meiaL = larguraRiacho(z) + 0.65;
+        var meiaL = larguraRiacho(z) + 0.55;
         var x = cx + (u - 0.5) * 2 * meiaL;
         pos.setXYZ(i, x, NIVEL_AGUA, z);
       }
@@ -1554,11 +1735,119 @@
       this.mundo.add(meshAgua);
     },
 
+    criarParedesSantuario: function () {
+      // Sala/jardim fechado por muros de pedra natural com pilastras e passagens arqueadas do riacho
+      var grupo = new THREE.Group();
+      var altMuro = 3.2;
+      var yCentro = 0.65; // vai de y=-0.95 (abaixo do solo) ate y=+2.25 (permite ver o Sol nascendo no horizonte!)
+
+      var matMuro = new THREE.MeshStandardMaterial({
+        map: this.pbrMuro.map,
+        normalMap: this.pbrMuro.normalMap,
+        normalScale: new THREE.Vector2(1.25, 1.25),
+        roughnessMap: this.pbrMuro.roughnessMap,
+        roughness: 0.86,
+        metalness: 0.03
+      });
+
+      var matCapitel = new THREE.MeshStandardMaterial({
+        map: this.pbrPedra.map,
+        normalMap: this.pbrPedra.normalMap,
+        color: "#cfc8ba",
+        roughness: 0.78
+      });
+
+      var matGrade = new THREE.MeshStandardMaterial({
+        color: "#3d3a36",
+        roughness: 0.55,
+        metalness: 0.45
+      });
+
+      function adicionarParedeComCapitel(x, z, largX, largZ) {
+        var muro = new THREE.Mesh(new THREE.BoxGeometry(largX, altMuro, largZ), matMuro);
+        muro.position.set(x, yCentro, z);
+        muro.castShadow = true;
+        muro.receiveShadow = true;
+        grupo.add(muro);
+
+        var cap = new THREE.Mesh(new THREE.BoxGeometry(largX + 0.14, 0.16, largZ + 0.14), matCapitel);
+        cap.position.set(x, yCentro + altMuro / 2 + 0.08, z);
+        cap.castShadow = true;
+        grupo.add(cap);
+      }
+
+      // Parede Oeste e Parede Leste (continuas)
+      var compNS = MURO_SUL - MURO_NORTE + 0.8;
+      var meioZ = (MURO_NORTE + MURO_SUL) / 2;
+      adicionarParedeComCapitel(MURO_OESTE - 0.35, meioZ, 0.7, compNS);
+      adicionarParedeComCapitel(MURO_LESTE + 0.35, meioZ, 0.7, compNS);
+
+      // Parede Norte e Parede Sul com abertura gradeada para a passagem da agua do riacho
+      function construirParedeComPassagemRio(zParede) {
+        var cxRio = centroRiachoX(zParede);
+        var meiaAbertura = larguraRiacho(zParede) + 0.25;
+        var xIni = MURO_OESTE - 0.35;
+        var xFim = MURO_LESTE + 0.35;
+
+        var leftFim = cxRio - meiaAbertura;
+        var rightIni = cxRio + meiaAbertura;
+
+        var largEsq = leftFim - xIni;
+        var largDir = xFim - rightIni;
+
+        if (largEsq > 0.5) {
+          adicionarParedeComCapitel(xIni + largEsq / 2, zParede, largEsq, 0.7);
+        }
+        if (largDir > 0.5) {
+          adicionarParedeComCapitel(rightIni + largDir / 2, zParede, largDir, 0.7);
+        }
+
+        // Viga superior de pedra fechando acima do riacho
+        var vigaTop = new THREE.Mesh(new THREE.BoxGeometry(meiaAbertura * 2 + 0.4, 0.85, 0.74), matCapitel);
+        vigaTop.position.set(cxRio, yCentro + altMuro / 2 - 0.35, zParede);
+        vigaTop.castShadow = true;
+        grupo.add(vigaTop);
+
+        // Grade decorativa vertical sobre o riacho (deixa a agua correr, mas barra passagem fisica)
+        var numBarras = 9;
+        for (var b = 0; b < numBarras; b++) {
+          var bx = leftFim + ((b + 0.5) / numBarras) * (meiaAbertura * 2);
+          var barra = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.3, 8), matGrade);
+          barra.position.set(bx, 0.35, zParede);
+          grupo.add(barra);
+        }
+      }
+
+      construirParedeComPassagemRio(MURO_NORTE - 0.35);
+      construirParedeComPassagemRio(MURO_SUL + 0.35);
+
+      // Pilastras arquitetonicas ao longo dos 4 muros
+      for (var px = MURO_OESTE; px <= MURO_LESTE; px += 4.5) {
+        [MURO_NORTE - 0.35, MURO_SUL + 0.35].forEach(function (pz) {
+          if (Math.abs(px - centroRiachoX(pz)) > 3.2) {
+            var pil = new THREE.Mesh(new THREE.BoxGeometry(0.92, altMuro + 0.32, 0.92), matCapitel);
+            pil.position.set(px, yCentro + 0.14, pz);
+            pil.castShadow = true;
+            grupo.add(pil);
+          }
+        });
+      }
+      for (var pz2 = MURO_NORTE; pz2 <= MURO_SUL; pz2 += 4.6) {
+        [MURO_OESTE - 0.35, MURO_LESTE + 0.35].forEach(function (px2) {
+          var pil2 = new THREE.Mesh(new THREE.BoxGeometry(0.92, altMuro + 0.32, 0.92), matCapitel);
+          pil2.position.set(px2, yCentro + 0.14, pz2);
+          pil2.castShadow = true;
+          grupo.add(pil2);
+        });
+      }
+
+      this.mundo.add(grupo);
+    },
+
     criarLanternaJaponesaHD: function (matPedra, x, z) {
       var grupo = new THREE.Group();
       grupo.position.set(x, 0, z);
 
-      // Base escalonada hexagonal
       var base1 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.10, 6), matPedra);
       base1.position.y = 0.05;
       base1.castShadow = true;
@@ -1574,7 +1863,6 @@
       prato.castShadow = true;
       grupo.add(prato);
 
-      // Camara de luz com 4 pilaretes de pedra ao redor do nucleo luminoso
       var matVidro = new THREE.MeshStandardMaterial({
         color: "#fff3d6",
         emissive: "#ffbe6b",
@@ -1593,7 +1881,6 @@
         grupo.add(pil);
       }
 
-      // Telhado pagode curvo de 16 segmentos + pino no topo
       var pontosTelhado = [
         new THREE.Vector2(0.0, 0.22),
         new THREE.Vector2(0.05, 0.17),
@@ -1602,8 +1889,7 @@
         new THREE.Vector2(0.30, 0.0),
         new THREE.Vector2(0.14, 0.0)
       ];
-      var geoTeto = new THREE.LatheGeometry(pontosTelhado, 16);
-      var teto = new THREE.Mesh(geoTeto, matPedra);
+      var teto = new THREE.Mesh(new THREE.LatheGeometry(pontosTelhado, 16), matPedra);
       teto.position.y = 0.74;
       teto.castShadow = true;
       grupo.add(teto);
@@ -1613,7 +1899,6 @@
       grupo.add(pontoLuz);
       this.lanternasLuz.push(pontoLuz);
 
-      // Colisor fisico da lanterna
       sistemaFisicaGlobal.circulos.push({ x: x, z: z, r: 0.30 });
       return grupo;
     },
@@ -1646,9 +1931,7 @@
         metalness: 0.04
       });
 
-      // Tabuas individuais do deck com bordas chanfradas
-      var numTabuas = 17;
-      for (var i = 0; i < numTabuas; i++) {
+      for (var i = 0; i < 17; i++) {
         var zTabua = -2.26 + i * 0.27;
         var tabua = new THREE.Mesh(new THREE.BoxGeometry(4.86, 0.09, 0.245), matMadeira);
         tabua.position.set(0, -0.045, zTabua);
@@ -1657,14 +1940,12 @@
         deck.add(tabua);
       }
 
-      // Vigas estruturais sob o deck
       [-1.95, 0, 1.95].forEach(function (vx) {
         var viga = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 4.45), matMadeiraEscura);
         viga.position.set(vx, -0.17, -0.12);
         deck.add(viga);
       });
 
-      // Pilares de pedra esculpidos apoiados no solo
       [
         [-2.05, -2.05],
         [2.05, -2.05],
@@ -1678,7 +1959,7 @@
         deck.add(pilar);
       });
 
-      // Escada aberta de madeira no lado esquerdo (x: -2.42 ate -4.05, z: -0.88 ate +0.88)
+      // Escada aberta no lado esquerdo ligando o deck ao gramado
       var hSoloEscada = alturaTerreno(-4.05, 0);
       for (var d = 0; d < 4; d++) {
         var frac = (d + 0.5) / 4;
@@ -1691,7 +1972,6 @@
         deck.add(degrau);
       }
 
-      // Postes torneados com capitel + guarda-corpo duplo (aberto apenas na escada esquerda)
       var postes = [
         [-2.38, -2.30],
         [0, -2.30],
@@ -1716,7 +1996,6 @@
         deck.add(capitel);
       }
 
-      // Barras horizontais dos guarda-corpos (dupla altura para acabamento elegante)
       function adicionarCorrimao(x, z, compX, compZ) {
         [0.34, 0.64].forEach(function (alt) {
           var barra = new THREE.Mesh(new THREE.BoxGeometry(compX, 0.055, compZ), matMadeira);
@@ -1725,20 +2004,19 @@
           deck.add(barra);
         });
       }
-      adicionarCorrimao(0, -2.30, 4.78, 0.08);       // Frente
-      adicionarCorrimao(0, 2.06, 4.78, 0.08);        // Tras
-      adicionarCorrimao(2.38, -0.12, 0.08, 4.38);    // Direita
-      adicionarCorrimao(-2.38, -1.60, 0.08, 1.42);   // Esquerda-frente
-      adicionarCorrimao(-2.38, 1.48, 0.08, 1.18);    // Esquerda-tras
+      adicionarCorrimao(0, -2.30, 4.78, 0.08);
+      adicionarCorrimao(0, 2.06, 4.78, 0.08);
+      adicionarCorrimao(2.38, -0.12, 0.08, 4.38);
+      adicionarCorrimao(-2.38, -1.60, 0.08, 1.42);
+      adicionarCorrimao(-2.38, 1.48, 0.08, 1.18);
 
-      // Barreiras fisicas reais alinhadas aos guarda-corpos (deixando a escada aberta!)
-      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: 2.46, minZ: -2.38, maxZ: -2.22 }); // Frente
-      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: 2.46, minZ: 1.98, maxZ: 2.14 });   // Tras
-      sistemaFisicaGlobal.caixas.push({ minX: 2.30, maxX: 2.46, minZ: -2.38, maxZ: 2.14 });   // Direita
-      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: -2.30, minZ: -2.38, maxZ: -0.90 }); // Esq-frente
-      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: -2.30, minZ: 0.90, maxZ: 2.14 });   // Esq-tras
+      // Barreiras fisicas reais dos guarda-corpos (escada esquerda aberta!)
+      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: 2.46, minZ: -2.38, maxZ: -2.22 });
+      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: 2.46, minZ: 1.98, maxZ: 2.14 });
+      sistemaFisicaGlobal.caixas.push({ minX: 2.30, maxX: 2.46, minZ: -2.38, maxZ: 2.14 });
+      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: -2.30, minZ: -2.38, maxZ: -0.90 });
+      sistemaFisicaGlobal.caixas.push({ minX: -2.46, maxX: -2.30, minZ: 0.90, maxZ: 2.14 });
 
-      // Duas lanternas japonesas esculpidas nas quinas frontais
       deck.add(this.criarLanternaJaponesaHD(matPedra, -2.14, -2.06));
       deck.add(this.criarLanternaJaponesaHD(matPedra, 2.14, -2.06));
 
@@ -1762,16 +2040,15 @@
         side: THREE.DoubleSide
       });
 
-      // Geometria curvada de folha de samambaia/junco reutilizada
       var geoFolhaCurva = new THREE.PlaneGeometry(0.11, 0.92, 1, 7);
       var pf = geoFolhaCurva.attributes.position;
       for (var fi = 0; fi < pf.count; fi++) {
-        var fy = pf.getY(fi) + 0.46; // 0 na base ate 0.92 na ponta
+        var fy = pf.getY(fi) + 0.46;
         var frac = fy / 0.92;
         var largura = Math.sin(frac * Math.PI) * (1.0 - frac * 0.25);
         pf.setX(fi, pf.getX(fi) * Math.max(0.15, largura));
         pf.setY(fi, fy);
-        pf.setZ(fi, frac * frac * 0.34); // Curvatura botanica em arco
+        pf.setZ(fi, frac * frac * 0.34);
       }
       geoFolhaCurva.computeVertexNormals();
 
@@ -1780,18 +2057,20 @@
       var corMusgo = new THREE.Color("#4d6e47");
       var temp = new THREE.Color();
 
-      for (var i = 0; i < 32; i++) {
-        var z = -26 + i * 1.55;
+      for (var i = 0; i < 24; i++) {
+        var z = MURO_NORTE + 1.5 + i * 1.12;
+        if (z > MURO_SUL - 1.5) {
+          continue;
+        }
         var lado = i % 2 === 0 ? -1 : 1;
-        var offset = larguraRiacho(z) * (0.76 + hash2D(i, 3) * 0.52) * lado;
+        var offset = larguraRiacho(z) * (0.78 + hash2D(i, 3) * 0.48) * lado;
         var x = centroRiachoX(z) + offset;
 
-        if (x > -4.5 && x < 3.0 && z > -3.0 && z < 2.6) {
+        if ((x > -4.5 && x < 3.0 && z > -3.0 && z < 2.6) || x < MURO_OESTE + 1.2 || x > MURO_LESTE - 1.2) {
           continue;
         }
 
-        // Rocha de alta resolucao (Icosahedron nivel 3) com erosao 3D suave + cores por vertice
-        var raio = 0.28 + hash2D(i, 7) * 0.50;
+        var raio = 0.28 + hash2D(i, 7) * 0.46;
         var geoP = new THREE.IcosahedronGeometry(raio, 3);
         var pos = geoP.attributes.position;
         var cols = new Float32Array(pos.count * 3);
@@ -1823,21 +2102,19 @@
 
         var ySolo = alturaTerreno(x, z);
         var pedra = new THREE.Mesh(geoP, matPedra);
-        pedra.position.set(x, Math.max(ySolo + raio * 0.22, NIVEL_AGUA - 0.24), z);
+        pedra.position.set(x, Math.max(ySolo + raio * 0.20, NIVEL_AGUA - 0.28), z);
         pedra.rotation.set(0, hash2D(i, 13) * Math.PI * 2, 0);
         pedra.castShadow = true;
         pedra.receiveShadow = true;
         this.mundo.add(pedra);
 
-        // Colisor fisico para pedras maiores
-        if (raio >= 0.36) {
+        if (raio >= 0.34) {
           sistemaFisicaGlobal.circulos.push({ x: x, z: z, r: raio * 0.95 });
         }
 
-        // Touceira de samambaias arqueadas na margem
         if (i % 2 === 0) {
           var touceira = new THREE.Group();
-          touceira.position.set(x + lado * 0.44, Math.max(ySolo, NIVEL_AGUA - 0.05), z + 0.22);
+          touceira.position.set(x + lado * 0.42, Math.max(ySolo, NIVEL_AGUA - 0.05), z + 0.20);
           for (var f = 0; f < 7; f++) {
             var fronde = new THREE.Mesh(geoFolhaCurva, matFolhaRibeira);
             var escF = 0.72 + hash2D(i + f, 19) * 0.55;
@@ -1880,7 +2157,6 @@
         metalness: 0.02
       });
 
-      // Tronco HD (14 segmentos radiais, 10 verticais) com raizes alargadas na base
       var altTronco = 3.35 * escala;
       var geoTronco = new THREE.CylinderGeometry(0.14 * escala, 0.30 * escala, altTronco, 14, 10);
       geoTronco.translate(0, altTronco / 2, 0);
@@ -1891,7 +2167,6 @@
         var tz = pT.getZ(i);
         var frac = ty / altTronco;
         var ang = Math.atan2(tz, tx);
-        // Alargamento de raizes organicas na base (buttress roots)
         var raiz = Math.pow(Math.max(0, 1 - frac * 3.8), 2) * (0.45 + 0.55 * Math.abs(Math.sin(ang * 2.5 + seedIdx)));
         var multRaiz = 1.0 + raiz * 0.72;
         pT.setX(i, tx * multRaiz + Math.sin(frac * 2.1 + seedIdx) * 0.16 * escala);
@@ -1903,10 +2178,8 @@
       tronco.receiveShadow = true;
       grupo.add(tronco);
 
-      // Colisor fisico solido do tronco
-      sistemaFisicaGlobal.circulos.push({ x: x, z: z, r: 0.38 * escala });
+      sistemaFisicaGlobal.circulos.push({ x: x, z: z, r: 0.42 * escala });
 
-      // Grupo de galhos + folhagem com sombreamento organico (AO por vertice)
       var copaGrupo = new THREE.Group();
       copaGrupo.position.set(0, altTronco * 0.86, 0);
       grupo.add(copaGrupo);
@@ -1932,7 +2205,6 @@
           var nz = cz * deform * 1.15;
           posC.setXYZ(k, nx, ny, nz);
 
-          // Oclusao ambiental natural: mais escuro embaixo, iluminado no topo
           var alturaNorm = Math.max(0, Math.min(1, (ny / (raio * 0.9) + 1) * 0.5));
           if (alturaNorm < 0.45) {
             tempCor.copy(corSombra).lerp(corBase, alturaNorm / 0.45);
@@ -1989,24 +2261,20 @@
     },
 
     criarFlorestaOrganicaHD: function () {
+      // Arvores organizadas dentro do santuario murado (todas com colisao solida no tronco)
       var arvores = [
-        { x: -6.4, z: -5.5, s: 1.15, cor: "#4b7b4c" },
-        { x: -9.5, z: -11.0, s: 1.38, cor: "#3e6c46" },
-        { x: -4.8, z: -14.8, s: 1.25, cor: "#58854e" },
-        { x: -12.5, z: -4.0, s: 1.30, cor: "#42704a" },
-        { x: -8.5, z: 3.5, s: 1.18, cor: "#4c7a4e" },
-        { x: -14.0, z: -17.0, s: 1.55, cor: "#375e42" },
-        { x: 7.6, z: -6.8, s: 1.22, cor: "#4f7e4d" },
-        { x: 9.8, z: -13.5, s: 1.42, cor: "#3e6945" },
-        { x: 5.8, z: -19.5, s: 1.35, cor: "#558250" },
-        { x: 10.6, z: 1.8, s: 1.26, cor: "#45744a" },
-        { x: 13.8, z: -8.0, s: 1.48, cor: "#396144" },
-        { x: 12.0, z: 8.5, s: 1.32, cor: "#446e48" },
-        { x: -1.5, z: -24.5, s: 1.55, cor: "#3e6749" },
-        { x: -10.5, z: -24.0, s: 1.62, cor: "#355a42" },
-        { x: 9.5, z: -25.0, s: 1.60, cor: "#385f46" },
-        { x: -4.5, z: 10.5, s: 1.28, cor: "#47734c" },
-        { x: 3.5, z: 13.0, s: 1.34, cor: "#3f6a48" }
+        { x: -6.4, z: -5.6, s: 1.12, cor: "#4b7b4c" },
+        { x: -9.8, z: -11.4, s: 1.30, cor: "#3e6c46" },
+        { x: -11.0, z: -3.2, s: 1.22, cor: "#42704a" },
+        { x: -8.6, z: 4.2, s: 1.15, cor: "#4c7a4e" },
+        { x: -10.4, z: 9.2, s: 1.24, cor: "#3b6545" },
+        { x: 7.8, z: -6.4, s: 1.18, cor: "#4f7e4d" },
+        { x: 10.4, z: -12.2, s: 1.34, cor: "#3e6945" },
+        { x: 10.8, z: -2.4, s: 1.25, cor: "#45744a" },
+        { x: 10.6, z: 3.4, s: 1.22, cor: "#426f48" },
+        { x: 10.0, z: 8.8, s: 1.26, cor: "#446e48" },
+        { x: -4.2, z: 9.4, s: 1.20, cor: "#47734c" },
+        { x: 3.0, z: 9.8, s: 1.22, cor: "#3f6a48" }
       ];
 
       for (var i = 0; i < arvores.length; i++) {
@@ -2019,7 +2287,6 @@
       var matCorpo = new THREE.MeshStandardMaterial({ color: "#2b363e", roughness: 0.70 });
       var matAsa = new THREE.MeshStandardMaterial({ color: "#36444d", roughness: 0.68, side: THREE.DoubleSide });
 
-      // Perfil aerodinamico de corpo de ave (LatheGeometry)
       var perfilAve = [
         new THREE.Vector2(0.0, 0.24),
         new THREE.Vector2(0.032, 0.16),
@@ -2031,7 +2298,6 @@
       var geoCorpo = new THREE.LatheGeometry(perfilAve, 10);
       geoCorpo.rotateX(Math.PI / 2);
 
-      // Cauda em leque
       var geoCauda = new THREE.ConeGeometry(0.09, 0.18, 4);
       geoCauda.scale(1.2, 1, 0.18);
       geoCauda.rotateX(-Math.PI / 2);
@@ -2044,7 +2310,6 @@
         cauda.position.set(0, 0, -0.26);
         ave.add(cauda);
 
-        // Asas em duas secoes articuladas (braco interno + ponta envergada)
         function criarAsa(sinal) {
           var piv = new THREE.Group();
           var interna = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.016, 0.15), matAsa);
@@ -2069,78 +2334,40 @@
           grupo: ave,
           asaEsq: asaEsq,
           asaDir: asaDir,
-          centroX: -2 + (i % 3) * 3.5,
-          centroZ: -16 - (i % 2) * 5,
-          raioX: 11 + i * 2.1,
-          raioZ: 8 + i * 1.6,
-          altura: 9.5 + (i % 4) * 1.9,
-          velocidade: 0.12 + (i % 3) * 0.032,
+          centroX: -1.5 + (i % 3) * 2.5,
+          centroZ: -10 - (i % 2) * 4,
+          raioX: 10 + i * 1.8,
+          raioZ: 8 + i * 1.4,
+          altura: 9.5 + (i % 4) * 1.8,
+          velocidade: 0.11 + (i % 3) * 0.028,
           fase: i * 1.15,
           freqAsa: 4.8 + (i % 3) * 0.65
         });
       }
     },
 
-    criarRaiosDeSol: function () {
-      var canvasRaio = document.createElement("canvas");
-      canvasRaio.width = 128;
-      canvasRaio.height = 256;
-      var ctx = canvasRaio.getContext("2d");
-      var g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0.0, "rgba(255, 240, 200, 0)");
-      g.addColorStop(0.3, "rgba(255, 236, 188, 0.48)");
-      g.addColorStop(0.8, "rgba(255, 232, 180, 0.14)");
-      g.addColorStop(1.0, "rgba(255, 232, 180, 0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 256);
-
-      var texRaio = new THREE.CanvasTexture(canvasRaio);
-      var posRaios = [
-        { x: -3.2, y: 5.5, z: -11.5, rx: 0.25, rz: -0.45, r: 2.2 },
-        { x: 1.8, y: 6.0, z: -14.5, rx: 0.20, rz: -0.42, r: 2.6 },
-        { x: 5.5, y: 5.2, z: -9.5, rx: 0.22, rz: -0.48, r: 2.0 }
-      ];
-
-      for (var i = 0; i < posRaios.length; i++) {
-        var r = posRaios[i];
-        var matR = new THREE.MeshBasicMaterial({
-          map: texRaio,
-          transparent: true,
-          opacity: PRESETS_FILTRO.amanhecer.raiosOpacidade,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          side: THREE.DoubleSide
-        });
-        var cone = new THREE.Mesh(new THREE.CylinderGeometry(r.r * 0.45, r.r, 13, 12, 1, true), matR);
-        cone.position.set(r.x, r.y, r.z);
-        cone.rotation.set(r.rx, 0, r.rz);
-        this.mundo.add(cone);
-        this.raiosLuz.push(matR);
-      }
-    },
-
     criarParticulasEVagalumes: function () {
-      // 1. Particulas diurnas ultra-suaves (polen ao sol — 110 particulas delicadas)
+      // 1. Polen diurno super delicado (100 particulas finas)
       var c = document.createElement("canvas");
       c.width = 64;
       c.height = 64;
       var ctx = c.getContext("2d");
       var grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
-      grad.addColorStop(0, "rgba(255, 252, 232, 0.9)");
-      grad.addColorStop(0.45, "rgba(255, 240, 195, 0.35)");
+      grad.addColorStop(0, "rgba(255, 252, 232, 0.85)");
+      grad.addColorStop(0.45, "rgba(255, 240, 195, 0.30)");
       grad.addColorStop(1, "rgba(255, 236, 180, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 64, 64);
 
       var spriteTex = new THREE.CanvasTexture(c);
-      var totalPolen = 110;
+      var totalPolen = 100;
       var posPolen = new Float32Array(totalPolen * 3);
       this.polenMeta = [];
 
       for (var i = 0; i < totalPolen; i++) {
         var px = (Math.random() - 0.5) * 22;
-        var py = 0.4 + Math.random() * 5.0;
-        var pz = -18 + Math.random() * 22;
+        var py = 0.4 + Math.random() * 4.5;
+        var pz = -13 + Math.random() * 23;
         posPolen[i * 3] = px;
         posPolen[i * 3 + 1] = py;
         posPolen[i * 3 + 2] = pz;
@@ -2156,10 +2383,10 @@
       var geoPolen = new THREE.BufferGeometry();
       geoPolen.setAttribute("position", new THREE.BufferAttribute(posPolen, 3));
       this.polenMat = new THREE.PointsMaterial({
-        size: 0.085,
+        size: 0.08,
         map: spriteTex,
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.30,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         color: "#fff7dc"
@@ -2167,20 +2394,20 @@
       this.polenPoints = new THREE.Points(geoPolen, this.polenMat);
       this.mundo.add(this.polenPoints);
 
-      // 2. Vagalumes noturnos discretos (32 unidades espalhadas pelo ceu, copas e riacho)
-      var totalVag = 32;
+      // 2. Poucos vagalumes (28 unidades) piscando devagar pelo ceu, copas e riacho
+      var totalVag = 28;
       var posVag = new Float32Array(totalVag * 3);
       var phases = new Float32Array(totalVag);
       var speeds = new Float32Array(totalVag);
       var sizes = new Float32Array(totalVag);
 
       for (var v = 0; v < totalVag; v++) {
-        posVag[v * 3] = (Math.random() - 0.5) * 26;
-        posVag[v * 3 + 1] = 0.6 + Math.random() * 7.8; // Do riacho ate o ceu entre as copas
-        posVag[v * 3 + 2] = -20 + Math.random() * 24;
+        posVag[v * 3] = (Math.random() - 0.5) * 22;
+        posVag[v * 3 + 1] = 0.6 + Math.random() * 7.2;
+        posVag[v * 3 + 2] = -13 + Math.random() * 23;
         phases[v] = Math.random() * Math.PI * 2;
-        speeds[v] = 0.55 + Math.random() * 0.65; // Ciclo lento (~6 a 11 segundos)
-        sizes[v] = 0.42 + Math.random() * 0.28;
+        speeds[v] = 0.52 + Math.random() * 0.60;
+        sizes[v] = 0.40 + Math.random() * 0.25;
       }
 
       var geoVag = new THREE.BufferGeometry();
@@ -2227,6 +2454,25 @@
       this.luzHemi.color.set(preset.hemiCeu);
       this.luzHemi.groundColor.set(preset.hemiChao);
 
+      // Sol nascendo no horizonte (sem faixas artificiais!) e Lua a noite
+      if (this.solSprite && this.solDisco) {
+        this.solSprite.visible = !!preset.solVisivel;
+        this.solDisco.visible = !!preset.solVisivel;
+        this.solSprite.position.set(preset.solPos[0], preset.solPos[1], preset.solPos[2]);
+        this.solDisco.position.set(preset.solPos[0], preset.solPos[1], preset.solPos[2]);
+        var sGlow = preset.solTamanho * 4.2;
+        this.solSprite.scale.set(sGlow, sGlow, 1);
+        this.solDisco.scale.setScalar(preset.solTamanho * 0.35);
+        this.solDiscoMat.color.set(preset.solNucleo);
+        this.solMat.color.set(preset.solHalo);
+      }
+      if (this.luaSprite) {
+        this.luaSprite.visible = !!preset.luaVisivel;
+      }
+      if (this.estrelasMat) {
+        this.estrelasMat.uniforms.uVisivel.value = preset.estrelasVisivel || 0.0;
+      }
+
       if (this.aguaMaterial) {
         this.aguaMaterial.uniforms.uDeepColor.value.set(preset.aguaFunda);
         this.aguaMaterial.uniforms.uShallowColor.value.set(preset.aguaRasa);
@@ -2239,10 +2485,6 @@
         this.aguaMaterial.uniforms.uFogDensity.value = preset.fogDensidade;
       }
 
-      for (var r = 0; r < this.raiosLuz.length; r++) {
-        this.raiosLuz[r].opacity = preset.raiosOpacidade;
-      }
-
       for (var l = 0; l < this.lanternasLuz.length; l++) {
         this.lanternasLuz[l].intensity = preset.lanternaIntensidade;
       }
@@ -2250,15 +2492,13 @@
         this.lanternasVidro[v].emissiveIntensity = preset.vagalumes ? 1.55 : preset.lanternaIntensidade * 0.7;
       }
 
-      // Polen suave de dia vs poucos vagalumes piscando suavemente a noite
       if (this.polenMat) {
-        this.polenMat.opacity = preset.vagalumes ? 0.0 : 0.34;
+        this.polenMat.opacity = preset.vagalumes ? 0.0 : 0.30;
       }
       if (this.vagalumesMat) {
         this.vagalumesMat.uniforms.uVisivel.value = preset.vagalumes ? 1.0 : 0.0;
       }
 
-      // Atualiza tambem a paisagem sonora da floresta (passaros / cigarras / grilos)
       if (sistemaFisicaGlobal.motorSom) {
         sistemaFisicaGlobal.motorSom.definirPeriodo(chave);
       }
@@ -2272,6 +2512,9 @@
       }
       if (this.vagalumesMat) {
         this.vagalumesMat.uniforms.uTime.value = t;
+      }
+      if (this.estrelasMat) {
+        this.estrelasMat.uniforms.uTime.value = t;
       }
 
       var vento = this.forcaVento;
@@ -2336,7 +2579,7 @@
   });
 
   // =========================================================================
-  // 10. INTERFACE (HUD 2D + CONSOLE VR + TELA LIVRE + INDICADOR DE PISO)
+  // 10. INTERFACE (HUD 2D + CONSOLE VR + CONTADOR DE PASSOS + TELA LIVRE)
   // =========================================================================
   window.addEventListener("DOMContentLoaded", function () {
     var sceneEl = document.getElementById("cena-santuario");
@@ -2345,6 +2588,8 @@
     var btnOcultarHud = document.getElementById("btn-ocultar-hud");
     var btnAudio = document.getElementById("btn-audio-natureza");
     var pisoEl = document.getElementById("hud-piso");
+    var passosEl = document.getElementById("hud-passos");
+    var vrPassosEl = document.getElementById("vr-badge-passos");
     var overlayEl = document.getElementById("fade-overlay");
     var fadeTitleEl = document.getElementById("fade-title");
     var fadeTextEl = document.getElementById("fade-text");
@@ -2359,11 +2604,19 @@
     var nomesPiso = {
       madeira: "Pisando em: Madeira",
       grama: "Pisando em: Grama",
-      agua: "Pisando em: Água"
+      agua: "Pisando em: Água (leito)"
     };
     sistemaFisicaGlobal.onSuperficieMudar = function (sup) {
       if (pisoEl && nomesPiso[sup]) {
         pisoEl.textContent = nomesPiso[sup];
+      }
+    };
+    sistemaFisicaGlobal.onPassosMudar = function (total) {
+      if (passosEl) {
+        passosEl.textContent = "Passos: " + total;
+      }
+      if (vrPassosEl) {
+        vrPassosEl.setAttribute("placa-texto", { titulo: "Passos: " + total });
       }
     };
 
@@ -2506,7 +2759,7 @@
     }
 
     function encerrarSuavemente() {
-      motorSom.pararTudo(false);
+      motorSom.pararAmbiente();
       atualizarBotaoAudio(false);
       if (sceneEl && sceneEl.is && sceneEl.is("vr-mode")) {
         sceneEl.exitVR();

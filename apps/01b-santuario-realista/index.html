@@ -198,11 +198,12 @@
   <div id="hud" role="region" aria-label="Controles do Santuário Realista">
     <div class="hud-topo">
       <div>
-        <h1>Santuário do Riacho — Teste Realista 3D</h1>
+        <h1>Santuário do Riacho — Jardim Fechado 3D</h1>
         <div class="hud-meta">
           <span id="hud-piso" class="fps-badge">Pisando em: Madeira</span>
+          <span id="hud-passos" class="fps-badge">Passos: 0</span>
           <span id="hud-fps" class="fps-badge">-- fps</span>
-          <span>Desça do deck pela escada à esquerda (WASD / setas) para explorar a grama e o riacho.</span>
+          <span>Desça do deck pela escada à esquerda (WASD / setas) para caminhar na grama e no leito do riacho.</span>
         </div>
       </div>
       <button id="btn-ocultar-hud" class="hud-btn" type="button" title="Atalho: tecla H">
@@ -253,15 +254,18 @@
     raycaster="objects: .interativo"
     vr-mode-ui="enabled: true">
 
-    <!-- Rig com altura fisica real, barreiras/colisoes e som de passos por superficie -->
-    <a-entity id="rig" position="0 0 0" caminhada-fisica="velocidade: 2.35">
-      <a-camera
-        position="0 1.35 0"
+    <!-- Rig com caminhada humana realista, barreiras fisicas solidas e som de passos -->
+    <a-entity id="rig" position="0 0 0" caminhada-fisica="velocidade: 1.25">
+      <!-- Usa a-entity camera (em vez de a-camera) para impedir o wasd-controls padrao sem colisao -->
+      <a-entity
+        id="cam-principal"
+        camera="fov: 72"
+        position="0 1.62 0"
         ouvinte-natureza
         look-controls="reverseMouseDrag: false">
-      </a-camera>
+      </a-entity>
 
-      <!-- Console discreto na borda inferior do deck (com botao Ocultar para tela 100% livre no Quest 2) -->
+      <!-- Console discreto na borda inferior (com contador de passos e botao Ocultar) -->
       <a-entity id="console-vr" position="0 0.42 -1.85" rotation="-28 0 0">
         <a-entity id="console-expandido" position="0 0 0" visible="true">
           <a-entity id="vr-filtro-amanhecer" class="interativo" realce-suave position="-1.14 0.14 0" placa-texto="titulo: Amanhecer; corFundo: #246a68; corTexto: #ffffff; corBorda: #154745; largura: 0.72; altura: 0.25; tamanhoTitulo: 54"></a-entity>
@@ -269,9 +273,10 @@
           <a-entity id="vr-filtro-pordosol" class="interativo" realce-suave position="0.38 0.14 0" placa-texto="titulo: Pôr do Sol; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
           <a-entity id="vr-filtro-crepusculo" class="interativo" realce-suave position="1.14 0.14 0" placa-texto="titulo: Crepúsculo; largura: 0.72; altura: 0.25; tamanhoTitulo: 50"></a-entity>
 
-          <a-entity id="vr-btn-audio" class="interativo" realce-suave position="-0.76 -0.14 0" placa-texto="titulo: Som: OFF; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
-          <a-entity id="vr-btn-ocultar" class="interativo" realce-suave position="0 -0.14 0" placa-texto="titulo: Ocultar; corFundo: #edf2f1; corBorda: #5d7875; corTexto: #2a403e; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
-          <a-entity id="vr-btn-encerrar" class="interativo" realce-suave position="0.76 -0.14 0" placa-texto="titulo: Encerrar; corFundo: #faeaea; corBorda: #a34343; corTexto: #6e2222; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
+          <a-entity id="vr-badge-passos" position="-1.14 -0.14 0" placa-texto="titulo: Passos: 0; corFundo: #eef5f4; corBorda: #5d7875; corTexto: #1e3836; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
+          <a-entity id="vr-btn-audio" class="interativo" realce-suave position="-0.38 -0.14 0" placa-texto="titulo: Som: OFF; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
+          <a-entity id="vr-btn-ocultar" class="interativo" realce-suave position="0.38 -0.14 0" placa-texto="titulo: Ocultar; corFundo: #edf2f1; corBorda: #5d7875; corTexto: #2a403e; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
+          <a-entity id="vr-btn-encerrar" class="interativo" realce-suave position="1.14 -0.14 0" placa-texto="titulo: Encerrar; corFundo: #faeaea; corBorda: #a34343; corTexto: #6e2222; largura: 0.72; altura: 0.25; tamanhoTitulo: 52"></a-entity>
         </a-entity>
 
         <a-entity id="console-minimizado" position="0 -50 0" visible="false">
