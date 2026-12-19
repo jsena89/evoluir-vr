@@ -200,8 +200,9 @@
       <div>
         <h1>Santuário do Riacho — Teste Realista 3D</h1>
         <div class="hud-meta">
-          <span>PBR • Água animada • Vento • Pássaros • Raios de sol • Partículas</span>
+          <span id="hud-piso" class="fps-badge">Pisando em: Madeira</span>
           <span id="hud-fps" class="fps-badge">-- fps</span>
+          <span>Desça do deck pela escada à esquerda (WASD / setas) para explorar a grama e o riacho.</span>
         </div>
       </div>
       <button id="btn-ocultar-hud" class="hud-btn" type="button" title="Atalho: tecla H">
@@ -252,13 +253,12 @@
     raycaster="objects: .interativo"
     vr-mode-ui="enabled: true">
 
-    <!-- Rig sentado no deck de madeira, sem movimento automatico de camera -->
-    <a-entity id="rig" position="0 0 0">
+    <!-- Rig com altura fisica real, barreiras/colisoes e som de passos por superficie -->
+    <a-entity id="rig" position="0 0 0" caminhada-fisica="velocidade: 2.35">
       <a-camera
         position="0 1.35 0"
         ouvinte-natureza
-        look-controls="reverseMouseDrag: false"
-        wasd-controls="acceleration: 14">
+        look-controls="reverseMouseDrag: false">
       </a-camera>
 
       <!-- Console discreto na borda inferior do deck (com botao Ocultar para tela 100% livre no Quest 2) -->
