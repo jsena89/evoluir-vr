@@ -3,8 +3,9 @@
 (function () {
   "use strict";
 
-  // Componente de placa 3D desenhada em Canvas 2D:
-  // garante acentos em portugues nitidos no Quest 2 sem baixar fontes externas.
+  // =========================================================================
+  // 1. COMPONENTE: PLACA DE TEXTO 3D EM CANVAS (ACENTOS NITIDOS EM PORTUGUES)
+  // =========================================================================
   AFRAME.registerComponent("placa-texto", {
     schema: {
       titulo: { type: "string", default: "" },
@@ -124,10 +125,16 @@
       ctx.textBaseline = "middle";
 
       var maxTextWidth = w - 96;
-      ctx.font = "600 " + d.tamanhoTitulo + "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.font =
+        "600 " +
+        d.tamanhoTitulo +
+        "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       var linhasTitulo = this.quebrarLinhas(ctx, d.titulo, maxTextWidth);
 
-      ctx.font = "400 " + d.tamanhoSubtitulo + "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.font =
+        "400 " +
+        d.tamanhoSubtitulo +
+        "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       var linhasSub = this.quebrarLinhas(ctx, d.subtitulo, maxTextWidth);
 
       var alturaTitulo = linhasTitulo.length * (d.tamanhoTitulo * 1.24);
@@ -137,7 +144,10 @@
       var y = (h - alturaTotal) / 2;
 
       ctx.fillStyle = d.corTexto;
-      ctx.font = "600 " + d.tamanhoTitulo + "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.font =
+        "600 " +
+        d.tamanhoTitulo +
+        "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       for (var i = 0; i < linhasTitulo.length; i++) {
         y += (d.tamanhoTitulo * 1.24) / 2;
         ctx.fillText(linhasTitulo[i], w / 2, y);
@@ -147,7 +157,10 @@
       y += espacoMeio;
 
       ctx.fillStyle = d.corSubtitulo;
-      ctx.font = "400 " + d.tamanhoSubtitulo + "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.font =
+        "400 " +
+        d.tamanhoSubtitulo +
+        "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
       for (var j = 0; j < linhasSub.length; j++) {
         y += (d.tamanhoSubtitulo * 1.32) / 2;
         ctx.fillText(linhasSub[j], w / 2, y);
@@ -158,7 +171,9 @@
     }
   });
 
-  // Realce visual sutil ao passar olhar, mouse ou laser sobre um alvo interativo.
+  // =========================================================================
+  // 2. COMPONENTE: REALCE SUAVE AO PASSAR OLHAR / MOUSE / LASER
+  // =========================================================================
   AFRAME.registerComponent("realce-suave", {
     schema: {
       escala: { type: "number", default: 1.05 }
@@ -166,7 +181,6 @@
     init: function () {
       var el = this.el;
       var s = this.data.escala;
-      this.escalaBase = el.getAttribute("scale") || { x: 1, y: 1, z: 1 };
 
       el.addEventListener("mouseenter", function () {
         el.setAttribute("scale", { x: s, y: s, z: s });
@@ -180,13 +194,505 @@
     }
   });
 
-  // Controlador principal do Sandbox (Fase 1)
+  // =========================================================================
+  // 3. COMPONENTE: SINCRONIZA POSICAO/ROTACAO DA CAMERA COM AUDIO 3D (HRTF)
+  // =========================================================================
+  var audioListenerRef = { ctx: null, ativo: false };
+
+  AFRAME.registerComponent("ouvinte-espacial", {
+    init: function () {
+      this.pos = new THREE.Vector3();
+      this.quat = new THREE.Quaternion();
+      this.frente = new THREE.Vector3();
+      this.cima = new THREE.Vector3();
+    },
+    tick: function () {
+      if (!audioListenerRef.ativo || !audioListenerRef.ctx) {
+        return;
+      }
+      var listener = audioListenerRef.ctx.listener;
+      if (!listener || !this.el.object3D) {
+        return;
+      }
+
+      this.el.object3D.getWorldPosition(this.pos);
+      this.el.object3D.getWorldQuaternion(this.quat);
+      this.frente.set(0, 0, -1).applyQuaternion(this.quat).normalize();
+      this.cima.set(0, 1, 0).applyQuaternion(this.quat).normalize();
+
+      var agora = audioListenerRef.ctx.currentTime;
+      if (listener.positionX) {
+        listener.positionX.setValueAtTime(this.pos.x, agora);
+        listener.positionY.setValueAtTime(this.pos.y, agora);
+        listener.positionZ.setValueAtTime(this.pos.z, agora);
+        listener.forwardX.setValueAtTime(this.frente.x, agora);
+        listener.forwardY.setValueAtTime(this.frente.y, agora);
+        listener.forwardZ.setValueAtTime(this.frente.z, agora);
+        listener.upX.setValueAtTime(this.cima.x, agora);
+        listener.upY.setValueAtTime(this.cima.y, agora);
+        listener.upZ.setValueAtTime(this.cima.z, agora);
+      } else if (listener.setPosition && listener.setOrientation) {
+        listener.setPosition(this.pos.x, this.pos.y, this.pos.z);
+        listener.setOrientation(
+          this.frente.x,
+          this.frente.y,
+          this.frente.z,
+          this.cima.x,
+          this.cima.y,
+          this.cima.z
+        );
+      }
+    }
+  });
+
+  // =========================================================================
+  // 4. GERADOR DE PANORAMAS 360 EQUIRETANGULARES LEVES (ESTACAO 4)
+  // =========================================================================
+  function gerarPanorama360(tipo) {
+    var w = 2048;
+    var h = 1024;
+    var canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d");
+
+    if (tipo === "serra") {
+      // Ceu de amanhecer suave em degradê vertical
+      var grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0.0, "#6388a6");
+      grad.addColorStop(0.32, "#a9c5d1");
+      grad.addColorStop(0.49, "#f0dec4");
+      grad.addColorStop(0.56, "#d9dfd6");
+      grad.addColorStop(1.0, "#8fa69d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Halo suave do sol nascente
+      var solX = w * 0.25;
+      var solY = h * 0.45;
+      var solGrad = ctx.createRadialGradient(solX, solY, 16, solX, solY, 260);
+      solGrad.addColorStop(0, "rgba(255, 249, 232, 0.95)");
+      solGrad.addColorStop(0.35, "rgba(255, 229, 186, 0.45)");
+      solGrad.addColorStop(1, "rgba(255, 229, 186, 0)");
+      ctx.fillStyle = solGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Tres camadas de montanhas continuas em 360 (funcoes periodicas: zero emenda!)
+      var camadas = [
+        { base: 0.51, amp1: 58, amp2: 24, f1: 2, f2: 5, fase: 0.3, cor: "#8fa8ae" },
+        { base: 0.54, amp1: 42, amp2: 18, f1: 3, f2: 7, fase: 1.7, cor: "#6d8d8d" },
+        { base: 0.58, amp1: 28, amp2: 14, f1: 4, f2: 9, fase: 3.1, cor: "#4c6e6b" }
+      ];
+      for (var c = 0; c < camadas.length; c++) {
+        var cam = camadas[c];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (var x = 0; x <= w; x += 8) {
+          var ang = (x / w) * Math.PI * 2;
+          var yMont =
+            h * cam.base -
+            Math.sin(ang * cam.f1 + cam.fase) * cam.amp1 -
+            Math.cos(ang * cam.f2 - cam.fase) * cam.amp2;
+          ctx.lineTo(x, yMont);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = cam.cor;
+        ctx.fill();
+      }
+
+      // Nevoa leve no vale inferior
+      var nevoa = ctx.createLinearGradient(0, h * 0.52, 0, h * 0.72);
+      nevoa.addColorStop(0, "rgba(235, 241, 238, 0)");
+      nevoa.addColorStop(0.5, "rgba(235, 241, 238, 0.25)");
+      nevoa.addColorStop(1, "rgba(110, 138, 128, 0.3)");
+      ctx.fillStyle = nevoa;
+      ctx.fillRect(0, h * 0.52, w, h * 0.25);
+    } else if (tipo === "estrelas") {
+      // Ceu noturno calmo (sem piscar, respeitando conforto visual)
+      var gradNoite = ctx.createLinearGradient(0, 0, 0, h);
+      gradNoite.addColorStop(0.0, "#0b1420");
+      gradNoite.addColorStop(0.42, "#162638");
+      gradNoite.addColorStop(0.54, "#1e3245");
+      gradNoite.addColorStop(1.0, "#101b24");
+      ctx.fillStyle = gradNoite;
+      ctx.fillRect(0, 0, w, h);
+
+      // Faixa sutil de Via Lactea
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.28);
+      ctx.rotate(-0.22);
+      var viaGrad = ctx.createLinearGradient(0, -90, 0, 90);
+      viaGrad.addColorStop(0, "rgba(160, 195, 230, 0)");
+      viaGrad.addColorStop(0.5, "rgba(175, 205, 235, 0.14)");
+      viaGrad.addColorStop(1, "rgba(160, 195, 230, 0)");
+      ctx.fillStyle = viaGrad;
+      ctx.fillRect(-w, -90, w * 2, 180);
+      ctx.restore();
+
+      // Estrelas fixas deterministicas
+      var seed = 42;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+      for (var s = 0; s < 520; s++) {
+        var sx = rand() * w;
+        var sy = rand() * (h * 0.52);
+        var sr = 0.8 + rand() * 1.9;
+        var op = 0.35 + rand() * 0.6;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(235, 244, 255, " + op.toFixed(2) + ")";
+        ctx.fill();
+      }
+
+      // Lua suave
+      var luaX = w * 0.72;
+      var luaY = h * 0.28;
+      var haloLua = ctx.createRadialGradient(luaX, luaY, 20, luaX, luaY, 130);
+      haloLua.addColorStop(0, "rgba(235, 244, 255, 0.35)");
+      haloLua.addColorStop(1, "rgba(235, 244, 255, 0)");
+      ctx.fillStyle = haloLua;
+      ctx.beginPath();
+      ctx.arc(luaX, luaY, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(luaX, luaY, 28, 0, Math.PI * 2);
+      ctx.fillStyle = "#eef4fa";
+      ctx.fill();
+
+      // Silhueta suave de colinas no horizonte (continua em 360)
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (var nx = 0; nx <= w; nx += 8) {
+        var nang = (nx / w) * Math.PI * 2;
+        var ny = h * 0.56 - Math.sin(nang * 3 + 0.8) * 26 - Math.cos(nang * 6) * 12;
+        ctx.lineTo(nx, ny);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = "#0e1922";
+      ctx.fill();
+    } else {
+      // Grade de Nitidez 360 para calibracao das lentes no Quest 2
+      ctx.fillStyle = "#203335";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(182, 214, 210, 0.28)";
+      ctx.lineWidth = 2;
+
+      // Meridianos a cada 15 graus (24 divisoes)
+      for (var m = 0; m < 24; m++) {
+        var mx = (m / 24) * w;
+        ctx.beginPath();
+        ctx.moveTo(mx, 0);
+        ctx.lineTo(mx, h);
+        ctx.stroke();
+      }
+
+      // Paralelos a cada 15 graus (12 divisoes)
+      for (var p = 1; p < 12; p++) {
+        var py = (p / 12) * h;
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(w, py);
+        ctx.stroke();
+      }
+
+      // Linha do horizonte destacada
+      ctx.strokeStyle = "#69b7b2";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.5);
+      ctx.lineTo(w, h * 0.5);
+      ctx.stroke();
+
+      // Pontos cardeais legiveis ao redor de todo o 360
+      var pontos = [
+        { label: "NORTE (Frente)", x: w * 0.75 },
+        { label: "LESTE (Direita)", x: w * 0.0 },
+        { label: "SUL (Atrás)", x: w * 0.25 },
+        { label: "OESTE (Esquerda)", x: w * 0.5 }
+      ];
+      ctx.font = "600 44px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (var k = 0; k < pontos.length; k++) {
+        var pt = pontos[k];
+        var posicoesX = pt.x === 0 ? [120, w - 120] : [pt.x];
+        for (var q = 0; q < posicoesX.length; q++) {
+          ctx.fillStyle = "rgba(18, 32, 34, 0.78)";
+          ctx.fillRect(posicoesX[q] - 190, h * 0.42 - 38, 380, 76);
+          ctx.strokeStyle = "#69b7b2";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(posicoesX[q] - 190, h * 0.42 - 38, 380, 76);
+          ctx.fillStyle = "#eef7f6";
+          ctx.fillText(pt.label, posicoesX[q], h * 0.42);
+        }
+      }
+
+      ctx.fillStyle = "#b9dad6";
+      ctx.font = "600 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("GRADE DE NITIDEZ 360° • INSTITUTO EVOLUIR VR", w * 0.75, h * 0.30);
+    }
+
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    if (THREE.SRGBColorSpace) {
+      tex.colorSpace = THREE.SRGBColorSpace;
+    }
+    return tex;
+  }
+
+  // =========================================================================
+  // 5. MOTOR DE AUDIO ESPACIAL 3D (WEB AUDIO API + HRTF — ESTACAO 5)
+  // =========================================================================
+  function criarMotorAudioEspacial() {
+    var ctx = null;
+    var ativos = { tigela: false, sino: false, brisa: false };
+    var fontes = { tigela: null, sino: null, brisa: null };
+
+    function garantirContexto() {
+      if (!ctx) {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          return null;
+        }
+        ctx = new AudioCtx();
+        audioListenerRef.ctx = ctx;
+      }
+      if (ctx.state === "suspended") {
+        ctx.resume();
+      }
+      return ctx;
+    }
+
+    function criarPanner(x, y, z) {
+      var panner = ctx.createPanner();
+      panner.panningModel = "HRTF";
+      panner.distanceModel = "inverse";
+      panner.refDistance = 1.0;
+      panner.maxDistance = 16.0;
+      panner.rolloffFactor = 1.2;
+      if (panner.positionX) {
+        panner.positionX.setValueAtTime(x, ctx.currentTime);
+        panner.positionY.setValueAtTime(y, ctx.currentTime);
+        panner.positionZ.setValueAtTime(z, ctx.currentTime);
+      } else if (panner.setPosition) {
+        panner.setPosition(x, y, z);
+      }
+      panner.connect(ctx.destination);
+      return panner;
+    }
+
+    function atualizarFlagListener() {
+      audioListenerRef.ativo = ativos.tigela || ativos.sino || ativos.brisa;
+    }
+
+    function iniciarTigela() {
+      var panner = criarPanner(-2.2, 1.35, -0.6);
+      var masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.11, ctx.currentTime + 0.35);
+      masterGain.connect(panner);
+
+      var lfo = ctx.createOscillator();
+      var lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.18;
+      lfoGain.gain.value = 0.03;
+      lfo.connect(lfoGain);
+      lfoGain.connect(masterGain.gain);
+      lfo.start();
+
+      var freqs = [220, 330, 440];
+      var pesos = [0.6, 0.25, 0.15];
+      var oscs = [];
+      for (var i = 0; i < freqs.length; i++) {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freqs[i];
+        g.gain.value = pesos[i];
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+        oscs.push(osc);
+      }
+
+      return {
+        parar: function () {
+          var agora = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(agora);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, agora);
+          masterGain.gain.linearRampToValueAtTime(0.0001, agora + 0.25);
+          setTimeout(function () {
+            for (var j = 0; j < oscs.length; j++) {
+              try {
+                oscs[j].stop();
+              } catch (e) {}
+            }
+            try {
+              lfo.stop();
+            } catch (e) {}
+            panner.disconnect();
+          }, 300);
+        }
+      };
+    }
+
+    function iniciarSino() {
+      var panner = criarPanner(2.2, 1.35, -0.6);
+      var ativoLocal = true;
+
+      function tocarBadalada() {
+        if (!ativoLocal || !ctx) {
+          return;
+        }
+        var agora = ctx.currentTime;
+        var freqs = [528, 792];
+        var ganhos = [0.11, 0.045];
+
+        for (var i = 0; i < freqs.length; i++) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freqs[i], agora);
+          g.gain.setValueAtTime(0.0001, agora);
+          g.gain.linearRampToValueAtTime(ganhos[i], agora + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, agora + 2.0);
+          osc.connect(g);
+          g.connect(panner);
+          osc.start(agora);
+          osc.stop(agora + 2.1);
+        }
+      }
+
+      tocarBadalada();
+      var intervalo = setInterval(tocarBadalada, 2800);
+
+      return {
+        parar: function () {
+          ativoLocal = false;
+          clearInterval(intervalo);
+          setTimeout(function () {
+            panner.disconnect();
+          }, 300);
+        }
+      };
+    }
+
+    function iniciarBrisa() {
+      var panner = criarPanner(0, 1.45, 2.0);
+      var masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.4);
+      masterGain.connect(panner);
+
+      // Buffer de ruido rosa suave (2 segundos em loop)
+      var tamanho = ctx.sampleRate * 2;
+      var buffer = ctx.createBuffer(1, tamanho, ctx.sampleRate);
+      var dados = buffer.getChannelData(0);
+      var b0 = 0;
+      var b1 = 0;
+      var b2 = 0;
+      for (var i = 0; i < tamanho; i++) {
+        var branco = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + branco * 0.029;
+        b1 = 0.985 * b1 + branco * 0.032;
+        b2 = 0.950 * b2 + branco * 0.048;
+        dados[i] = (b0 + b1 + b2 + branco * 0.015) * 1.4;
+      }
+
+      var source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      var filtro = ctx.createBiquadFilter();
+      filtro.type = "lowpass";
+      filtro.frequency.value = 540;
+
+      source.connect(filtro);
+      filtro.connect(masterGain);
+      source.start();
+
+      return {
+        parar: function () {
+          var agora = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(agora);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, agora);
+          masterGain.gain.linearRampToValueAtTime(0.0001, agora + 0.25);
+          setTimeout(function () {
+            try {
+              source.stop();
+            } catch (e) {}
+            panner.disconnect();
+          }, 300);
+        }
+      };
+    }
+
+    function alternar(nome) {
+      if (!garantirContexto()) {
+        return { suportado: false, ativos: ativos };
+      }
+
+      if (ativos[nome]) {
+        if (fontes[nome]) {
+          fontes[nome].parar();
+          fontes[nome] = null;
+        }
+        ativos[nome] = false;
+      } else {
+        if (nome === "tigela") {
+          fontes.tigela = iniciarTigela();
+        } else if (nome === "sino") {
+          fontes.sino = iniciarSino();
+        } else if (nome === "brisa") {
+          fontes.brisa = iniciarBrisa();
+        }
+        ativos[nome] = true;
+      }
+
+      atualizarFlagListener();
+      return { suportado: true, ativos: ativos };
+    }
+
+    function silenciarTudo() {
+      ["tigela", "sino", "brisa"].forEach(function (nome) {
+        if (fontes[nome]) {
+          fontes[nome].parar();
+          fontes[nome] = null;
+        }
+        ativos[nome] = false;
+      });
+      atualizarFlagListener();
+    }
+
+    return {
+      alternar: alternar,
+      silenciarTudo: silenciarTudo,
+      obterAtivos: function () {
+        return ativos;
+      }
+    };
+  }
+
+  // =========================================================================
+  // 6. CONTROLADOR PRINCIPAL DO SANDBOX (FASES 1 E 2: ESTACOES 1 A 5)
+  // =========================================================================
   window.addEventListener("DOMContentLoaded", function () {
     var sceneEl = document.getElementById("cena-sandbox");
+    var rigEl = document.getElementById("rig");
     var skyEl = document.getElementById("ceu-ambiente");
     var groundEl = document.getElementById("chao-ambiente");
+    var anelChaoEl = document.getElementById("anel-chao-origem");
     var luzAmbienteEl = document.getElementById("luz-ambiente");
     var gazeCursorEl = document.getElementById("cursor-olhar");
+    var vrBlinkEl = document.getElementById("vr-blink-sphere");
+    var blinkOverlayEl = document.getElementById("blink-overlay");
     var hudEl = document.getElementById("hud");
     var statusEl = document.getElementById("status-aframe");
     var overlayEl = document.getElementById("fade-overlay");
@@ -197,15 +703,25 @@
     var estacoes = {
       hub: document.getElementById("estacao-hub"),
       "estacao-1": document.getElementById("estacao-1"),
-      "estacao-2": document.getElementById("estacao-2")
+      "estacao-2": document.getElementById("estacao-2"),
+      "estacao-3": document.getElementById("estacao-3"),
+      "estacao-4": document.getElementById("estacao-4"),
+      "estacao-5": document.getElementById("estacao-5")
     };
 
     var estacaoAtual = "hub";
     var ultimoCliqueMs = 0;
     var contagemOlhar = 0;
     var contagemControles = 0;
+    var contagemTeleportes = 0;
     var tempoOlharMs = 1500;
     var emTransicao = false;
+    var usarPiscadaSuave = true;
+    var pontoLocomocaoAtual = "A";
+    var mostrarChao360 = true;
+    var panoramaAtual = null;
+    var cachePanoramas = {};
+    var audioMotor = criarMotorAudioEspacial();
 
     var temasAmbiente = {
       padrao: {
@@ -259,6 +775,18 @@
       }
     };
 
+    var pontosLocomocao = {
+      A: { pos: "0 0 0", nome: "Ponto A — Centro" },
+      B: { pos: "-2.3 0 -1.2", nome: "Ponto B — Jardim Esquerdo" },
+      C: { pos: "2.3 0 -1.2", nome: "Ponto C — Mirante Direito" }
+    };
+
+    var nomesPanorama = {
+      serra: "Amanhecer na Serra 360°",
+      estrelas: "Céu Estrelado 360°",
+      calibracao: "Grade de Nitidez 360°"
+    };
+
     var coresEsferasMao = ["#2b7a78", "#5c7fa3", "#c28c4b", "#7a6696"];
     var indiceCorMaoEsq = 0;
     var indiceCorMaoDir = 1;
@@ -272,13 +800,59 @@
       return true;
     }
 
+    function limparPanorama360() {
+      panoramaAtual = null;
+      var meshSky = skyEl && skyEl.getObject3D("mesh");
+      if (meshSky && meshSky.material) {
+        meshSky.material.map = null;
+        meshSky.material.color.set("#dce6e2");
+        meshSky.material.needsUpdate = true;
+      }
+      groundEl.setAttribute("visible", true);
+      anelChaoEl.setAttribute("visible", true);
+    }
+
     function aplicarTemaAmbiente(chave) {
+      limparPanorama360();
       var tema = temasAmbiente[chave] || temasAmbiente.padrao;
       skyEl.setAttribute("color", tema.ceu);
+      var meshSky = skyEl && skyEl.getObject3D("mesh");
+      if (meshSky && meshSky.material) {
+        meshSky.material.color.set(tema.ceu);
+        meshSky.material.needsUpdate = true;
+      }
       groundEl.setAttribute("material", "color", tema.chao);
       luzAmbienteEl.setAttribute("light", "color", tema.luzCor);
       luzAmbienteEl.setAttribute("light", "intensity", tema.luzIntensidade);
       return tema;
+    }
+
+    function executarPiscadaConforto(callbackNoMeio) {
+      if (!usarPiscadaSuave) {
+        callbackNoMeio();
+        return;
+      }
+
+      if (blinkOverlayEl) {
+        blinkOverlayEl.classList.add("ativa");
+      }
+      if (vrBlinkEl) {
+        vrBlinkEl.setAttribute("visible", true);
+        vrBlinkEl.setAttribute("material", "opacity", 0.96);
+      }
+
+      setTimeout(function () {
+        callbackNoMeio();
+        setTimeout(function () {
+          if (blinkOverlayEl) {
+            blinkOverlayEl.classList.remove("ativa");
+          }
+          if (vrBlinkEl) {
+            vrBlinkEl.setAttribute("material", "opacity", 0);
+            vrBlinkEl.setAttribute("visible", false);
+          }
+        }, 120);
+      }, 210);
     }
 
     function atualizarRaycasters() {
@@ -320,7 +894,10 @@
       var consoleMapa = {
         hub: "console-hub",
         "estacao-1": "console-e1",
-        "estacao-2": "console-e2"
+        "estacao-2": "console-e2",
+        "estacao-3": "console-e3",
+        "estacao-4": "console-e4",
+        "estacao-5": "console-e5"
       };
       Object.keys(consoleMapa).forEach(function (chave) {
         var el = document.getElementById(consoleMapa[chave]);
@@ -336,11 +913,77 @@
       });
     }
 
+    function atualizarVisualAudio() {
+      var ativos = audioMotor.obterAtivos();
+      var lista = [];
+      if (ativos.tigela) {
+        lista.push("Tigela (Esq.)");
+      }
+      if (ativos.sino) {
+        lista.push("Sino (Dir.)");
+      }
+      if (ativos.brisa) {
+        lista.push("Brisa (Atrás)");
+      }
+
+      var mapaFontes = [
+        { chave: "tigela", halo: "e5-halo-tigela", placa: "e5-btn-tigela", titulo: "Tigela (Esquerda)" },
+        { chave: "sino", halo: "e5-halo-sino", placa: "e5-btn-sino", titulo: "Sino (Direita)" },
+        { chave: "brisa", halo: "e5-halo-brisa", placa: "e5-btn-brisa", titulo: "Brisa (Atrás)" }
+      ];
+
+      for (var i = 0; i < mapaFontes.length; i++) {
+        var item = mapaFontes[i];
+        var ligado = !!ativos[item.chave];
+        var haloEl = document.getElementById(item.halo);
+        var placaEl = document.getElementById(item.placa);
+
+        if (haloEl) {
+          haloEl.setAttribute("visible", ligado);
+        }
+        if (placaEl) {
+          placaEl.setAttribute("placa-texto", {
+            titulo: item.titulo,
+            subtitulo: ligado ? "Tocando agora (toque para parar)" : "Silenciado (toque para ouvir)",
+            corFundo: ligado ? "#256f6d" : "#ffffff",
+            corTexto: ligado ? "#ffffff" : "#1d2d2c",
+            corSubtitulo: ligado ? "#d9eeec" : "#4a615f",
+            corBorda: ligado ? "#164947" : "#256f6d"
+          });
+        }
+      }
+
+      var placaStatus = document.getElementById("e5-placa-status");
+      if (placaStatus) {
+        placaStatus.setAttribute("placa-texto", {
+          titulo: "Estação 5 — Áudio Espacial 3D (HRTF)",
+          subtitulo:
+            lista.length > 0
+              ? "Ativos: " + lista.join(" • ") + " — vire a cabeça para sentir a direção"
+              : "Use fones e clique/olhe nas fontes ao redor (esquerda, direita e atrás)"
+        });
+      }
+    }
+
     function mostrarEstacao(id) {
       if (!estacoes[id] || emTransicao) {
         return;
       }
       emTransicao = true;
+
+      // Ao sair de Estacao 5, silencia o audio para evitar surpresas
+      if (estacaoAtual === "estacao-5" && id !== "estacao-5") {
+        audioMotor.silenciarTudo();
+        atualizarVisualAudio();
+      }
+
+      // Ao sair de Estacao 3, retorna o rig para a origem (0, 0, 0)
+      if (rigEl && id !== "estacao-3") {
+        rigEl.setAttribute("position", "0 0 0");
+        pontoLocomocaoAtual = "A";
+        atualizarVisualLocomocao();
+      }
+
       estacaoAtual = id;
 
       Object.keys(estacoes).forEach(function (chave) {
@@ -350,13 +993,14 @@
         grupo.setAttribute("position", ativo ? "0 0 0" : "0 -50 0");
       });
 
-      // Na Estacao 2 desativamos o cursor pelo olhar para testar controles/maos sem interferencia
       if (id === "estacao-2") {
         configurarCursorOlhar(false);
         aplicarTemaAmbiente("padrao");
       } else {
         configurarCursorOlhar(true);
-        if (id === "hub") {
+        if (id === "estacao-4") {
+          aplicarPanorama360(panoramaAtual || "serra");
+        } else {
           aplicarTemaAmbiente("padrao");
         }
       }
@@ -368,6 +1012,7 @@
       }, 100);
     }
 
+    // --- ESTACAO 1: OLHAR ---
     function atualizarStatusOlhar(mensagem) {
       var placa = document.getElementById("e1-placa-status");
       if (!placa) {
@@ -412,6 +1057,7 @@
       atualizarStatusOlhar("Tempo de olhar ajustado");
     }
 
+    // --- ESTACAO 2: CONTROLES E MAOS ---
     function registrarEventoEstacao2(origem, detalhe) {
       contagemControles += 1;
       var placa = document.getElementById("e2-placa-status");
@@ -496,8 +1142,7 @@
           continue;
         }
         el.object3D.getWorldPosition(posAlvo);
-        var distancia = posAlvo.distanceTo(posicaoPinca);
-        if (distancia <= 0.22) {
+        if (posAlvo.distanceTo(posicaoPinca) <= 0.22) {
           acionarEsferaMao(alvos[i].lado, nomeMao + " (Pinça)");
           tocouAlguma = true;
           break;
@@ -509,7 +1154,120 @@
       }
     }
 
-    // Navegacao pelo HUD 2D
+    // --- ESTACAO 3: LOCOMOCAO CONFORTAVEL (TELEPORTE) ---
+    function atualizarVisualLocomocao() {
+      var ponto = pontosLocomocao[pontoLocomocaoAtual] || pontosLocomocao.A;
+      var placaStatus = document.getElementById("e3-placa-status");
+      if (placaStatus) {
+        placaStatus.setAttribute("placa-texto", {
+          titulo: "Posição atual: " + ponto.nome,
+          subtitulo:
+            "Transição: " +
+            (usarPiscadaSuave ? "Piscada suave" : "Corte direto") +
+            "  •  Teleportes: " +
+            contagemTeleportes
+        });
+      }
+
+      var mapaPads = {
+        A: { disco: "e3-pad-a", placa: "e3-placa-a" },
+        B: { disco: "e3-pad-b", placa: "e3-placa-b" },
+        C: { disco: "e3-pad-c", placa: "e3-placa-c" }
+      };
+      Object.keys(mapaPads).forEach(function (chave) {
+        var ativo = chave === pontoLocomocaoAtual;
+        var discoEl = document.getElementById(mapaPads[chave].disco);
+        var placaEl = document.getElementById(mapaPads[chave].placa);
+        if (discoEl) {
+          discoEl.setAttribute("material", "color", ativo ? "#256f6d" : "#8fb5b1");
+        }
+        if (placaEl) {
+          placaEl.setAttribute("placa-texto", {
+            corFundo: ativo ? "#256f6d" : "#ffffff",
+            corTexto: ativo ? "#ffffff" : "#1d2d2c",
+            corSubtitulo: ativo ? "#d9eeec" : "#4a615f",
+            corBorda: ativo ? "#164947" : "#256f6d"
+          });
+        }
+      });
+
+      var btnTransicao = document.getElementById("e3-btn-transicao");
+      if (btnTransicao) {
+        btnTransicao.setAttribute("placa-texto", {
+          titulo: usarPiscadaSuave ? "Piscada suave: LIGADA" : "Piscada suave: DESLIGADA",
+          subtitulo: "Toque para comparar conforto visual"
+        });
+      }
+    }
+
+    function teleportarPara(chave) {
+      var destino = pontosLocomocao[chave];
+      if (!destino || !rigEl || chave === pontoLocomocaoAtual) {
+        return;
+      }
+      executarPiscadaConforto(function () {
+        rigEl.setAttribute("position", destino.pos);
+        pontoLocomocaoAtual = chave;
+        contagemTeleportes += 1;
+        atualizarVisualLocomocao();
+      });
+    }
+
+    // --- ESTACAO 4: MIDIA 360 ---
+    function aplicarPanorama360(tipo) {
+      if (!cachePanoramas[tipo]) {
+        cachePanoramas[tipo] = gerarPanorama360(tipo);
+      }
+      panoramaAtual = tipo;
+      var meshSky = skyEl && skyEl.getObject3D("mesh");
+      if (meshSky && meshSky.material) {
+        meshSky.material.color.set("#ffffff");
+        meshSky.material.map = cachePanoramas[tipo];
+        meshSky.material.needsUpdate = true;
+      }
+
+      groundEl.setAttribute("visible", mostrarChao360);
+      anelChaoEl.setAttribute("visible", mostrarChao360);
+
+      var placaStatus = document.getElementById("e4-placa-status");
+      if (placaStatus) {
+        placaStatus.setAttribute("placa-texto", {
+          titulo: "Mídia 360°: " + (nomesPanorama[tipo] || tipo),
+          subtitulo: "Olhe ao redor (360° completos) para avaliar imersão e nitidez"
+        });
+      }
+
+      var botoes360 = [
+        { id: "e4-btn-serra", tipo: "serra" },
+        { id: "e4-btn-estrelas", tipo: "estrelas" },
+        { id: "e4-btn-calibracao", tipo: "calibracao" }
+      ];
+      for (var i = 0; i < botoes360.length; i++) {
+        var el = document.getElementById(botoes360[i].id);
+        if (!el) {
+          continue;
+        }
+        var ativo = botoes360[i].tipo === tipo;
+        el.setAttribute("placa-texto", {
+          corFundo: ativo ? "#256f6d" : "#ffffff",
+          corTexto: ativo ? "#ffffff" : "#1d2d2c",
+          corSubtitulo: ativo ? "#d9eeec" : "#4a615f",
+          corBorda: ativo ? "#164947" : "#256f6d"
+        });
+      }
+
+      var btnChao = document.getElementById("e4-btn-chao");
+      if (btnChao) {
+        btnChao.setAttribute("placa-texto", {
+          titulo: mostrarChao360 ? "Chão de referência: VISÍVEL" : "Chão de referência: OCULTO",
+          subtitulo: "Toque para testar com ou sem apoio visual no chão"
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. LIGACAO DOS EVENTOS (HUD + HUB + ESTACOES 1 A 5 + CONSOLE VR)
+    // =========================================================================
     var botoesHud = document.querySelectorAll("[data-nav-estacao]");
     for (var i = 0; i < botoesHud.length; i++) {
       botoesHud[i].addEventListener("click", function () {
@@ -517,13 +1275,18 @@
       });
     }
 
-    // Navegacao 3D (Hub e Console inferior)
     var links3D = [
       { id: "hub-card-e1", destino: "estacao-1" },
       { id: "hub-card-e2", destino: "estacao-2" },
+      { id: "hub-card-e3", destino: "estacao-3" },
+      { id: "hub-card-e4", destino: "estacao-4" },
+      { id: "hub-card-e5", destino: "estacao-5" },
       { id: "console-hub", destino: "hub" },
       { id: "console-e1", destino: "estacao-1" },
-      { id: "console-e2", destino: "estacao-2" }
+      { id: "console-e2", destino: "estacao-2" },
+      { id: "console-e3", destino: "estacao-3" },
+      { id: "console-e4", destino: "estacao-4" },
+      { id: "console-e5", destino: "estacao-5" }
     ];
     for (var k = 0; k < links3D.length; k++) {
       (function (item) {
@@ -540,18 +1303,14 @@
       })(links3D[k]);
     }
 
-    // Estacao 1: alvos pelo olhar (ambientes)
-    var alvosAmbiente = [
+    // Estacao 1: ambientes e tempo de olhar
+    [
       { id: "e1-alvo-manha", tema: "manha" },
       { id: "e1-alvo-tarde", tema: "tarde" },
       { id: "e1-alvo-noite", tema: "noite" }
-    ];
-    for (var a = 0; a < alvosAmbiente.length; a++) {
-      (function (item) {
-        var el = document.getElementById(item.id);
-        if (!el) {
-          return;
-        }
+    ].forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) {
         el.addEventListener("click", function () {
           if (!podeAcionar()) {
             return;
@@ -560,52 +1319,42 @@
           var tema = aplicarTemaAmbiente(item.tema);
           atualizarStatusOlhar("Ambiente ativo: " + tema.nome);
         });
-      })(alvosAmbiente[a]);
-    }
+      }
+    });
 
-    // Estacao 1: ajuste de tempo do olhar (1,0s / 1,5s / 2,0s)
-    var ajustesTempo = [
+    [
       { id: "e1-tempo-1000", ms: 1000 },
       { id: "e1-tempo-1500", ms: 1500 },
       { id: "e1-tempo-2000", ms: 2000 }
-    ];
-    for (var t = 0; t < ajustesTempo.length; t++) {
-      (function (item) {
-        var el = document.getElementById(item.id);
-        if (!el) {
-          return;
-        }
+    ].forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) {
         el.addEventListener("click", function () {
           if (!podeAcionar()) {
             return;
           }
           atualizarTempoOlhar(item.ms);
         });
-      })(ajustesTempo[t]);
-    }
+      }
+    });
 
-    // Estacao 2: botoes de laser/mouse
-    var botoesEscultura = [
+    // Estacao 2: botoes laser/mouse + esferas + hand tracking
+    [
       { id: "e2-btn-suave", preset: "suave" },
       { id: "e2-btn-equilibrio", preset: "equilibrio" },
       { id: "e2-btn-foco", preset: "foco" }
-    ];
-    for (var b = 0; b < botoesEscultura.length; b++) {
-      (function (item) {
-        var el = document.getElementById(item.id);
-        if (!el) {
-          return;
-        }
+    ].forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) {
         el.addEventListener("click", function (evt) {
           if (!podeAcionar()) {
             return;
           }
           aplicarEscultura(item.preset, detectarOrigemClique(evt));
         });
-      })(botoesEscultura[b]);
-    }
+      }
+    });
 
-    // Estacao 2: esferas proximas (clique no computador ou pinca no Quest 2)
     var esferaEsq = document.getElementById("e2-esfera-mao-esq");
     var esferaDir = document.getElementById("e2-esfera-mao-dir");
     if (esferaEsq) {
@@ -625,7 +1374,6 @@
       });
     }
 
-    // Rastreamento de maos no Meta Quest 2 (pinchstarted)
     var handLeft = document.getElementById("hand-left");
     var handRight = document.getElementById("hand-right");
     if (handLeft) {
@@ -639,7 +1387,98 @@
       });
     }
 
-    // Feedback visual do anel de foco pelo olhar
+    // Estacao 3: pontos de teleporte e modo de piscada
+    [
+      { id: "e3-pad-a", destino: "A" },
+      { id: "e3-placa-a", destino: "A" },
+      { id: "e3-pad-b", destino: "B" },
+      { id: "e3-placa-b", destino: "B" },
+      { id: "e3-pad-c", destino: "C" },
+      { id: "e3-placa-c", destino: "C" }
+    ].forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) {
+        el.addEventListener("click", function () {
+          if (!podeAcionar()) {
+            return;
+          }
+          teleportarPara(item.destino);
+        });
+      }
+    });
+
+    var btnTransicao = document.getElementById("e3-btn-transicao");
+    if (btnTransicao) {
+      btnTransicao.addEventListener("click", function () {
+        if (!podeAcionar()) {
+          return;
+        }
+        usarPiscadaSuave = !usarPiscadaSuave;
+        atualizarVisualLocomocao();
+      });
+    }
+
+    // Estacao 4: selecao de panoramas 360 e piso de referencia
+    [
+      { id: "e4-btn-serra", tipo: "serra" },
+      { id: "e4-btn-estrelas", tipo: "estrelas" },
+      { id: "e4-btn-calibracao", tipo: "calibracao" }
+    ].forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) {
+        el.addEventListener("click", function () {
+          if (!podeAcionar()) {
+            return;
+          }
+          aplicarPanorama360(item.tipo);
+        });
+      }
+    });
+
+    var btnChao360 = document.getElementById("e4-btn-chao");
+    if (btnChao360) {
+      btnChao360.addEventListener("click", function () {
+        if (!podeAcionar()) {
+          return;
+        }
+        mostrarChao360 = !mostrarChao360;
+        aplicarPanorama360(panoramaAtual || "serra");
+      });
+    }
+
+    // Estacao 5: fontes de audio espacial 3D
+    [
+      { id: "e5-esfera-tigela", som: "tigela" },
+      { id: "e5-btn-tigela", som: "tigela" },
+      { id: "e5-esfera-sino", som: "sino" },
+      { id: "e5-btn-sino", som: "sino" },
+      { id: "e5-esfera-brisa", som: "brisa" },
+      { id: "e5-btn-brisa", som: "brisa" }
+    ].forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) {
+        el.addEventListener("click", function () {
+          if (!podeAcionar()) {
+            return;
+          }
+          audioMotor.alternar(item.som);
+          atualizarVisualAudio();
+        });
+      }
+    });
+
+    var btnSilenciar = document.getElementById("e5-btn-silenciar");
+    if (btnSilenciar) {
+      btnSilenciar.addEventListener("click", function () {
+        if (!podeAcionar()) {
+          return;
+        }
+        audioMotor.silenciarTudo();
+        atualizarVisualAudio();
+      });
+    }
+
+    // Feedback visual do anel de olhar
     if (gazeCursorEl) {
       gazeCursorEl.addEventListener("fusing", function () {
         gazeCursorEl.setAttribute("material", "color", "#e0a94f");
@@ -655,8 +1494,11 @@
       });
     }
 
-    // Encerramento suave (HUD e botao 3D no console)
+    // Encerramento suave
     function encerrarSuavemente() {
+      audioMotor.silenciarTudo();
+      atualizarVisualAudio();
+
       if (sceneEl && sceneEl.is && sceneEl.is("vr-mode")) {
         sceneEl.exitVR();
       }
@@ -704,7 +1546,7 @@
     window.addEventListener("load", function () {
       if (window.AFRAME && AFRAME.version) {
         statusEl.textContent =
-          "A-Frame " + AFRAME.version + " pronto • Sandbox Fase 1 (Estações 1 e 2)";
+          "A-Frame " + AFRAME.version + " pronto • Sandbox Fase 2 (Estações 1 a 5 ativas)";
         statusEl.classList.remove("error");
       } else {
         statusEl.textContent =
@@ -712,6 +1554,8 @@
         statusEl.classList.add("error");
       }
 
+      atualizarVisualLocomocao();
+      atualizarVisualAudio();
       mostrarEstacao("hub");
       setTimeout(function () {
         overlayEl.classList.add("hidden");
