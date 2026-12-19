@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instituto Evoluir — Aplicativos VR</title>
+  <style>
+    :root {
+      --bg: #f3f6f5;
+      --surface: #ffffff;
+      --text: #1d2d2c;
+      --muted: #526664;
+      --primary: #256f6d;
+      --primary-hover: #1c5856;
+      --border: #d7e2df;
+      --badge-bg: #e2f0ee;
+      --badge-text: #1c5856;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.disabled {
+      opacity: 0.65;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .badge.planned {
+      background: #eceff0;
+      color: #5b6968;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      text-align: center;
+      font-size: 1rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      background: var(--primary-hover);
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Instituto Evoluir — Aplicativos VR</h1>
+      <p class="subtitle">
+        Experiências em realidade virtual via WebXR para Meta Quest 2. Sem cadastro e sem gravação de dados pessoais.
+      </p>
+    </header>
+
+    <section class="grid" aria-label="Lista de aplicativos">
+      <article class="card">
+        <div class="card-header">
+          <h2>Fase 0 — Teste Inicial (Cubo 3D)</h2>
+          <span class="badge">Disponível</span>
+        </div>
+        <p>
+          Cena leve para validar o carregamento em HTTPS, conforto visual sentado e entrada no modo VR no Meta Quest 2.
+        </p>
+        <a class="btn" href="./apps/00-fase0-cubo/">Abrir Fase 0 (Cubo 3D)</a>
+      </article>
+
+      <article class="card disabled">
+        <div class="card-header">
+          <h2>01 — Sandbox (6 Estações)</h2>
+          <span class="badge planned">Em breve</span>
+        </div>
+        <p>
+          Testes de controles, rastreamento de mãos, seleção pelo olhar, locomoção, mídia 360, áudio espacial e sincronização.
+        </p>
+      </article>
+
+      <article class="card disabled">
+        <div class="card-header">
+          <h2>02 — Sala de Regulação Guiada</h2>
+          <span class="badge planned">Em breve</span>
+        </div>
+        <p>
+          Imersão guiada sincronizada para até 12 aparelhos com comando pelo painel do facilitador.
+        </p>
+      </article>
+    </section>
+
+    <footer>
+      Recurso auxiliar de realidade virtual sob mediação humana. Você pode fechar os olhos ou retirar os óculos a qualquer momento.
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fase 0 — Cubo 3D | Instituto Evoluir VR</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #dce6e2;
+    }
+
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 520px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1d2d2c;
+      border: 1px solid #cddbd7;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 18px rgba(29, 45, 44, 0.08);
+    }
+
+    #hud h1 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+
+    #hud p {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: #425755;
+      line-height: 1.4;
+    }
+
+    .hud-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1f6462;
+      margin-bottom: 10px;
+    }
+
+    .hud-status.error {
+      color: #9e2a2b;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .hud-btn.primary {
+      background: #256f6d;
+      color: #ffffff;
+    }
+
+    .hud-btn.secondary {
+      background: #e7efed;
+      color: #1d2d2c;
+    }
+
+    #fade-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: #1c2f2e;
+      color: #eef5f3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 1.4s ease;
+    }
+
+    #fade-overlay.hidden {
+      opacity: 0;
+    }
+
+    #fade-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #fade-overlay h2 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    #fade-overlay p {
+      max-width: 440px;
+      margin: 0 0 20px;
+      color: #cfe0dc;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud" role="region" aria-label="Informações da cena de teste">
+    <h1>Fase 0 — Teste Inicial (Cubo 3D)</h1>
+    <div id="status-aframe" class="hud-status">Verificando motor VR...</div>
+    <p>
+      <strong>No computador:</strong> arraste com o mouse para olhar ao redor.<br>
+      <strong>No Meta Quest 2:</strong> toque no botão <strong>VR</strong> no canto inferior direito.
+    </p>
+    <div class="hud-actions">
+      <button id="btn-encerrar" class="hud-btn primary" type="button">Encerramento suave</button>
+      <a class="hud-btn secondary" href="../../index.html">Voltar ao início</a>
+    </div>
+  </div>
+
+  <div id="fade-overlay" aria-live="polite">
+    <h2 id="fade-title">Preparando ambiente...</h2>
+    <p id="fade-text">
+      Você pode fechar os olhos ou retirar os óculos a qualquer momento.
+    </p>
+    <div id="fade-actions" class="hud-actions" style="display: none;">
+      <button id="btn-retornar-cena" class="hud-btn primary" type="button">Voltar para a cena</button>
+      <a class="hud-btn secondary" href="../../index.html">Voltar ao início</a>
+    </div>
+  </div>
+
+  <a-scene
+    id="cena-fase0"
+    renderer="antialias: true; colorManagement: true;"
+    webxr="referenceSpaceType: local-floor"
+    vr-mode-ui="enabled: true"
+    background="color: #dce6e2">
+
+    <!-- Iluminação suave para conforto visual -->
+    <a-entity light="type: ambient; color: #f4f7f6; intensity: 0.75"></a-entity>
+    <a-entity light="type: directional; color: #fff8ee; intensity: 0.65" position="2 4 3"></a-entity>
+
+    <!-- Céu calmo e chão estável como referência para participante sentado -->
+    <a-sky color="#dce6e2"></a-sky>
+    <a-circle
+      position="0 0 0"
+      rotation="-90 0 0"
+      radius="14"
+      material="color: #c5d3ce; roughness: 1; metalness: 0">
+    </a-circle>
+
+    <!-- Anel discreto no chão para noção de profundidade -->
+    <a-ring
+      position="0 0.01 -2.2"
+      rotation="-90 0 0"
+      radius-inner="0.52"
+      radius-outer="0.60"
+      material="color: #9cb5ae; roughness: 1">
+    </a-ring>
+
+    <!-- Cubo 3D principal a 2,2 metros (distância confortável no Quest 2) -->
+    <a-box
+      id="cubo-teste"
+      position="0 1.35 -2.2"
+      width="0.65"
+      height="0.65"
+      depth="0.65"
+      rotation="18 35 0"
+      material="color: #2b7a78; roughness: 0.45; metalness: 0.05"
+      animation="property: rotation; from: 18 0 0; to: 18 360 0; loop: true; dur: 14000; easing: linear">
+    </a-box>
+
+    <!-- Câmera fixa para uso sentado, sem movimento automático -->
+    <a-entity id="camera-rig" position="0 0 0">
+      <a-camera
+        position="0 1.35 0"
+        look-controls="reverseMouseDrag: false"
+        wasd-controls="acceleration: 15">
+      </a-camera>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    (function () {
+      const statusEl = document.getElementById("status-aframe");
+      const hudEl = document.getElementById("hud");
+      const overlayEl = document.getElementById("fade-overlay");
+      const fadeTitleEl = document.getElementById("fade-title");
+      const fadeTextEl = document.getElementById("fade-text");
+      const fadeActionsEl = document.getElementById("fade-actions");
+      const btnEncerrar = document.getElementById("btn-encerrar");
+      const btnRetornar = document.getElementById("btn-retornar-cena");
+      const sceneEl = document.getElementById("cena-fase0");
+
+      function atualizarStatus() {
+        if (window.AFRAME && AFRAME.version) {
+          statusEl.textContent = "A-Frame " + AFRAME.version + " pronto para teste.";
+          statusEl.classList.remove("error");
+        } else {
+          statusEl.textContent = "Não foi possível carregar o A-Frame 1.6.0. Verifique a conexão com a internet.";
+          statusEl.classList.add("error");
+        }
+      }
+
+      function revelarCenaSuavemente() {
+        setTimeout(function () {
+          overlayEl.classList.add("hidden");
+        }, 400);
+      }
+
+      function encerrarSuavemente() {
+        if (sceneEl && sceneEl.is && sceneEl.is("vr-mode")) {
+          sceneEl.exitVR();
+        }
+        fadeTitleEl.textContent = "Encerramento suave";
+        fadeTextEl.textContent =
+          "Prática de teste encerrada. Ao usar os óculos, retire-os com calma e permaneça sentado por 2 minutos antes de se levantar.";
+        fadeActionsEl.style.display = "flex";
+        overlayEl.classList.remove("hidden");
+        overlayEl.classList.add("active");
+      }
+
+      function retornarCena() {
+        overlayEl.classList.remove("active");
+        overlayEl.classList.add("hidden");
+      }
+
+      if (sceneEl) {
+        sceneEl.addEventListener("enter-vr", function () {
+          hudEl.style.display = "none";
+        });
+        sceneEl.addEventListener("exit-vr", function () {
+          hudEl.style.display = "block";
+        });
+      }
+
+      btnEncerrar.addEventListener("click", encerrarSuavemente);
+      btnRetornar.addEventListener("click", retornarCena);
+
+      window.addEventListener("load", function () {
+        atualizarStatus();
+        revelarCenaSuavemente();
+      });
+    })();
+  </script>
+</body>
+</html>
