@@ -23,3 +23,9 @@
 - **Decisão:** O desenvolvimento seguirá fases curtas com validação real no Meta Quest 2 ao final de cada entrega: Fase 0 (infraestrutura no GitHub Pages e cubo 3D), Fases 1 a 3 (aplicativo Sandbox com 6 estações para testar controles, rastreamento de mãos, seleção pelo olhar, locomoção, mídia 360, áudio espacial e sincronização remota) e Fases 4 a 7 (Sala de Regulação e Imersão Guiada Sincronizada para 12 aparelhos, painel do facilitador, teste de carga na rede local e piloto interno).
 - **Motivo:** Validar na prática cada recurso técnico, de conforto visual e de operação em grupo nos óculos antes de avançar para a etapa seguinte.
 - **Alternativas descartadas:** Construir a Sala de Regulação completa de uma só vez sem validação gradual de infraestrutura e hardware.
+
+## D-005 — Repositório pessoal no GitHub Pages e trava antes das Fases 4 a 7
+- **Data:** 19/12/2026
+- **Decisão:** O repositório público pessoal será `https://github.com/jsena89/evoluir-vr` (publicado em HTTPS via GitHub Pages). Enquanto o Meta Quest 2 não estiver disponível, podemos adiantar o Sandbox (Fases 1 a 3) com validação no navegador do computador, mas a validação real no Meta Quest 2 continua obrigatória antes de iniciar a Sala de Regulação (Fases 4 a 7).
+- **Motivo:** Aproveitar o tempo sem os óculos para avançar o Sandbox de forma segura, sem correr o risco de construir a aplicação terapêutica principal sem validar conforto visual, interação e desempenho no aparelho real.
+- **Alternativas descartadas:** Parar totalmente o desenvolvimento até ter o óculos em mãos; ou avançar até as Fases 4 a 7 sem validação prévia no Meta Quest 2.
