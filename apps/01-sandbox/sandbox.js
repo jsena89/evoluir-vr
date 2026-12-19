@@ -706,7 +706,8 @@
       "estacao-2": document.getElementById("estacao-2"),
       "estacao-3": document.getElementById("estacao-3"),
       "estacao-4": document.getElementById("estacao-4"),
-      "estacao-5": document.getElementById("estacao-5")
+      "estacao-5": document.getElementById("estacao-5"),
+      "estacao-6": document.getElementById("estacao-6")
     };
 
     var estacaoAtual = "hub";
@@ -722,6 +723,9 @@
     var panoramaAtual = null;
     var cachePanoramas = {};
     var audioMotor = criarMotorAudioEspacial();
+    var ultimoComandoRemotoId = 0;
+    var ambienteRemotoAtual = "padrao";
+    var hudSyncStatusEl = document.getElementById("hud-sync-status");
 
     var temasAmbiente = {
       padrao: {
@@ -897,7 +901,8 @@
         "estacao-2": "console-e2",
         "estacao-3": "console-e3",
         "estacao-4": "console-e4",
-        "estacao-5": "console-e5"
+        "estacao-5": "console-e5",
+        "estacao-6": "console-e6"
       };
       Object.keys(consoleMapa).forEach(function (chave) {
         var el = document.getElementById(consoleMapa[chave]);
@@ -1000,6 +1005,8 @@
         configurarCursorOlhar(true);
         if (id === "estacao-4") {
           aplicarPanorama360(panoramaAtual || "serra");
+        } else if (id === "estacao-6") {
+          aplicarTemaAmbiente(ambienteRemotoAtual || "padrao");
         } else {
           aplicarTemaAmbiente("padrao");
         }
@@ -1281,12 +1288,14 @@
       { id: "hub-card-e3", destino: "estacao-3" },
       { id: "hub-card-e4", destino: "estacao-4" },
       { id: "hub-card-e5", destino: "estacao-5" },
+      { id: "hub-card-e6", destino: "estacao-6" },
       { id: "console-hub", destino: "hub" },
       { id: "console-e1", destino: "estacao-1" },
       { id: "console-e2", destino: "estacao-2" },
       { id: "console-e3", destino: "estacao-3" },
       { id: "console-e4", destino: "estacao-4" },
-      { id: "console-e5", destino: "estacao-5" }
+      { id: "console-e5", destino: "estacao-5" },
+      { id: "console-e6", destino: "estacao-6" }
     ];
     for (var k = 0; k < links3D.length; k++) {
       (function (item) {
@@ -1494,10 +1503,114 @@
       });
     }
 
+    // --- ESTACAO 6: SINCRONIZACAO REMOTA (PAINEL DO FACILITADOR) ---
+    function atualizarStatusSync(tipo, texto) {
+      if (hudSyncStatusEl) {
+        hudSyncStatusEl.textContent = "Sincronização: " + texto;
+        hudSyncStatusEl.style.color = tipo === "erro" ? "#9e2a2b" : "#1f6462";
+      }
+      var placa = document.getElementById("e6-placa-status");
+      if (placa) {
+        placa.setAttribute("placa-texto", {
+          titulo: "Estação 6 — Sincronização Remota",
+          subtitulo: texto,
+          corBorda: tipo === "erro" ? "#a34343" : "#256f6d"
+        });
+      }
+    }
+
+    function aplicarRespiracaoRemota(modoResp) {
+      var esfera = document.getElementById("e6-esfera-respiracao");
+      var placaRitmo = document.getElementById("e6-placa-ritmo");
+      if (!esfera) {
+        return;
+      }
+      if (modoResp === "lenta") {
+        esfera.setAttribute(
+          "animation__resp",
+          "property: scale; from: 0.88 0.88 0.88; to: 1.28 1.28 1.28; dir: alternate; loop: true; dur: 5000; easing: easeInOutSine"
+        );
+        if (placaRitmo) {
+          placaRitmo.setAttribute("placa-texto", {
+            titulo: "Ritmo visual: Respiração lenta",
+            subtitulo: "Inspire enquanto expande • Expire enquanto recolhe"
+          });
+        }
+      } else {
+        esfera.removeAttribute("animation__resp");
+        esfera.setAttribute("scale", "1 1 1");
+        if (placaRitmo) {
+          placaRitmo.setAttribute("placa-texto", {
+            titulo: "Ritmo visual: Esfera parada",
+            subtitulo: "Sem menus complexos — o facilitador comanda tudo"
+          });
+        }
+      }
+    }
+
+    function aplicarEstadoRemoto(estado) {
+      if (!estado || typeof estado !== "object") {
+        return;
+      }
+      if (estado.comandoId && estado.comandoId === ultimoComandoRemotoId) {
+        return;
+      }
+      if (estado.comandoId) {
+        ultimoComandoRemotoId = estado.comandoId;
+      }
+
+      if (estado.ambiente) {
+        ambienteRemotoAtual = estado.ambiente;
+        var coresEsfera = {
+          padrao: "#2b7a78",
+          manha: "#6ca88c",
+          tarde: "#d4a36a",
+          noite: "#5282a6"
+        };
+        var esfera = document.getElementById("e6-esfera-respiracao");
+        if (esfera && coresEsfera[estado.ambiente]) {
+          esfera.setAttribute("material", "color", coresEsfera[estado.ambiente]);
+        }
+      }
+
+      if (estado.respiracao) {
+        aplicarRespiracaoRemota(estado.respiracao);
+      }
+
+      if (estado.mensagem) {
+        var placaMsg = document.getElementById("e6-placa-mensagem");
+        if (placaMsg) {
+          placaMsg.setAttribute("placa-texto", {
+            titulo: estado.mensagem,
+            subtitulo: estado.atualizadoEm
+              ? "Comando do facilitador recebido às " + estado.atualizadoEm
+              : "Comando recebido do facilitador"
+          });
+        }
+      }
+
+      if (estado.encerrar === true) {
+        encerrarSuavemente();
+        return;
+      }
+
+      if (estado.encerrar === false && overlayEl.classList.contains("active")) {
+        overlayEl.classList.remove("active");
+        overlayEl.classList.add("hidden");
+      }
+
+      if (estado.cena && estacoes[estado.cena] && estado.cena !== estacaoAtual) {
+        mostrarEstacao(estado.cena);
+      } else if (estacaoAtual === "estacao-6" && estado.ambiente) {
+        aplicarTemaAmbiente(estado.ambiente);
+      }
+    }
+
     // Encerramento suave
     function encerrarSuavemente() {
       audioMotor.silenciarTudo();
       atualizarVisualAudio();
+      aplicarRespiracaoRemota("pausada");
 
       if (sceneEl && sceneEl.is && sceneEl.is("vr-mode")) {
         sceneEl.exitVR();
@@ -1546,7 +1659,7 @@
     window.addEventListener("load", function () {
       if (window.AFRAME && AFRAME.version) {
         statusEl.textContent =
-          "A-Frame " + AFRAME.version + " pronto • Sandbox Fase 2 (Estações 1 a 5 ativas)";
+          "A-Frame " + AFRAME.version + " pronto • Sandbox completo (6 estações ativas)";
         statusEl.classList.remove("error");
       } else {
         statusEl.textContent =
@@ -1556,7 +1669,18 @@
 
       atualizarVisualLocomocao();
       atualizarVisualAudio();
-      mostrarEstacao("hub");
+
+      var hashInicial = (window.location.hash || "").replace("#", "");
+      mostrarEstacao(estacoes[hashInicial] ? hashInicial : "hub");
+
+      if (window.EvoluirSync) {
+        var cfgSync = window.EvoluirSync.carregarConfig();
+        window.EvoluirSync.conectar(cfgSync, {
+          onStatus: atualizarStatusSync,
+          onEstado: aplicarEstadoRemoto
+        });
+      }
+
       setTimeout(function () {
         overlayEl.classList.add("hidden");
       }, 450);

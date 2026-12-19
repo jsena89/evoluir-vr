@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Facilitador — Sandbox | Instituto Evoluir VR</title>
+  <script src="./sincronizacao.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6f5;
+      --surface: #ffffff;
+      --text: #1d2d2c;
+      --muted: #4f6462;
+      --primary: #256f6d;
+      --primary-hover: #1b5755;
+      --danger: #9e2a2b;
+      --danger-bg: #faeaea;
+      --border: #d4e0dd;
+      --ok-bg: #e3f3ee;
+      --ok-text: #19594b;
+      --warn-bg: #fdf3df;
+      --warn-text: #7c5210;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 14px 48px;
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      margin-bottom: 12px;
+    }
+
+    .status-pill.conectado {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-pill.erro {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select {
+      padding: 10px 12px;
+      border: 1px solid #bfd0cc;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #f2f6f5;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:hover {
+      background: #e4eeec;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn.danger {
+      background: var(--danger-bg);
+      border-color: #dfaaaa;
+      color: var(--danger);
+    }
+
+    .btn.danger:hover {
+      background: #f4d8d8;
+    }
+
+    .link-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f4f8f7;
+      border: 1px dashed #9cb8b3;
+      word-break: break-all;
+      font-size: 0.84rem;
+      color: #274442;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+
+    .section-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .log-line {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Painel do Facilitador — Sandbox VR</h1>
+        <p>Comande a cena nos óculos Meta Quest 2 em tempo real (Estação 6).</p>
+      </div>
+      <div class="btn-row" style="margin-top: 0;">
+        <a class="btn" href="./index.html#estacao-6" target="_blank" rel="noopener">Abrir cena VR</a>
+        <a class="btn" href="../../index.html">Portal</a>
+      </div>
+    </header>
+
+    <!-- 1. CONEXAO -->
+    <section class="card">
+      <h2>1. Conexão da sala</h2>
+      <div id="status-conexao" class="status-pill">Aguardando conexão...</div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="input-modo">Modo de sincronização</label>
+          <select id="input-modo">
+            <option value="firebase">Firebase (entre celular/tablet, computador e Meta Quest 2)</option>
+            <option value="local">Local (teste rápido entre abas deste mesmo computador)</option>
+          </select>
+        </div>
+
+        <div class="field" id="campo-db-url">
+          <label for="input-db-url">Endereço do seu Firebase Realtime Database</label>
+          <input
+            id="input-db-url"
+            type="url"
+            placeholder="https://seu-projeto-default-rtdb.firebaseio.com"
+            autocomplete="off"
+          >
+          <span class="hint">
+            Fica salvo apenas neste navegador (nunca no código público). Cole a URL da aba Realtime Database do seu projeto pessoal no Firebase.
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="input-sala">Código da sala (mínimo 6 letras ou números)</label>
+          <input
+            id="input-sala"
+            type="text"
+            value="EVOLUIR01"
+            maxlength="24"
+            autocomplete="off"
+          >
+          <span class="hint">
+            Todos os óculos que usarem este mesmo código obedecem juntos a este painel.
+          </span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-conectar" class="btn primary" type="button">Conectar e testar</button>
+        <button id="btn-copiar-link" class="btn" type="button">Copiar link pronto para os óculos</button>
+        <a id="link-abrir-oculos" class="btn" href="./index.html#estacao-6" target="_blank" rel="noopener">Abrir link em nova aba</a>
+      </div>
+
+      <div id="caixa-link" class="link-box" aria-live="polite"></div>
+    </section>
+
+    <!-- 2. COMANDOS AO VIVO -->
+    <section class="card">
+      <h2>2. Comandos ao vivo para os óculos</h2>
+
+      <div class="section-label">Direcionar todos os óculos para uma estação</div>
+      <div class="btn-row" id="grupo-estacoes">
+        <button class="btn active" type="button" data-estacao="estacao-6">6. Sincronização</button>
+        <button class="btn" type="button" data-estacao="hub">Hub</button>
+        <button class="btn" type="button" data-estacao="estacao-1">1. Olhar</button>
+        <button class="btn" type="button" data-estacao="estacao-2">2. Controles/Mãos</button>
+        <button class="btn" type="button" data-estacao="estacao-3">3. Locomoção</button>
+        <button class="btn" type="button" data-estacao="estacao-4">4. Mídia 360°</button>
+        <button class="btn" type="button" data-estacao="estacao-5">5. Áudio 3D</button>
+      </div>
+
+      <div class="section-label">Clima visual na Estação 6</div>
+      <div class="btn-row" id="grupo-ambientes">
+        <button class="btn active" type="button" data-ambiente="padrao">Neutro</button>
+        <button class="btn" type="button" data-ambiente="manha">Manhã Serena</button>
+        <button class="btn" type="button" data-ambiente="tarde">Tarde Dourada</button>
+        <button class="btn" type="button" data-ambiente="noite">Noite Calma</button>
+      </div>
+
+      <div class="section-label">Guia visual de respiração (esfera central na Estação 6)</div>
+      <div class="btn-row" id="grupo-respiracao">
+        <button class="btn active" type="button" data-respiracao="pausada">Esfera parada</button>
+        <button class="btn" type="button" data-respiracao="lenta">Respiração lenta (ritmo suave)</button>
+      </div>
+
+      <div class="section-label">Mensagem na placa 3D dos participantes</div>
+      <div class="btn-row" id="grupo-mensagens">
+        <button class="btn" type="button" data-msg="Acomode-se na cadeira e respire devagar.">Acomodação</button>
+        <button class="btn" type="button" data-msg="Observe o ambiente ao seu redor com calma.">Observação</button>
+        <button class="btn" type="button" data-msg="Você pode fechar os olhos ou retirar os óculos a qualquer momento.">Autonomia</button>
+        <button class="btn" type="button" data-msg="Vamos encerrar suavemente nos próximos instantes.">Preparar saída</button>
+      </div>
+
+      <div class="btn-row" style="margin-top: 10px;">
+        <input
+          id="input-msg-livre"
+          type="text"
+          maxlength="90"
+          placeholder="Ou escreva uma frase curta para exibir na placa 3D..."
+          style="flex: 1; min-width: 220px; padding: 10px 12px; border: 1px solid #bfd0cc; border-radius: 9px; font-size: 0.92rem;"
+        >
+        <button id="btn-enviar-msg" class="btn primary" type="button">Enviar frase</button>
+      </div>
+
+      <div class="section-label">Segurança e encerramento</div>
+      <div class="btn-row">
+        <button id="btn-encerrar-todos" class="btn danger" type="button">Encerramento suave em todos os óculos</button>
+        <button id="btn-retomar-todos" class="btn" type="button">Retomar cena nos óculos</button>
+      </div>
+
+      <div id="log-ultimo-envio" class="log-line">Nenhum comando enviado ainda.</div>
+    </section>
+
+    <footer>
+      Privacidade e LGPD: trafegam apenas comandos anônimos de cena e ritmo. Nenhum dado pessoal, voz ou imagem é gravado.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var inputModo = document.getElementById("input-modo");
+      var campoDbUrl = document.getElementById("campo-db-url");
+      var inputDbUrl = document.getElementById("input-db-url");
+      var inputSala = document.getElementById("input-sala");
+      var statusEl = document.getElementById("status-conexao");
+      var caixaLink = document.getElementById("caixa-link");
+      var linkAbrirOculos = document.getElementById("link-abrir-oculos");
+      var logEnvioEl = document.getElementById("log-ultimo-envio");
+      var inputMsgLivre = document.getElementById("input-msg-livre");
+
+      var conexao = null;
+      var estadoAtual = {
+        cena: "estacao-6",
+        ambiente: "padrao",
+        respiracao: "pausada",
+        mensagem: "Aguardando comando do facilitador.",
+        encerrar: false,
+        comandoId: 0,
+        atualizadoEm: ""
+      };
+
+      function atualizarVisibilidadeDb() {
+        campoDbUrl.style.display = inputModo.value === "firebase" ? "flex" : "none";
+      }
+
+      function obterConfigFormulario() {
+        return {
+          modo: inputModo.value,
+          sala: window.EvoluirSync.normalizarSala(inputSala.value),
+          dbUrl: inputDbUrl.value.trim()
+        };
+      }
+
+      function atualizarLinkOculos() {
+        var cfg = obterConfigFormulario();
+        var link = window.EvoluirSync.gerarLinkOculos(cfg);
+        caixaLink.textContent = "Link pronto para os óculos: " + link;
+        linkAbrirOculos.href = link;
+        return link;
+      }
+
+      function atualizarStatusUI(tipo, texto) {
+        statusEl.textContent = texto;
+        statusEl.className = "status-pill";
+        if (tipo === "conectado") {
+          statusEl.classList.add("conectado");
+        } else if (tipo === "erro") {
+          statusEl.classList.add("erro");
+        }
+      }
+
+      function marcarAtivo(containerSelector, attr, valor) {
+        var botoes = document.querySelectorAll(containerSelector + " [" + attr + "]");
+        for (var i = 0; i < botoes.length; i++) {
+          if (botoes[i].getAttribute(attr) === valor) {
+            botoes[i].classList.add("active");
+          } else {
+            botoes[i].classList.remove("active");
+          }
+        }
+      }
+
+      function enviarComando(parcial, descricao) {
+        if (!conexao) {
+          atualizarStatusUI("erro", "Conecte a sala primeiro antes de enviar comandos.");
+          return;
+        }
+        estadoAtual = Object.assign({}, estadoAtual, parcial, {
+          comandoId: Date.now(),
+          atualizadoEm: new Date().toLocaleTimeString("pt-BR")
+        });
+
+        marcarAtivo("#grupo-estacoes", "data-estacao", estadoAtual.cena);
+        marcarAtivo("#grupo-ambientes", "data-ambiente", estadoAtual.ambiente);
+        marcarAtivo("#grupo-respiracao", "data-respiracao", estadoAtual.respiracao);
+
+        logEnvioEl.textContent = "Enviando: " + descricao + "...";
+        conexao.enviarEstado(estadoAtual).then(function (res) {
+          if (res && res.ok) {
+            logEnvioEl.textContent =
+              "Comando enviado às " + estadoAtual.atualizadoEm + ": " + descricao;
+          } else {
+            logEnvioEl.textContent =
+              "Falha ao enviar: " + ((res && res.mensagem) || "verifique a conexão.");
+          }
+        });
+      }
+
+      function iniciarConexao(testar) {
+        if (conexao) {
+          conexao.desconectar();
+          conexao = null;
+        }
+        var cfg = obterConfigFormulario();
+        inputSala.value = cfg.sala;
+        window.EvoluirSync.salvarConfig(cfg);
+        atualizarLinkOculos();
+
+        conexao = window.EvoluirSync.conectar(cfg, {
+          onStatus: atualizarStatusUI,
+          onEstado: function (remoto) {
+            if (!remoto) {
+              return;
+            }
+            if (remoto.cena) {
+              estadoAtual.cena = remoto.cena;
+              marcarAtivo("#grupo-estacoes", "data-estacao", remoto.cena);
+            }
+            if (remoto.ambiente) {
+              estadoAtual.ambiente = remoto.ambiente;
+              marcarAtivo("#grupo-ambientes", "data-ambiente", remoto.ambiente);
+            }
+            if (remoto.respiracao) {
+              estadoAtual.respiracao = remoto.respiracao;
+              marcarAtivo("#grupo-respiracao", "data-respiracao", remoto.respiracao);
+            }
+          }
+        });
+
+        if (conexao && testar) {
+          conexao.testarConexao().then(function (res) {
+            atualizarStatusUI(res.ok ? "conectado" : "erro", res.mensagem);
+          });
+        }
+      }
+
+      // Eventos do formulario
+      inputModo.addEventListener("change", function () {
+        atualizarVisibilidadeDb();
+        atualizarLinkOculos();
+      });
+      inputDbUrl.addEventListener("input", atualizarLinkOculos);
+      inputSala.addEventListener("input", atualizarLinkOculos);
+
+      document.getElementById("btn-conectar").addEventListener("click", function () {
+        iniciarConexao(true);
+      });
+
+      document.getElementById("btn-copiar-link").addEventListener("click", function () {
+        var link = atualizarLinkOculos();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(function () {
+            logEnvioEl.textContent = "Link pronto copiado! Cole no navegador do outro aparelho ou Meta Quest 2.";
+          });
+        } else {
+          logEnvioEl.textContent = "Selecione e copie o link exibido na caixa acima.";
+        }
+      });
+
+      // Comandos de estacao
+      var btnsEstacao = document.querySelectorAll("#grupo-estacoes [data-estacao]");
+      for (var i = 0; i < btnsEstacao.length; i++) {
+        btnsEstacao[i].addEventListener("click", function () {
+          var est = this.getAttribute("data-estacao");
+          enviarComando({ cena: est, encerrar: false }, "Ir para " + this.textContent);
+        });
+      }
+
+      // Comandos de ambiente
+      var btnsAmb = document.querySelectorAll("#grupo-ambientes [data-ambiente]");
+      for (var j = 0; j < btnsAmb.length; j++) {
+        btnsAmb[j].addEventListener("click", function () {
+          var amb = this.getAttribute("data-ambiente");
+          enviarComando(
+            { cena: "estacao-6", ambiente: amb, encerrar: false },
+            "Clima visual: " + this.textContent
+          );
+        });
+      }
+
+      // Comandos de respiracao
+      var btnsResp = document.querySelectorAll("#grupo-respiracao [data-respiracao]");
+      for (var r = 0; r < btnsResp.length; r++) {
+        btnsResp[r].addEventListener("click", function () {
+          var resp = this.getAttribute("data-respiracao");
+          enviarComando(
+            { cena: "estacao-6", respiracao: resp, encerrar: false },
+            "Guia visual: " + this.textContent
+          );
+        });
+      }
+
+      // Mensagens prontas
+      var btnsMsg = document.querySelectorAll("#grupo-mensagens [data-msg]");
+      for (var m = 0; m < btnsMsg.length; m++) {
+        btnsMsg[m].addEventListener("click", function () {
+          var txt = this.getAttribute("data-msg");
+          enviarComando(
+            { cena: "estacao-6", mensagem: txt, encerrar: false },
+            "Mensagem: \"" + txt + "\""
+          );
+        });
+      }
+
+      // Mensagem livre
+      document.getElementById("btn-enviar-msg").addEventListener("click", function () {
+        var txt = inputMsgLivre.value.trim();
+        if (!txt) {
+          return;
+        }
+        enviarComando(
+          { cena: "estacao-6", mensagem: txt, encerrar: false },
+          "Mensagem personalizada"
+        );
+        inputMsgLivre.value = "";
+      });
+
+      // Encerramento suave / Retomar
+      document.getElementById("btn-encerrar-todos").addEventListener("click", function () {
+        enviarComando(
+          {
+            encerrar: true,
+            respiracao: "pausada",
+            mensagem: "Prática encerrada suavemente pelo facilitador."
+          },
+          "Encerramento suave em todos os óculos"
+        );
+      });
+
+      document.getElementById("btn-retomar-todos").addEventListener("click", function () {
+        enviarComando(
+          {
+            encerrar: false,
+            mensagem: "Sessão retomada pelo facilitador."
+          },
+          "Retomar cena nos óculos"
+        );
+      });
+
+      // Inicializacao
+      var cfgInicial = window.EvoluirSync.carregarConfig();
+      inputModo.value = cfgInicial.modo === "firebase" ? "firebase" : "local";
+      inputDbUrl.value = cfgInicial.dbUrl || "";
+      inputSala.value = cfgInicial.sala || "EVOLUIR01";
+      atualizarVisibilidadeDb();
+      atualizarLinkOculos();
+
+      // Conecta automaticamente se estiver em modo local ou se ja houver URL do Firebase salva
+      if (inputModo.value === "local" || inputDbUrl.value.trim()) {
+        iniciarConexao(false);
+      } else {
+        atualizarStatusUI(
+          "aviso",
+          "Cole o endereço do Firebase acima e clique em 'Conectar e testar' (ou mude para Modo Local)."
+        );
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>01 — Sandbox (Fase 2) | Instituto Evoluir VR</title>
+  <title>01 — Sandbox (6 Estações) | Instituto Evoluir VR</title>
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="./sincronizacao.js"></script>
   <script src="./sandbox.js"></script>
   <style>
     body {
@@ -150,8 +151,11 @@
 </head>
 <body>
   <div id="hud" role="region" aria-label="Controle do Sandbox">
-    <h1>01 — Sandbox de Validação (Fase 2 de 3)</h1>
+    <h1>01 — Sandbox de Validação (6 Estações)</h1>
     <div id="status-aframe" class="hud-status">Carregando motor VR...</div>
+    <div id="hud-sync-status" class="hud-status" style="font-weight: 500; color: #425755; margin-top: -6px;">
+      Sincronização: preparando...
+    </div>
     <p class="hud-dica">
       <strong>No computador:</strong> arraste com o mouse para olhar em 360°, mire o pontinho por 1,5 s (ou clique) nos alvos e use fones na Estação 5.
       <strong>No Quest 2:</strong> toque no botão <strong>VR</strong> no canto inferior direito.
@@ -163,10 +167,11 @@
       <button class="hud-btn" type="button" data-nav-estacao="estacao-3">3. Locomoção</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-4">4. Mídia 360°</button>
       <button class="hud-btn" type="button" data-nav-estacao="estacao-5">5. Áudio 3D</button>
-      <button class="hud-btn disabled" type="button" disabled title="Será criada na Fase 3">6. Sincronização (Fase 3)</button>
+      <button class="hud-btn" type="button" data-nav-estacao="estacao-6">6. Sincronização</button>
     </div>
     <div class="hud-actions">
-      <button id="btn-encerrar" class="hud-btn primary" type="button">Encerramento suave</button>
+      <a class="hud-btn primary" href="./painel.html" target="_blank" rel="noopener">Abrir Painel do Facilitador</a>
+      <button id="btn-encerrar" class="hud-btn" type="button">Encerramento suave</button>
       <a class="hud-btn" href="../../index.html">Voltar ao portal</a>
     </div>
   </div>
@@ -221,7 +226,7 @@
     <a-entity id="estacao-hub" position="0 0 0" visible="true">
       <a-entity
         position="0 2.18 -2.4"
-        placa-texto="titulo: Sandbox — Instituto Evoluir VR; subtitulo: Fase 2 ativa: Estações 1 a 5 prontas (olhe por 1,5 s ou clique); largura: 2.35; altura: 0.50; tamanhoTitulo: 40; tamanhoSubtitulo: 24">
+        placa-texto="titulo: Sandbox — Instituto Evoluir VR; subtitulo: Todas as 6 estações prontas (olhe por 1,5 s ou clique em uma estação); largura: 2.35; altura: 0.50; tamanhoTitulo: 40; tamanhoSubtitulo: 24">
       </a-entity>
 
       <!-- Linha superior: Estacoes 1, 2 e 3 -->
@@ -270,9 +275,12 @@
       </a-entity>
 
       <a-entity
+        id="hub-card-e6"
+        class="interativo gaze-alvo"
+        realce-suave
         position="0.95 1.00 -2.3"
         rotation="0 -12 0"
-        placa-texto="titulo: Estação 6 — Sincronização; subtitulo: Fase 3 (em breve); corFundo: #e8eeec; corBorda: #9cb0ac; corTexto: #596c6a; corSubtitulo: #6d7f7d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
+        placa-texto="titulo: Estação 6 — Sincronização; subtitulo: Painel do facilitador (ativa); corFundo: #ffffff; corBorda: #256f6d; largura: 0.85; altura: 0.42; tamanhoTitulo: 34; tamanhoSubtitulo: 24">
       </a-entity>
     </a-entity>
 
@@ -673,6 +681,37 @@
     </a-entity>
 
     <!-- ========================================================= -->
+    <!-- ESTACAO 6: SINCRONIZACAO REMOTA (PAINEL DO FACILITADOR)   -->
+    <!-- ========================================================= -->
+    <a-entity id="estacao-6" position="0 -50 0" visible="false">
+      <a-entity
+        id="e6-placa-status"
+        position="0 2.30 -2.45"
+        placa-texto="titulo: Estação 6 — Sincronização Remota; subtitulo: Aguardando conexão com o Painel do Facilitador...; largura: 2.45; altura: 0.46; tamanhoTitulo: 38; tamanhoSubtitulo: 24">
+      </a-entity>
+
+      <a-entity
+        id="e6-placa-mensagem"
+        position="0 1.78 -2.45"
+        placa-texto="titulo: Aguardando comando do facilitador.; subtitulo: Abra o Painel do Facilitador no celular, tablet ou outra aba; corFundo: #f7fbfa; corBorda: #5d9a96; largura: 2.35; altura: 0.44; tamanhoTitulo: 34; tamanhoSubtitulo: 22">
+      </a-entity>
+
+      <!-- Esfera guia de respiracao controlada pelo facilitador -->
+      <a-sphere
+        id="e6-esfera-respiracao"
+        position="0 1.18 -2.30"
+        radius="0.27"
+        material="color: #2b7a78; roughness: 0.4; metalness: 0.05">
+      </a-sphere>
+
+      <a-entity
+        id="e6-placa-ritmo"
+        position="0 0.78 -2.30"
+        placa-texto="titulo: Ritmo visual: Esfera parada; subtitulo: Sem menus complexos — o facilitador comanda tudo; largura: 1.50; altura: 0.28; tamanhoTitulo: 32; tamanhoSubtitulo: 22">
+      </a-entity>
+    </a-entity>
+
+    <!-- ========================================================= -->
     <!-- RIG SENTADO: CAMERA + CONSOLE VR + CONTROLES + MAOS       -->
     <!-- ========================================================= -->
     <a-entity id="rig" position="0 0 0">
@@ -731,26 +770,33 @@
           placa-texto="titulo: 3. Telep.; largura: 0.42; altura: 0.19; tamanhoTitulo: 36">
         </a-entity>
 
-        <!-- Linha 2: 4. 360, 5. Audio 3D, Encerrar -->
+        <!-- Linha 2: 4. 360, 5. Audio 3D, 6. Sinc., Encerrar -->
         <a-entity
           id="console-e4"
           class="interativo gaze-alvo"
           realce-suave
-          position="-0.46 -0.11 0"
+          position="-0.69 -0.11 0"
           placa-texto="titulo: 4. 360°; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
         </a-entity>
         <a-entity
           id="console-e5"
           class="interativo gaze-alvo"
           realce-suave
-          position="0 -0.11 0"
+          position="-0.23 -0.11 0"
           placa-texto="titulo: 5. Áudio; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
+        </a-entity>
+        <a-entity
+          id="console-e6"
+          class="interativo gaze-alvo"
+          realce-suave
+          position="0.23 -0.11 0"
+          placa-texto="titulo: 6. Sinc.; largura: 0.42; altura: 0.19; tamanhoTitulo: 38">
         </a-entity>
         <a-entity
           id="console-encerrar"
           class="interativo gaze-alvo"
           realce-suave
-          position="0.46 -0.11 0"
+          position="0.69 -0.11 0"
           placa-texto="titulo: Encerrar; corFundo: #f6e7e7; corBorda: #a34343; corTexto: #6e2222; largura: 0.42; altura: 0.19; tamanhoTitulo: 36">
         </a-entity>
       </a-entity>
