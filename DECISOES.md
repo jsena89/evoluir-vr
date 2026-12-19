@@ -5,3 +5,21 @@
 - **Decisão:** Este projeto é pessoal, desenvolvido no Antigravity com minha conta Google pessoal, totalmente separado dos projetos da Kunumi.
 - **Motivo:** Manter total separação entre este projeto pessoal e pastas, contas, dados ou trabalhos da Kunumi.
 - **Alternativas descartadas:** Usar conta, pastas ou ambiente da Kunumi para desenvolver o projeto.
+
+## D-002 — Base técnica inicial em WebXR com A-Frame no GitHub Pages
+- **Data:** 19/12/2026
+- **Decisão:** A base técnica inicial será WebXR com A-Frame 1.6.0, HTML e JavaScript puro, hospedada no GitHub Pages em HTTPS.
+- **Motivo:** Atualização imediata nos 12 óculos pelo navegador nativo, sem instalar APK e com custo zero.
+- **Alternativas descartadas:** Unity com C# e Godot 4 com OpenXR (nesta etapa).
+
+## D-003 — Estrutura única de fábrica de aplicativos VR
+- **Data:** 19/12/2026
+- **Decisão:** O repositório funcionará como um projeto único organizado nas pastas `docs`, `shared` e `apps`. Cada novo aplicativo ficará em sua própria subpasta dentro de `apps`, como `apps/01-sandbox` e `apps/02-sala-regulacao`, gerando um endereço próprio no GitHub Pages.
+- **Motivo:** Permitir criar vários aplicativos VR do Instituto Evoluir com contexto permanente, organização clara e reaproveitamento de módulos validados.
+- **Alternativas descartadas:** Criar um repositório separado para cada aplicativo ou manter todos os aplicativos misturados na mesma pasta.
+
+## D-004 — Desenvolvimento em fases curtas com validação real no Meta Quest 2
+- **Data:** 19/12/2026
+- **Decisão:** O desenvolvimento seguirá fases curtas com validação real no Meta Quest 2 ao final de cada entrega: Fase 0 (infraestrutura no GitHub Pages e cubo 3D), Fases 1 a 3 (aplicativo Sandbox com 6 estações para testar controles, rastreamento de mãos, seleção pelo olhar, locomoção, mídia 360, áudio espacial e sincronização remota) e Fases 4 a 7 (Sala de Regulação e Imersão Guiada Sincronizada para 12 aparelhos, painel do facilitador, teste de carga na rede local e piloto interno).
+- **Motivo:** Validar na prática cada recurso técnico, de conforto visual e de operação em grupo nos óculos antes de avançar para a etapa seguinte.
+- **Alternativas descartadas:** Construir a Sala de Regulação completa de uma só vez sem validação gradual de infraestrutura e hardware.
