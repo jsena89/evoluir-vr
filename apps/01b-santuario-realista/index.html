@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Santuário do Riacho (Ambiente Realista 3D) | Instituto Evoluir VR</title>
+  <title>Santuário do Riacho (Laboratório Realista 3D) | Instituto Evoluir VR</title>
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="./santuario.js"></script>
+  <script src="./recursos-vr.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -20,10 +21,12 @@
 
     #hud {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
-      max-width: 780px;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 840px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
       z-index: 10;
       background: rgba(251, 253, 252, 0.88);
       backdrop-filter: blur(18px);
@@ -31,7 +34,7 @@
       color: #172726;
       border: 1px solid rgba(36, 106, 104, 0.24);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       box-shadow: 0 14px 36px rgba(10, 22, 24, 0.22);
       transition: opacity 0.28s ease, transform 0.28s ease;
     }
@@ -48,35 +51,41 @@
       align-items: flex-start;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     #hud h1 {
-      margin: 0 0 4px;
-      font-size: 1.3rem;
+      margin: 0 0 6px;
+      font-size: 1.26rem;
       letter-spacing: -0.01em;
     }
 
     .hud-meta {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #3c5452;
     }
 
-    .fps-badge {
-      padding: 3px 10px;
+    .badge {
+      padding: 4px 10px;
       border-radius: 999px;
       background: #e2f0ee;
       color: #1a5856;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .badge.pulso {
+      background: #e5a94c;
+      color: #ffffff;
     }
 
     .hud-label {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: #3c5452;
       margin: 10px 0 6px;
@@ -86,13 +95,20 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hud-nota {
+      font-size: 0.85rem;
+      color: #46605e;
+      margin-top: 5px;
     }
 
     .hud-btn {
       border: 1px solid rgba(36, 106, 104, 0.25);
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.94rem;
+      padding: 8px 13px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -117,6 +133,18 @@
 
     .hud-btn.primary:hover {
       background: #1b5452;
+    }
+
+    .file-label {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
     }
 
     #btn-mostrar-hud {
@@ -150,6 +178,20 @@
     #btn-mostrar-hud.visivel:hover {
       opacity: 1;
       background: rgba(36, 106, 104, 0.95);
+    }
+
+    #blink-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: #142322;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #blink-overlay.ativa {
+      opacity: 0.96;
     }
 
     #fade-overlay {
@@ -198,12 +240,13 @@
   <div id="hud" role="region" aria-label="Controles do Santuário Realista">
     <div class="hud-topo">
       <div>
-        <h1>Santuário do Riacho — Jardim Fechado 3D</h1>
+        <h1>Santuário do Riacho — Laboratório Completo Quest 2</h1>
         <div class="hud-meta">
-          <span id="hud-piso" class="fps-badge">Pisando em: Madeira</span>
-          <span id="hud-passos" class="fps-badge">Passos: 0</span>
-          <span id="hud-fps" class="fps-badge">-- fps</span>
-          <span>Desça do deck pela escada à esquerda (WASD / setas) para caminhar na grama e no leito do riacho.</span>
+          <span id="hud-piso" class="badge">Pisando em: Madeira</span>
+          <span id="hud-passos" class="badge">Passos: 0</span>
+          <span id="hud-calma" class="badge">Quietude / Lótus: 25%</span>
+          <span id="hud-haptica" class="badge">Tátil: pronta (Quest 2)</span>
+          <span id="hud-fps" class="badge">-- fps</span>
         </div>
       </div>
       <button id="btn-ocultar-hud" class="hud-btn" type="button" title="Atalho: tecla H">
@@ -211,32 +254,56 @@
       </button>
     </div>
 
-    <div class="hud-label">Filtro visual e iluminação cinematográfica</div>
+    <div class="hud-label">1. Clima visual, Sol no horizonte e sons do período</div>
     <div class="hud-row">
       <button class="hud-btn active" type="button" data-filtro="amanhecer">Amanhecer Dourado</button>
       <button class="hud-btn" type="button" data-filtro="meiodia">Meio-Dia Cristalino</button>
       <button class="hud-btn" type="button" data-filtro="pordosol">Pôr do Sol Âmbar</button>
       <button class="hud-btn" type="button" data-filtro="crepusculo">Crepúsculo com Vagalumes</button>
-    </div>
-
-    <div class="hud-label">Intensidade do vento nas árvores e vegetação</div>
-    <div class="hud-row">
       <button class="hud-btn" type="button" data-vento="0.35">Calmaria</button>
       <button class="hud-btn active" type="button" data-vento="1">Brisa Suave</button>
       <button class="hud-btn" type="button" data-vento="1.85">Vento Moderado</button>
     </div>
 
-    <div class="hud-row" style="margin-top: 12px;">
+    <div class="hud-label">2. Troca suave de ponto de vista (3 bancos) e objetos 3D na mesinha</div>
+    <div class="hud-row">
+      <button class="hud-btn active" type="button" data-perspectiva="deck">Deck Central</button>
+      <button class="hud-btn" type="button" data-perspectiva="margem">Banco da Margem</button>
+      <button class="hud-btn" type="button" data-perspectiva="mirante">Mirante da Árvore</button>
+      <button id="btn-soltar-peca" class="hud-btn" type="button" title="Atalho: tecla E">Soltar peça (E)</button>
+      <button id="btn-reset-pecas" class="hud-btn" type="button">Reposicionar peças</button>
+    </div>
+    <div id="hud-objeto-status" class="hud-nota">
+      Clique em uma das 3 peças na mesinha à frente-direita para pegar, caminhar e posicionar onde quiser. Desça do deck pela escada à esquerda.
+    </div>
+
+    <div class="hud-label">3. Sons 3D, condução guiada, presença de grupo e Realidade Mista</div>
+    <div class="hud-row">
       <button id="btn-audio-natureza" class="hud-btn" type="button">Ligar som da natureza 3D</button>
+      <button id="btn-guia-audio" class="hud-btn" type="button">Ouvir condução guiada</button>
+      <label class="hud-btn file-label">
+        Carregar MP3/WAV local
+        <input id="input-audio-local" type="file" accept="audio/*">
+      </label>
+      <button id="btn-presenca-grupo" class="hud-btn" type="button">Simular presença do grupo (5)</button>
+      <button id="btn-realidade-mista" class="hud-btn" type="button">Prévia Realidade Mista (Passthrough no Quest 2)</button>
+    </div>
+    <div id="hud-audio-arquivo" class="hud-nota">
+      Condução de teste pronta em português. Se carregar um MP3/WAV seu, ele roda só no seu aparelho (zero envio à nuvem).
+    </div>
+
+    <div class="hud-row" style="margin-top: 10px;">
       <button id="btn-encerrar" class="hud-btn primary" type="button">Encerramento suave</button>
       <a class="hud-btn" href="../../index.html">Voltar ao portal</a>
     </div>
   </div>
 
+  <div id="blink-overlay" aria-hidden="true"></div>
+
   <div id="fade-overlay" aria-live="polite">
     <h2 id="fade-title">Preparando Santuário do Riacho...</h2>
     <p id="fade-text">
-      Gerando texturas PBR, iluminação atmosférica e água corrente. Experiência para uso sentado — você pode retirar os óculos a qualquer momento.
+      Gerando texturas PBR, iluminação atmosférica, água corrente e recursos interativos. Você pode retirar os óculos a qualquer momento.
     </p>
     <div id="fade-actions" class="hud-row" style="display: none;">
       <button id="btn-retornar-cena" class="hud-btn primary" type="button">Voltar para o Santuário</button>
@@ -247,25 +314,29 @@
   <a-scene
     id="cena-santuario"
     santuario-realista
+    recursos-quest2
     light="defaultLightsEnabled: false"
-    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: false"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: false; alpha: true"
     webxr="referenceSpaceType: local-floor; optionalFeatures: local-floor, hand-tracking"
     cursor="rayOrigin: mouse"
     raycaster="objects: .interativo"
     vr-mode-ui="enabled: true">
 
-    <!-- Rig com caminhada humana realista, barreiras fisicas solidas e som de passos -->
     <a-entity id="rig" position="0 0 0" caminhada-fisica="velocidade: 1.25">
-      <!-- Usa a-entity camera (em vez de a-camera) para impedir o wasd-controls padrao sem colisao -->
       <a-entity
         id="cam-principal"
         camera="fov: 72"
         position="0 1.62 0"
         ouvinte-natureza
         look-controls="reverseMouseDrag: false">
+        <a-sphere
+          id="vr-blink-sphere"
+          visible="false"
+          radius="0.35"
+          material="color: #142322; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
+        </a-sphere>
       </a-entity>
 
-      <!-- Console discreto na borda inferior (com contador de passos e botao Ocultar) -->
       <a-entity id="console-vr" position="0 0.42 -1.85" rotation="-28 0 0">
         <a-entity id="console-expandido" position="0 0 0" visible="true">
           <a-entity id="vr-filtro-amanhecer" class="interativo" realce-suave position="-1.14 0.14 0" placa-texto="titulo: Amanhecer; corFundo: #246a68; corTexto: #ffffff; corBorda: #154745; largura: 0.72; altura: 0.25; tamanhoTitulo: 54"></a-entity>
@@ -284,7 +355,6 @@
         </a-entity>
       </a-entity>
 
-      <!-- Controles do Meta Quest 2 (clique intencional por laser — D-007) -->
       <a-entity id="laser-left" laser-controls="hand: left" raycaster="objects: .interativo; far: 14" line="color: #246a68; opacity: 0.9"></a-entity>
       <a-entity id="laser-right" laser-controls="hand: right" raycaster="objects: .interativo; far: 14" line="color: #246a68; opacity: 0.9"></a-entity>
       <a-entity id="hand-left" hand-tracking-controls="hand: left; modelColor: #4f9b98"></a-entity>

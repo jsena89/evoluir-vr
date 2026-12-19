@@ -1402,6 +1402,10 @@
         var tentX = pos.x + this.velX * dt;
         var tentZ = pos.z + this.velZ * dt;
         var resolvido = this.resolverColisoes(tentX, tentZ);
+        var bloqueio = Math.hypot(resolvido.x - tentX, resolvido.z - tentZ);
+        if (bloqueio > 0.008 && window.SantuarioContext && window.SantuarioContext.onColisaoBarreira) {
+          window.SantuarioContext.onColisaoBarreira();
+        }
         deslocado = Math.hypot(resolvido.x - pos.x, resolvido.z - pos.z);
         pos.x = resolvido.x;
         pos.z = resolvido.z;
@@ -1507,6 +1511,30 @@
         definirVento: function (nivel) {
           self.forcaVento = nivel;
         }
+      };
+
+      window.SantuarioContext = {
+        sceneEl: sceneEl,
+        rigEl: document.getElementById("rig"),
+        camEl: document.getElementById("cam-principal"),
+        mundo: this.mundo,
+        nivelAgua: NIVEL_AGUA,
+        obterInfoSuperficie: obterInfoSuperficie,
+        pbrMadeira: this.pbrMadeira,
+        pbrPedra: this.pbrPedra,
+        definirModoFlutuanteAR: function (ativo) {
+          self.mundo.visible = !ativo;
+          if (ativo) {
+            sceneEl.object3D.background = null;
+            sceneEl.object3D.fog = null;
+          } else {
+            self.aplicarFiltro(self.filtroAtual);
+          }
+        },
+        reaplicarFiltroAtual: function () {
+          self.aplicarFiltro(self.filtroAtual);
+        },
+        onColisaoBarreira: null
       };
     },
 

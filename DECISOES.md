@@ -47,3 +47,9 @@
 - **Decisão:** Criar um ambiente-teste dedicado em `apps/01b-santuario-realista` aplicando boas práticas de criação 3D otimizadas para WebXR no Meta Quest 2: modelagem orgânica (terreno de vale, deck de madeira, árvores com galhos e pedras de rio), texturização PBR multi-canal (albedo, normal map, roughness e reflexo ambiental), shader de água correndo, animação orgânica de vento e pássaros voando, filtros cinematográficos (ACES Filmic, névoa atmosférica, raios de sol) e sistema de partículas leves.
 - **Motivo:** Validar na prática o teto de realismo visual alcançável em WebXR no Meta Quest 2 mantendo taxa de quadros estável, conforto visual sentado e custo zero antes da Sala de Regulação (Fases 4 a 7).
 - **Alternativas descartadas:** Migrar para motor nativo instalado via APK (Unity/Unreal) ou depender de vídeos 360° pesados nesta etapa.
+
+## D-009 — Expansão do Santuário Realista como laboratório completo de capacidades do Quest 2
+- **Data:** 19/12/2026
+- **Decisão:** Acrescentar ao `apps/01b-santuario-realista` as 7 capacidades avançadas do Meta Quest 2 via WebXR: vibração tátil nos controles (haptics), pegar e posicionar objetos 3D, troca suave de pontos de vista (3 bancos com piscada), condução de áudio guiado (voz de teste + carregamento local de MP3/WAV sem envio a servidores), presença silenciosa de grupo (simulada e sincronizada), modo Realidade Mista (Passthrough `immersive-ar` no Quest 2) e reação suave do ambiente à calma do participante (Flor de Lótus 3D reativa à quietude).
+- **Motivo:** Testar no Meta Quest 2, em um único ambiente-laboratório realista, todas as mecânicas que fundamentarão a Sala de Regulação e os futuros aplicativos do Instituto Evoluir.
+- **Alternativas descartadas:** Criar 7 aplicativos separados só para testar cada recurso isoladamente antes da validação no óculos.
