@@ -35,3 +35,9 @@
 - **Decisão:** Usar Firebase Realtime Database (Google, plano gratuito Spark, na conta pessoal `jsena89@gmail.com`) para sincronizar o painel do facilitador com os óculos Meta Quest 2 em tempo real, trafegando apenas comandos anônimos de estado da sala (sem dados pessoais, voz ou imagem) e sem gravar senhas ou chaves no código público.
 - **Motivo:** Custo zero dentro do limite de 100 conexões simultâneas, não pausa o serviço por inatividade entre sessões do Instituto, funciona direto com GitHub Pages em HTTPS e reconecta óculos automaticamente ao estado atual da sala.
 - **Alternativas descartadas:** Supabase Realtime gratuito (pausa após 7 dias sem uso); modo local entre abas isolado (não sincroniza tablet com os óculos); servidor local com HTTPS na sala (maior esforço operacional).
+
+## D-007 — Interação intencional por clique/joystick e padrão visual mais legível e limpo
+- **Data:** 19/12/2026
+- **Decisão:** Adotar clique intencional (controle/joystick com laser no Meta Quest 2 ou mouse no computador) como forma padrão de seleção quando houver interação do usuário, deixando a seleção automática pelo olhar desativada por padrão (apenas como opção de teste isolado na Estação 1). Adotar fontes maiores nas placas 3D e interfaces, acabamento visual mais imersivo e opção para ocultar os menus e ver a tela 100% livre.
+- **Motivo:** Evitar seleções acidentais por pessoas leigas em VR, facilitar a leitura com conforto visual e proporcionar uma experiência mais serena e sem poluição visual.
+- **Alternativas descartadas:** Manter seleção automática pelo olhar ativa em todas as estações; manter interface mínima sem opção de ocultar controles.
