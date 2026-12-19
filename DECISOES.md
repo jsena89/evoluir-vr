@@ -41,3 +41,9 @@
 - **Decisão:** Adotar clique intencional (controle/joystick com laser no Meta Quest 2 ou mouse no computador) como forma padrão de seleção quando houver interação do usuário, deixando a seleção automática pelo olhar desativada por padrão (apenas como opção de teste isolado na Estação 1). Adotar fontes maiores nas placas 3D e interfaces, acabamento visual mais imersivo e opção para ocultar os menus e ver a tela 100% livre.
 - **Motivo:** Evitar seleções acidentais por pessoas leigas em VR, facilitar a leitura com conforto visual e proporcionar uma experiência mais serena e sem poluição visual.
 - **Alternativas descartadas:** Manter seleção automática pelo olhar ativa em todas as estações; manter interface mínima sem opção de ocultar controles.
+
+## D-008 — Ambiente-teste realista em WebXR com boas práticas 3D (Santuário do Riacho)
+- **Data:** 19/12/2026
+- **Decisão:** Criar um ambiente-teste dedicado em `apps/01b-santuario-realista` aplicando boas práticas de criação 3D otimizadas para WebXR no Meta Quest 2: modelagem orgânica (terreno de vale, deck de madeira, árvores com galhos e pedras de rio), texturização PBR multi-canal (albedo, normal map, roughness e reflexo ambiental), shader de água correndo, animação orgânica de vento e pássaros voando, filtros cinematográficos (ACES Filmic, névoa atmosférica, raios de sol) e sistema de partículas leves.
+- **Motivo:** Validar na prática o teto de realismo visual alcançável em WebXR no Meta Quest 2 mantendo taxa de quadros estável, conforto visual sentado e custo zero antes da Sala de Regulação (Fases 4 a 7).
+- **Alternativas descartadas:** Migrar para motor nativo instalado via APK (Unity/Unreal) ou depender de vídeos 360° pesados nesta etapa.
