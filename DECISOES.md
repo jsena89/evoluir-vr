@@ -29,3 +29,9 @@
 - **Decisão:** O repositório público pessoal será `https://github.com/jsena89/evoluir-vr` (publicado em HTTPS via GitHub Pages). Enquanto o Meta Quest 2 não estiver disponível, podemos adiantar o Sandbox (Fases 1 a 3) com validação no navegador do computador, mas a validação real no Meta Quest 2 continua obrigatória antes de iniciar a Sala de Regulação (Fases 4 a 7).
 - **Motivo:** Aproveitar o tempo sem os óculos para avançar o Sandbox de forma segura, sem correr o risco de construir a aplicação terapêutica principal sem validar conforto visual, interação e desempenho no aparelho real.
 - **Alternativas descartadas:** Parar totalmente o desenvolvimento até ter o óculos em mãos; ou avançar até as Fases 4 a 7 sem validação prévia no Meta Quest 2.
+
+## D-006 — Sincronização em tempo real com Firebase Realtime Database (plano gratuito)
+- **Data:** 19/12/2026
+- **Decisão:** Usar Firebase Realtime Database (Google, plano gratuito Spark, na conta pessoal `jsena89@gmail.com`) para sincronizar o painel do facilitador com os óculos Meta Quest 2 em tempo real, trafegando apenas comandos anônimos de estado da sala (sem dados pessoais, voz ou imagem) e sem gravar senhas ou chaves no código público.
+- **Motivo:** Custo zero dentro do limite de 100 conexões simultâneas, não pausa o serviço por inatividade entre sessões do Instituto, funciona direto com GitHub Pages em HTTPS e reconecta óculos automaticamente ao estado atual da sala.
+- **Alternativas descartadas:** Supabase Realtime gratuito (pausa após 7 dias sem uso); modo local entre abas isolado (não sincroniza tablet com os óculos); servidor local com HTTPS na sala (maior esforço operacional).
