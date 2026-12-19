@@ -4,5 +4,5 @@ Esta pasta guarda cada aplicativo de realidade virtual do Instituto Evoluir em s
 
 Aplicativos e etapas:
 - `apps/00-fase0-cubo`: **Fase 0** — cena inicial com cubo 3D em A-Frame 1.6.0 para validar HTTPS, conforto sentado e modo VR no Meta Quest 2.
-- `apps/01-sandbox`: *(planejado)* aplicativo de validação de recursos do Meta Quest 2 e fones Audio-Technica (6 estações).
-- `apps/02-sala-regulacao`: *(planejado)* Sala de Regulação e Imersão Guiada Sincronizada para até 12 aparelhos com painel do facilitador.
+- `apps/01-sandbox`: **Fases 1 a 3 (em andamento — Fase 1 pronta)** — aplicativo Sandbox com Hub de 6 estações, Estação 1 (Seleção pelo Olhar com ajuste de tempo) e Estação 2 (Controles laser e rastreamento de mãos).
+- `apps/02-sala-regulacao`: *(planejado — só inicia após validação real no Meta Quest 2, conforme D-005)* Sala de Regulação e Imersão Guiada Sincronizada para até 12 aparelhos com painel do facilitador.
