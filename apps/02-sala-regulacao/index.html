@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala de Regulação Guiada | Instituto Evoluir VR</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="../../shared/config-instituto.js"></script>
+  <script src="../../shared/sincronizacao.js"></script>
+  <script src="../../shared/audio-natureza.js"></script>
+  <script src="../../shared/conforto-vr.js"></script>
+  <script src="./cena-regulacao.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #152527;
+      color: #172726;
+    }
+
+    /* Tela limpa de entrada antes de entrar em VR (1 clique nos oculos) */
+    #tela-entrada {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(16, 33, 35, 0.72) 0%, rgba(12, 26, 28, 0.86) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.55s ease;
+    }
+
+    #tela-entrada.oculta {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-entrada {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(251, 253, 252, 0.96);
+      border: 1px solid rgba(36, 106, 104, 0.22);
+      border-radius: 22px;
+      padding: 28px 26px 24px;
+      box-shadow: 0 22px 54px rgba(8, 20, 22, 0.36);
+      text-align: center;
+    }
+
+    .tag-instituto {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #e2f0ee;
+      color: #1c5856;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-entrada h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      color: #162827;
+      letter-spacing: -0.02em;
+    }
+
+    .card-entrada .subtitulo {
+      margin: 0 0 18px;
+      color: #465d5b;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .status-sala {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fdf3df;
+      color: #7c5210;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .status-sala.conectado {
+      background: #e1f3ed;
+      color: #175748;
+    }
+
+    .status-sala.erro {
+      background: #faeaea;
+      color: #9e2a2b;
+    }
+
+    .ponto {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .btn-principal {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 17px 22px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: #246a68;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(36, 106, 104, 0.28);
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .btn-principal:hover {
+      background: #1b5452;
+    }
+
+    .btn-principal:active {
+      transform: scale(0.99);
+    }
+
+    .nota-autonomia {
+      margin: 16px 0 0;
+      font-size: 0.88rem;
+      color: #536866;
+      line-height: 1.45;
+    }
+
+    .rodape-acoes {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #dde8e5;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-discreto {
+      border: 1px solid #cbd9d6;
+      background: #f5f9f8;
+      color: #2b4442;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-discreto:hover {
+      background: #e6f0ee;
+    }
+
+    #painel-config-sala {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f2f7f6;
+      border: 1px solid #d4e2df;
+      text-align: left;
+      display: none;
+    }
+
+    #painel-config-sala.aberto {
+      display: block;
+    }
+
+    .campo-cfg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .campo-cfg label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #2b4442;
+    }
+
+    .campo-cfg input,
+    .campo-cfg select {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #bdd0cc;
+      font-size: 0.94rem;
+      background: #ffffff;
+      color: #172726;
+    }
+
+    /* Barra minima no computador (invisivel dentro do VR nos oculos) */
+    #barra-discreta {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(18, 34, 36, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #eef6f5;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+    }
+
+    #barra-discreta.visivel {
+      display: inline-flex;
+    }
+
+    #barra-discreta button {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #barra-discreta button:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Piscada suave ao trocar de banco sentado */
+    #blink-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 18;
+      background: #132221;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    #blink-overlay.ativa {
+      opacity: 0.96;
+    }
+
+    /* Tela de carregamento e encerramento suave */
+    #fade-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      background: radial-gradient(circle at center, #1d3637 0%, #101e20 100%);
+      color: #eef5f3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 1.35s ease;
+    }
+
+    #fade-overlay.hidden {
+      opacity: 0;
+    }
+
+    #fade-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #fade-overlay h2 {
+      margin: 0 0 12px;
+      font-size: 1.75rem;
+    }
+
+    #fade-overlay p {
+      max-width: 520px;
+      margin: 0 0 24px;
+      font-size: 1.08rem;
+      color: #d4e4e0;
+      line-height: 1.55;
+    }
+
+    .fade-acoes {
+      display: none;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .fade-acoes .btn-discreto {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 11px 18px;
+      font-size: 0.95rem;
+    }
+
+    .fade-acoes .btn-primario-claro {
+      background: #2b7b78;
+      color: #ffffff;
+      border-color: #2b7b78;
+    }
+  </style>
+</head>
+<body>
+  <!-- Tela de entrada 1 clique (antes de entregar os oculos ao participante) -->
+  <div id="tela-entrada" role="dialog" aria-label="Entrada da Sala de Regulação">
+    <div class="card-entrada">
+      <div class="tag-instituto">Instituto Evoluir • Sala de Regulação</div>
+      <h1>Imersão Guiada Sincronizada</h1>
+      <p class="subtitulo">
+        Experiência pensada para participantes <strong>sentados</strong>, sem necessidade de controles. O facilitador comanda toda a vivência pelo painel.
+      </p>
+
+      <div id="badge-status-entrada" class="status-sala">
+        <span class="ponto"></span>
+        <span id="texto-status-entrada">Conectando à sala...</span>
+      </div>
+
+      <button id="btn-entrar-sala" class="btn-principal" type="button">
+        Entrar na Sala de Regulação (VR)
+      </button>
+
+      <p id="texto-autonomia-entrada" class="nota-autonomia">
+        Recurso auxiliar de realidade virtual sob mediação humana. Você pode fechar os olhos ou retirar os óculos a qualquer momento.
+      </p>
+
+      <div class="rodape-acoes">
+        <button id="btn-toggle-config" class="btn-discreto" type="button">Trocar código da sala</button>
+        <a class="btn-discreto" href="./painel.html" target="_blank" rel="noopener">Painel do Facilitador</a>
+        <a class="btn-discreto" href="../../index.html">Portal</a>
+      </div>
+
+      <div id="painel-config-sala">
+        <div class="campo-cfg">
+          <label for="cfg-sala">Código da sala (6+ letras ou números)</label>
+          <input id="cfg-sala" type="text" maxlength="24" autocomplete="off" placeholder="EVOLUIR01">
+        </div>
+        <div class="campo-cfg">
+          <label for="cfg-modo">Modo de conexão</label>
+          <select id="cfg-modo">
+            <option value="firebase">Firebase (entre tablet/computador e óculos)</option>
+            <option value="local">Local (teste entre abas no mesmo computador)</option>
+          </select>
+        </div>
+        <div class="campo-cfg" id="grupo-cfg-db">
+          <label for="cfg-db">Endereço do servidor Firebase (só se ainda não estiver padrão)</label>
+          <input id="cfg-db" type="url" autocomplete="off" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+        </div>
+        <button id="btn-salvar-cfg" class="btn-discreto" type="button" style="width: 100%; background: #246a68; color: #fff; border-color: #246a68;">
+          Aplicar conexão desta sala
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra discreta apenas fora do modo VR (para controle rapido no computador) -->
+  <div id="barra-discreta" aria-live="polite">
+    <span id="barra-status-texto">Sala EVOLUIR01</span>
+    <button id="btn-barra-vr" type="button">Entrar em VR</button>
+    <button id="btn-barra-tela-inicial" type="button">Configuração</button>
+  </div>
+
+  <div id="blink-overlay" aria-hidden="true"></div>
+
+  <div id="fade-overlay" aria-live="polite">
+    <h2 id="fade-title">Preparando Sala de Regulação...</h2>
+    <p id="fade-text">
+      Carregando o santuário natural, o som espacial do riacho e a sincronização com o painel do facilitador.
+    </p>
+    <div id="fade-actions" class="fade-acoes">
+      <button id="btn-retornar-sala" class="btn-discreto btn-primario-claro" type="button">Voltar para a entrada</button>
+      <a class="btn-discreto" href="../../index.html">Voltar ao portal</a>
+    </div>
+  </div>
+
+  <a-scene
+    id="cena-regulacao"
+    sala-regulacao-vr
+    light="defaultLightsEnabled: false"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: false"
+    webxr="referenceSpaceType: local-floor; optionalFeatures: local-floor"
+    vr-mode-ui="enabled: true">
+
+    <!-- Participante sentado: sem movimento automatico de camera -->
+    <a-entity id="rig" position="0 0 0">
+      <a-entity
+        id="cam-principal"
+        camera="fov: 72"
+        position="0 1.38 0"
+        ouvinte-natureza
+        look-controls="reverseMouseDrag: false">
+
+        <!-- Esfera interna de piscada e encerramento visual suave dentro do VR -->
+        <a-sphere
+          id="vr-blink-sphere"
+          visible="false"
+          radius="0.45"
+          material="color: #132221; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
+        </a-sphere>
+
+        <!-- Cartao 3D exibido dentro do VR no encerramento suave -->
+        <a-entity id="vr-encerramento-grupo" visible="false" position="0 0 -1.35">
+          <a-entity
+            id="vr-placa-encerramento"
+            placa-canvas-3d="titulo: Encerramento suave; subtitulo: Retire os óculos com calma e permaneça sentado por 2 minutos.; corFundo: #1b3636; corBorda: #88bcb7; corTexto: #f2faf8; largura: 1.55; altura: 0.56">
+          </a-entity>
+        </a-entity>
+      </a-entity>
+
+      <!-- Placa 3D discreta para frases curtas do facilitador (oculta quando vazia) -->
+      <a-entity id="grupo-placa-mensagem" visible="false" position="0 2.02 -2.75">
+        <a-entity
+          id="placa-mensagem-facilitador"
+          placa-canvas-3d="titulo: Acomode-se com tranquilidade.; subtitulo: ; corFundo: #f8fbfa; corBorda: #2c7471; corTexto: #172b2a; largura: 2.35; altura: 0.62">
+        </a-entity>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+</body>
+</html>

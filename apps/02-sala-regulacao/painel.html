@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Facilitador — Sala de Regulação | Instituto Evoluir VR</title>
+  <script src="../../shared/config-instituto.js"></script>
+  <script src="../../shared/sincronizacao.js"></script>
+  <script src="../../shared/audio-natureza.js"></script>
+  <style>
+    :root {
+      --bg: #eef4f2;
+      --surface: #ffffff;
+      --text: #182a29;
+      --muted: #4e6361;
+      --primary: #246a68;
+      --primary-hover: #1b5452;
+      --accent: #377d79;
+      --danger: #9e2a2b;
+      --danger-bg: #faeaea;
+      --border: #d4e1de;
+      --ok-bg: #e1f3ed;
+      --ok-text: #175748;
+      --warn-bg: #fdf3df;
+      --warn-text: #7c5210;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #edf4f2 0%, #e2ece9 100%);
+      color: var(--text);
+      padding: 20px 16px 56px;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 24px rgba(18, 40, 38, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.18rem;
+      color: var(--text);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .status-pill.conectado {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-pill.erro {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Painel visual da frota de 12 oculos */
+    .frota-box {
+      background: #f4f9f8;
+      border: 1px solid #d7e5e2;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .frota-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .frota-titulo {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #1c3a38;
+    }
+
+    .frota-resumo {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .frota-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 8px;
+    }
+
+    .slot-oculos {
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #d5e0dd;
+      background: #ffffff;
+      color: #829492;
+    }
+
+    .slot-oculos.online {
+      background: #fdf4e1;
+      border-color: #e6c47f;
+      color: #7c5210;
+    }
+
+    .slot-oculos.em-vr {
+      background: #dff3ec;
+      border-color: #469c8b;
+      color: #155547;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select {
+      padding: 11px 13px;
+      border: 1px solid #bdd0cc;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: 1px solid #bfd2ce;
+      border-radius: 11px;
+      padding: 11px 15px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      background: #f5f9f8;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:hover {
+      background: #e3efed;
+    }
+
+    .btn.primary,
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover,
+    .btn.active:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn.voz-ativa {
+      background: #b9751c;
+      border-color: #b9751c;
+      color: #ffffff;
+    }
+
+    .btn.danger {
+      background: var(--danger-bg);
+      border-color: #dfaaaa;
+      color: var(--danger);
+    }
+
+    .btn.danger:hover {
+      background: #f5d7d7;
+    }
+
+    .btn-etapa {
+      flex: 1;
+      min-width: 175px;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 13px 15px;
+      gap: 3px;
+    }
+
+    .btn-etapa small {
+      font-weight: 400;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .section-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .section-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: #f3f8f7;
+      border: 1px solid #d6e4e1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .timer-display {
+      font-size: 2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #1a4f4d;
+      letter-spacing: -0.02em;
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .volume-wrap input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--primary);
+    }
+
+    .file-label {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    details {
+      margin-top: 12px;
+      border: 1px solid #d8e5e2;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #f8fbfa;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #294644;
+    }
+
+    .link-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef5f4;
+      border: 1px dashed #99b6b1;
+      word-break: break-all;
+      font-size: 0.83rem;
+      color: #254341;
+    }
+
+    .aviso-padrao {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fdf6e6;
+      border: 1px solid #ead4a4;
+      color: #6b4b13;
+      font-size: 0.86rem;
+    }
+
+    .log-line {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .protocolo-box {
+      background: #f4f8f7;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #36504e;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Painel do Facilitador — Sala de Regulação</h1>
+        <p>Comande a vivência em grupo para até 12 óculos Meta Quest 2 em tempo real.</p>
+      </div>
+      <div class="btn-row" style="margin-top: 0;">
+        <a id="link-abrir-cena" class="btn" href="./index.html" target="_blank" rel="noopener">Abrir tela dos óculos</a>
+        <a class="btn" href="../../index.html">Portal</a>
+      </div>
+    </header>
+
+    <!-- 1. SALA E FROTA DE OCULOS -->
+    <section class="card">
+      <h2>1. Sala e frota de óculos</h2>
+      <div class="status-row">
+        <div id="status-conexao" class="status-pill">Conectando à sala...</div>
+        <div class="hint">Sem login nos óculos • Apenas comandos anônimos</div>
+      </div>
+
+      <div class="frota-box">
+        <div class="frota-topo">
+          <span class="frota-titulo">Óculos conectados nesta sala (anônimo)</span>
+          <span id="frota-resumo" class="frota-resumo">0 conectados • 0 em VR</span>
+        </div>
+        <div id="frota-slots" class="frota-slots" aria-live="polite"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="input-sala">Código curto da sala (mínimo 6 letras/números)</label>
+          <input id="input-sala" type="text" maxlength="24" autocomplete="off" value="EVOLUIR01">
+        </div>
+        <div class="field" style="justify-content: flex-end;">
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="btn-conectar" class="btn primary" type="button">Conectar sala</button>
+            <button id="btn-copiar-link" class="btn" type="button">Copiar link para os óculos</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="aviso-servidor-padrao" class="aviso-padrao" style="display: none;">
+        O endereço padrão do Firebase ainda não foi gravado em <code>shared/config-instituto.js</code>. Enquanto isso, você pode testar em <strong>Modo Local</strong> (abas neste computador) ou colar o endereço do seu Firebase em <em>Configuração do servidor</em> abaixo.
+      </div>
+
+      <details id="detalhes-servidor">
+        <summary>Configuração do servidor (Firebase / Modo Local) e link pronto</summary>
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="input-modo">Modo de sincronização</label>
+            <select id="input-modo">
+              <option value="firebase">Firebase (tablet/computador ↔ Meta Quest 2)</option>
+              <option value="local">Local (teste rápido entre abas deste computador)</option>
+            </select>
+          </div>
+          <div class="field" id="campo-db-url">
+            <label for="input-db-url">Endereço do Firebase Realtime Database</label>
+            <input id="input-db-url" type="url" autocomplete="off" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+          </div>
+        </div>
+        <div id="caixa-link" class="link-box" aria-live="polite"></div>
+      </details>
+    </section>
+
+    <!-- 2. ROTEIRO DA VIVENCIA (10 A 15 MIN) + TEMPORIZADOR -->
+    <section class="card">
+      <h2>2. Roteiro da vivência (10 a 15 minutos)</h2>
+
+      <div class="timer-box">
+        <div>
+          <div class="hint">Tempo restante da vivência</div>
+          <div id="timer-display" class="timer-display">12:00</div>
+        </div>
+        <div class="btn-row" style="margin-top: 0;">
+          <button class="btn" type="button" data-duracao="10">10 min</button>
+          <button class="btn active" type="button" data-duracao="12">12 min</button>
+          <button class="btn" type="button" data-duracao="15">15 min</button>
+          <button id="btn-timer-toggle" class="btn primary" type="button">Iniciar tempo</button>
+          <button id="btn-timer-reset" class="btn" type="button">Zerar</button>
+        </div>
+      </div>
+
+      <div class="section-label">Etapas prontas (1 clique harmoniza clima, Lótus e som)</div>
+      <div class="btn-row" id="grupo-etapas">
+        <button class="btn btn-etapa active" type="button" data-etapa="acolhimento">
+          <span>1. Acolhimento</span>
+          <small>Amanhecer • Deck • Frase inicial</small>
+        </button>
+        <button class="btn btn-etapa" type="button" data-etapa="respiracao">
+          <span>2. Imersão e Respiração</span>
+          <small>Meio-Dia • Lótus 4-6 • Visão livre</small>
+        </button>
+        <button class="btn btn-etapa" type="button" data-etapa="integracao">
+          <span>3. Integração Silenciosa</span>
+          <small>Crepúsculo • Vagalumes • Quietude</small>
+        </button>
+        <button class="btn btn-etapa" type="button" data-etapa="retorno">
+          <span>4. Retorno Gradual</span>
+          <small>Amanhecer • Som baixo • Preparar saída</small>
+        </button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-sino" class="btn" type="button">Tocar sino suave nos óculos</button>
+      </div>
+    </section>
+
+    <!-- 3. AJUSTE FINO DO AMBIENTE -->
+    <section class="card">
+      <h2>3. Controle ao vivo do ambiente</h2>
+
+      <div class="section-label">Horário e luz do Santuário</div>
+      <div class="btn-row" id="grupo-clima">
+        <button class="btn active" type="button" data-clima="amanhecer">Amanhecer Dourado</button>
+        <button class="btn" type="button" data-clima="meiodia">Meio-Dia Cristalino</button>
+        <button class="btn" type="button" data-clima="pordosol">Pôr do Sol Âmbar</button>
+        <button class="btn" type="button" data-clima="crepusculo">Crepúsculo com Vagalumes</button>
+      </div>
+
+      <div class="section-label">Brisa nas árvores</div>
+      <div class="btn-row" id="grupo-vento">
+        <button class="btn" type="button" data-vento="0.35">Calmaria</button>
+        <button class="btn active" type="button" data-vento="1">Brisa Suave</button>
+        <button class="btn" type="button" data-vento="1.75">Vento Moderado</button>
+      </div>
+
+      <div class="section-label">Ponto de vista sentado (troca com piscada suave)</div>
+      <div class="btn-row" id="grupo-perspectiva">
+        <button class="btn active" type="button" data-perspectiva="deck">Deck Central</button>
+        <button class="btn" type="button" data-perspectiva="margem">Margem Serena</button>
+        <button class="btn" type="button" data-perspectiva="mirante">Mirante das Árvores</button>
+      </div>
+
+      <div class="section-label">Flor de Lótus 3D e guia visual de respiração</div>
+      <div class="btn-row" id="grupo-lotus">
+        <button class="btn active" type="button" data-lotus="quietude">Reativa à quietude</button>
+        <button class="btn" type="button" data-lotus="respiracao-4-4">Respiração 4-4 (equilíbrio)</button>
+        <button class="btn" type="button" data-lotus="respiracao-4-6">Respiração 4-6 (desacelerar)</button>
+        <button class="btn" type="button" data-lotus="neutra">Neutra (aberta)</button>
+      </div>
+
+      <div class="section-label">Presença silenciosa do grupo no deck</div>
+      <div class="btn-row" id="grupo-presenca">
+        <button class="btn active" type="button" data-presenca="nao">Individual (deck livre)</button>
+        <button class="btn" type="button" data-presenca="sim">Auras luminosas silenciosas</button>
+      </div>
+    </section>
+
+    <!-- 4. AUDIO DA NATUREZA E CONDUCAO -->
+    <section class="card">
+      <h2>4. Áudio da natureza nos fones e condução</h2>
+
+      <div class="btn-row" style="margin-top: 0;">
+        <button id="btn-audio-toggle" class="btn active" type="button">Som da natureza nos óculos: LIGADO</button>
+        <button id="btn-voz-ao-vivo" class="btn" type="button">Modo Voz ao Vivo (reduzir som para 25%)</button>
+      </div>
+
+      <div class="volume-wrap">
+        <label for="input-volume" style="font-weight: 600; font-size: 0.92rem;">Volume nos fones:</label>
+        <input id="input-volume" type="range" min="0" max="100" step="5" value="70">
+        <span id="label-volume" style="font-weight: 700; min-width: 44px;">70%</span>
+      </div>
+
+      <div class="section-label">Áudio gravado local neste aparelho (MP3 / WAV — zero envio à nuvem)</div>
+      <div class="btn-row">
+        <label class="btn file-label">
+          Escolher arquivo MP3/WAV
+          <input id="input-audio-local" type="file" accept="audio/*">
+        </label>
+        <button id="btn-local-play" class="btn" type="button" disabled>Tocar áudio</button>
+        <button id="btn-local-pause" class="btn" type="button" disabled>Pausar</button>
+        <button id="btn-local-stop" class="btn" type="button" disabled>Parar</button>
+      </div>
+      <div id="status-audio-local" class="hint" style="margin-top: 6px;">
+        Nenhum arquivo carregado. Ideal para tocar trilha ou condução gravada na caixa de som da sala enquanto os óculos reproduzem a natureza 3D nos fones.
+      </div>
+    </section>
+
+    <!-- 5. MENSAGEM DISCRETA NA PLACA 3D -->
+    <section class="card">
+      <h2>5. Mensagem discreta na placa 3D dos participantes</h2>
+
+      <div class="btn-row" id="grupo-mensagens" style="margin-top: 0;">
+        <button class="btn" type="button" data-msg="Acomode-se com tranquilidade e sinta o apoio da cadeira.">Acomodação</button>
+        <button class="btn" type="button" data-msg="Observe a luz, as árvores e o som do riacho sem pressa.">Observação</button>
+        <button class="btn" type="button" data-msg="Você pode fechar os olhos ou retirar os óculos a qualquer momento.">Autonomia</button>
+        <button class="btn" type="button" data-msg="Vamos iniciar o retorno suave nos próximos instantes.">Preparar retorno</button>
+        <button id="btn-ocultar-placa" class="btn active" type="button">Ocultar placa (visão 100% livre)</button>
+      </div>
+
+      <div class="btn-row">
+        <input
+          id="input-msg-livre"
+          type="text"
+          maxlength="90"
+          placeholder="Ou escreva uma frase curta para exibir na placa 3D..."
+          style="flex: 1; min-width: 220px; padding: 11px 13px; border: 1px solid #bdd0cc; border-radius: 10px; font-size: 0.94rem;"
+        >
+        <button id="btn-enviar-msg" class="btn primary" type="button">Exibir frase</button>
+      </div>
+    </section>
+
+    <!-- 6. ENCERRAMENTO SEGURO -->
+    <section class="card">
+      <h2>6. Encerramento seguro</h2>
+
+      <div class="btn-row" style="margin-top: 0;">
+        <button id="btn-encerrar-todos" class="btn danger" type="button">Encerramento suave em todos os óculos</button>
+        <button id="btn-retomar-todos" class="btn" type="button">Retomar sala para nova vivência</button>
+      </div>
+
+      <div id="log-ultimo-envio" class="log-line">Pronto para comandar a sala.</div>
+
+      <div class="protocolo-box">
+        <strong>Protocolo Instituto Evoluir:</strong> realize triagem prévia de contraindicações (epilepsia fotossensível, labirintite ativa, enxaqueca severa ou dissociação grave), reforce que o participante pode fechar os olhos ou retirar os óculos a qualquer momento e garanta a <strong>pausa de 2 minutos sentado sem os óculos</strong> ao final.
+      </div>
+    </section>
+
+    <footer>
+      Recurso auxiliar de realidade virtual sob mediação humana • Privacidade e LGPD: nenhuma voz, imagem ou dado pessoal é gravado.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var statusEl = document.getElementById("status-conexao");
+      var frotaResumoEl = document.getElementById("frota-resumo");
+      var frotaSlotsEl = document.getElementById("frota-slots");
+      var inputSala = document.getElementById("input-sala");
+      var inputModo = document.getElementById("input-modo");
+      var campoDbUrl = document.getElementById("campo-db-url");
+      var inputDbUrl = document.getElementById("input-db-url");
+      var avisoPadraoEl = document.getElementById("aviso-servidor-padrao");
+      var caixaLinkEl = document.getElementById("caixa-link");
+      var linkAbrirCenaEl = document.getElementById("link-abrir-cena");
+      var logEl = document.getElementById("log-ultimo-envio");
+
+      var btnAudioToggle = document.getElementById("btn-audio-toggle");
+      var btnVozAoVivo = document.getElementById("btn-voz-ao-vivo");
+      var inputVolume = document.getElementById("input-volume");
+      var labelVolume = document.getElementById("label-volume");
+      var btnOcultarPlaca = document.getElementById("btn-ocultar-placa");
+      var inputMsgLivre = document.getElementById("input-msg-livre");
+
+      var motorLocalPainel = EvoluirAudioNatureza.criarMotor();
+      var conexao = null;
+
+      var estado = {
+        clima: "amanhecer",
+        vento: 1.0,
+        perspectiva: "deck",
+        modoLotus: "quietude",
+        presencaGrupo: false,
+        audioNatureza: true,
+        volumeNatureza: 0.7,
+        modoVozAoVivo: false,
+        mensagem: "",
+        mostrarMensagem: false,
+        sinoId: 0,
+        encerrada: false,
+        atualizadoEm: Date.now()
+      };
+
+      // ---------------------------------------------------------------------
+      // 1. FROTA DE 12 OCULOS (PRESENCA ANONIMA)
+      // ---------------------------------------------------------------------
+      function renderizarFrota(lista) {
+        var ativos = lista || [];
+        var emVr = 0;
+        for (var i = 0; i < ativos.length; i++) {
+          if (ativos[i].vr) {
+            emVr += 1;
+          }
+        }
+        frotaResumoEl.textContent =
+          ativos.length +
+          (ativos.length === 1 ? " conectado" : " conectados") +
+          " • " +
+          emVr +
+          " em VR";
+
+        var totalSlots = Math.max(12, ativos.length);
+        frotaSlotsEl.innerHTML = "";
+        for (var s = 0; s < totalSlots; s++) {
+          var div = document.createElement("div");
+          div.className = "slot-oculos";
+          if (s < ativos.length) {
+            if (ativos[s].vr) {
+              div.classList.add("em-vr");
+              div.textContent = "#" + (s + 1) + " VR";
+            } else {
+              div.classList.add("online");
+              div.textContent = "#" + (s + 1) + " Pr.";
+            }
+          } else {
+            div.textContent = "#" + (s + 1);
+          }
+          frotaSlotsEl.appendChild(div);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 2. CONEXAO E LINK PRONTO PARA OS OCULOS
+      // ---------------------------------------------------------------------
+      function obterCfgFormulario() {
+        return {
+          modo: inputModo.value === "firebase" ? "firebase" : "local",
+          sala: inputSala.value,
+          dbUrl: inputDbUrl.value
+        };
+      }
+
+      function atualizarStatus(tipo, msg) {
+        statusEl.classList.remove("conectado", "erro");
+        if (tipo === "conectado") {
+          statusEl.classList.add("conectado");
+        } else if (tipo === "erro") {
+          statusEl.classList.add("erro");
+        }
+        statusEl.textContent = msg;
+      }
+
+      function atualizarLinkPreview() {
+        var cfg = obterCfgFormulario();
+        var link = EvoluirSync.gerarLinkOculos(cfg, "./index.html");
+        caixaLinkEl.textContent = "Link pronto para os óculos: " + link;
+        linkAbrirCenaEl.href = link;
+      }
+
+      function enviarEstadoAtual(descricao) {
+        estado.atualizadoEm = Date.now();
+        if (!conexao) {
+          logEl.textContent = "Conecte uma sala antes de enviar comandos.";
+          return;
+        }
+        conexao.enviarEstado(Object.assign({}, estado)).then(function (res) {
+          var hora = new Date().toLocaleTimeString("pt-BR");
+          if (res && res.ok) {
+            logEl.textContent = "Enviado às " + hora + ": " + descricao;
+          } else {
+            logEl.textContent = "Falha às " + hora + ": " + ((res && res.mensagem) || "erro de conexão.");
+          }
+        });
+      }
+
+      function conectarSala() {
+        var cfg = EvoluirSync.salvarConfig(obterCfgFormulario());
+        inputSala.value = cfg.sala;
+        inputModo.value = cfg.modo;
+        inputDbUrl.value = cfg.dbUrl;
+        campoDbUrl.style.display = cfg.modo === "firebase" ? "flex" : "none";
+        atualizarLinkPreview();
+
+        if (conexao) {
+          conexao.desconectar();
+          conexao = null;
+        }
+
+        conexao = EvoluirSync.conectar(cfg, {
+          subcaminhoEstado: "regulacao",
+          onStatus: atualizarStatus,
+          onPresenca: renderizarFrota
+        });
+
+        if (conexao) {
+          conexao.testarConexao().then(function (res) {
+            if (res && res.ok) {
+              enviarEstadoAtual("Sala sincronizada (" + cfg.sala + ")");
+            } else if (res && res.mensagem) {
+              atualizarStatus("erro", res.mensagem);
+            }
+          });
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 3. SINCRONIA VISUAL DOS BOTOES DO PAINEL
+      // ---------------------------------------------------------------------
+      function marcarGrupoAtivo(containerId, attr, valor) {
+        var btns = document.querySelectorAll("#" + containerId + " [" + attr + "]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", String(btns[i].getAttribute(attr)) === String(valor));
+        }
+      }
+
+      function sincronizarBotoesUI() {
+        marcarGrupoAtivo("grupo-clima", "data-clima", estado.clima);
+        marcarGrupoAtivo("grupo-vento", "data-vento", estado.vento);
+        marcarGrupoAtivo("grupo-perspectiva", "data-perspectiva", estado.perspectiva);
+        marcarGrupoAtivo("grupo-lotus", "data-lotus", estado.modoLotus);
+        marcarGrupoAtivo("grupo-presenca", "data-presenca", estado.presencaGrupo ? "sim" : "nao");
+
+        btnAudioToggle.textContent = estado.audioNatureza
+          ? "Som da natureza nos óculos: LIGADO"
+          : "Som da natureza nos óculos: PAUSADO";
+        btnAudioToggle.classList.toggle("active", estado.audioNatureza);
+
+        btnVozAoVivo.textContent = estado.modoVozAoVivo
+          ? "Modo Voz ao Vivo: ATIVO (som em 25%)"
+          : "Modo Voz ao Vivo (reduzir som para 25%)";
+        btnVozAoVivo.classList.toggle("voz-ativa", estado.modoVozAoVivo);
+
+        var pct = Math.round(estado.volumeNatureza * 100);
+        inputVolume.value = pct;
+        labelVolume.textContent = pct + "%";
+
+        btnOcultarPlaca.classList.toggle("active", !estado.mostrarMensagem);
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. ROTEIRO DE 4 ETAPAS + CRONOMETRO (10-15 MIN)
+      // ---------------------------------------------------------------------
+      var ETAPAS = {
+        acolhimento: {
+          nome: "1. Acolhimento",
+          estado: {
+            clima: "amanhecer",
+            vento: 1,
+            perspectiva: "deck",
+            modoLotus: "quietude",
+            audioNatureza: true,
+            volumeNatureza: 0.65,
+            modoVozAoVivo: false,
+            mensagem: "Acomode-se com tranquilidade e sinta o apoio da cadeira.",
+            mostrarMensagem: true,
+            encerrada: false
+          }
+        },
+        respiracao: {
+          nome: "2. Imersão e Respiração",
+          estado: {
+            clima: "meiodia",
+            vento: 1,
+            modoLotus: "respiracao-4-6",
+            audioNatureza: true,
+            volumeNatureza: 0.7,
+            modoVozAoVivo: false,
+            mostrarMensagem: false,
+            encerrada: false
+          }
+        },
+        integracao: {
+          nome: "3. Integração Silenciosa",
+          estado: {
+            clima: "crepusculo",
+            vento: 0.35,
+            modoLotus: "quietude",
+            audioNatureza: true,
+            volumeNatureza: 0.55,
+            modoVozAoVivo: false,
+            mostrarMensagem: false,
+            encerrada: false
+          }
+        },
+        retorno: {
+          nome: "4. Retorno Gradual",
+          estado: {
+            clima: "amanhecer",
+            vento: 0.35,
+            modoLotus: "neutra",
+            audioNatureza: true,
+            volumeNatureza: 0.5,
+            modoVozAoVivo: true,
+            mensagem: "Vamos iniciar o retorno suave nos próximos instantes.",
+            mostrarMensagem: true,
+            encerrada: false
+          }
+        }
+      };
+
+      var btnsEtapa = document.querySelectorAll("#grupo-etapas [data-etapa]");
+      for (var e = 0; e < btnsEtapa.length; e++) {
+        btnsEtapa[e].addEventListener("click", function () {
+          var chave = this.getAttribute("data-etapa");
+          var preset = ETAPAS[chave];
+          if (!preset) {
+            return;
+          }
+          estado = Object.assign({}, estado, preset.estado);
+          marcarGrupoAtivo("grupo-etapas", "data-etapa", chave);
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Etapa " + preset.nome);
+        });
+      }
+
+      document.getElementById("btn-sino").addEventListener("click", function () {
+        estado.sinoId = Date.now();
+        motorLocalPainel.tocarSinoSuave();
+        enviarEstadoAtual("Sino suave tocado nos óculos");
+      });
+
+      // Cronometro da vivencia
+      var timerDisplay = document.getElementById("timer-display");
+      var btnTimerToggle = document.getElementById("btn-timer-toggle");
+      var duracaoMin = (window.EvoluirConfig && EvoluirConfig.duracaoSugeridaMinutos) || 12;
+      var segundosRestantes = duracaoMin * 60;
+      var timerRodando = false;
+      var timerInterval = null;
+
+      function formatarTempo(seg) {
+        var m = Math.floor(seg / 60);
+        var s = seg % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      function atualizarDisplayTimer() {
+        timerDisplay.textContent = formatarTempo(segundosRestantes);
+      }
+
+      var btnsDur = document.querySelectorAll("[data-duracao]");
+      for (var d = 0; d < btnsDur.length; d++) {
+        btnsDur[d].addEventListener("click", function () {
+          duracaoMin = Number(this.getAttribute("data-duracao"));
+          segundosRestantes = duracaoMin * 60;
+          for (var j = 0; j < btnsDur.length; j++) {
+            btnsDur[j].classList.toggle("active", Number(btnsDur[j].getAttribute("data-duracao")) === duracaoMin);
+          }
+          atualizarDisplayTimer();
+        });
+      }
+
+      btnTimerToggle.addEventListener("click", function () {
+        if (timerRodando) {
+          timerRodando = false;
+          clearInterval(timerInterval);
+          btnTimerToggle.textContent = "Continuar tempo";
+        } else {
+          timerRodando = true;
+          btnTimerToggle.textContent = "Pausar tempo";
+          timerInterval = setInterval(function () {
+            if (segundosRestantes > 0) {
+              segundosRestantes -= 1;
+              atualizarDisplayTimer();
+            } else {
+              timerRodando = false;
+              clearInterval(timerInterval);
+              btnTimerToggle.textContent = "Tempo concluído";
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById("btn-timer-reset").addEventListener("click", function () {
+        timerRodando = false;
+        clearInterval(timerInterval);
+        segundosRestantes = duracaoMin * 60;
+        btnTimerToggle.textContent = "Iniciar tempo";
+        atualizarDisplayTimer();
+      });
+
+      // ---------------------------------------------------------------------
+      // 5. EVENTOS DOS CONTROLES AO VIVO
+      // ---------------------------------------------------------------------
+      document.querySelectorAll("#grupo-clima [data-clima]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          estado.clima = this.getAttribute("data-clima");
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Clima: " + this.textContent);
+        });
+      });
+
+      document.querySelectorAll("#grupo-vento [data-vento]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          estado.vento = Number(this.getAttribute("data-vento"));
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Brisa: " + this.textContent);
+        });
+      });
+
+      document.querySelectorAll("#grupo-perspectiva [data-perspectiva]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          estado.perspectiva = this.getAttribute("data-perspectiva");
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Ponto de vista: " + this.textContent);
+        });
+      });
+
+      document.querySelectorAll("#grupo-lotus [data-lotus]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          estado.modoLotus = this.getAttribute("data-lotus");
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Flor de Lótus: " + this.textContent);
+        });
+      });
+
+      document.querySelectorAll("#grupo-presenca [data-presenca]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          estado.presencaGrupo = this.getAttribute("data-presenca") === "sim";
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Presença de grupo: " + (estado.presencaGrupo ? "Ativa" : "Individual"));
+        });
+      });
+
+      btnAudioToggle.addEventListener("click", function () {
+        estado.audioNatureza = !estado.audioNatureza;
+        sincronizarBotoesUI();
+        enviarEstadoAtual("Som da natureza: " + (estado.audioNatureza ? "Ligado" : "Pausado"));
+      });
+
+      btnVozAoVivo.addEventListener("click", function () {
+        estado.modoVozAoVivo = !estado.modoVozAoVivo;
+        sincronizarBotoesUI();
+        enviarEstadoAtual(estado.modoVozAoVivo ? "Modo Voz ao Vivo ativado (25%)" : "Volume normal da natureza");
+      });
+
+      inputVolume.addEventListener("input", function () {
+        labelVolume.textContent = this.value + "%";
+      });
+      inputVolume.addEventListener("change", function () {
+        estado.volumeNatureza = Number(this.value) / 100;
+        enviarEstadoAtual("Volume nos fones: " + this.value + "%");
+      });
+
+      // Audio local MP3/WAV no aparelho do facilitador (zero nuvem)
+      var inputAudioLocal = document.getElementById("input-audio-local");
+      var btnLocalPlay = document.getElementById("btn-local-play");
+      var btnLocalPause = document.getElementById("btn-local-pause");
+      var btnLocalStop = document.getElementById("btn-local-stop");
+      var statusAudioLocal = document.getElementById("status-audio-local");
+
+      inputAudioLocal.addEventListener("change", function () {
+        var arq = this.files && this.files[0];
+        if (!arq) {
+          return;
+        }
+        var nome = motorLocalPainel.carregarArquivoLocal(arq);
+        statusAudioLocal.textContent = "Pronto localmente: " + nome + " (fica apenas neste aparelho).";
+        btnLocalPlay.disabled = false;
+        btnLocalPause.disabled = false;
+        btnLocalStop.disabled = false;
+      });
+      btnLocalPlay.addEventListener("click", function () {
+        motorLocalPainel.tocarAudioLocal();
+      });
+      btnLocalPause.addEventListener("click", function () {
+        motorLocalPainel.pausarAudioLocal();
+      });
+      btnLocalStop.addEventListener("click", function () {
+        motorLocalPainel.pararAudioLocal();
+      });
+
+      // Mensagens na placa 3D
+      document.querySelectorAll("#grupo-mensagens [data-msg]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          estado.mensagem = this.getAttribute("data-msg");
+          estado.mostrarMensagem = true;
+          sincronizarBotoesUI();
+          enviarEstadoAtual("Placa 3D: " + estado.mensagem);
+        });
+      });
+
+      btnOcultarPlaca.addEventListener("click", function () {
+        estado.mostrarMensagem = false;
+        sincronizarBotoesUI();
+        enviarEstadoAtual("Placa 3D ocultada (visão 100% livre)");
+      });
+
+      document.getElementById("btn-enviar-msg").addEventListener("click", function () {
+        var txt = String(inputMsgLivre.value || "").trim();
+        if (!txt) {
+          return;
+        }
+        estado.mensagem = txt;
+        estado.mostrarMensagem = true;
+        sincronizarBotoesUI();
+        enviarEstadoAtual("Placa 3D: " + txt);
+      });
+
+      // Encerramento suave e retomar
+      document.getElementById("btn-encerrar-todos").addEventListener("click", function () {
+        estado.encerrada = true;
+        enviarEstadoAtual("Encerramento suave enviado a todos os óculos");
+      });
+
+      document.getElementById("btn-retomar-todos").addEventListener("click", function () {
+        estado.encerrada = false;
+        enviarEstadoAtual("Sala retomada para nova vivência");
+      });
+
+      // Conexao / copiar link
+      inputModo.addEventListener("change", function () {
+        campoDbUrl.style.display = inputModo.value === "firebase" ? "flex" : "none";
+        atualizarLinkPreview();
+      });
+      inputSala.addEventListener("input", atualizarLinkPreview);
+      inputDbUrl.addEventListener("input", atualizarLinkPreview);
+
+      document.getElementById("btn-conectar").addEventListener("click", conectarSala);
+      document.getElementById("btn-copiar-link").addEventListener("click", function () {
+        var link = EvoluirSync.gerarLinkOculos(obterCfgFormulario(), "./index.html");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(function () {
+            logEl.textContent = "Link copiado! Salve nos Favoritos dos óculos para abrir em 1 clique.";
+          });
+        } else {
+          logEl.textContent = "Copie o link dentro de 'Configuração do servidor' acima.";
+        }
+      });
+
+      // Inicializacao
+      var padraoInst = EvoluirSync.obterConfigPadraoInstituto();
+      if (!padraoInst.firebaseDbUrlPadrao) {
+        avisoPadraoEl.style.display = "block";
+      }
+
+      var cfgInicial = EvoluirSync.carregarConfig();
+      inputSala.value = cfgInicial.sala || padraoInst.salaPadrao;
+      inputModo.value = cfgInicial.modo === "firebase" ? "firebase" : "local";
+      inputDbUrl.value = cfgInicial.dbUrl || "";
+      campoDbUrl.style.display = inputModo.value === "firebase" ? "flex" : "none";
+
+      renderizarFrota([]);
+      sincronizarBotoesUI();
+      atualizarDisplayTimer();
+      conectarSala();
+    })();
+  </script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 # Módulos Compartilhados (`shared/`)
 
-Esta pasta guarda peças reutilizáveis e já validadas nos óculos Meta Quest 2 para serem reaproveitadas por qualquer aplicativo dentro de `apps/`.
+Esta pasta guarda módulos já validados no Meta Quest 2 e reaproveitados entre os aplicativos VR do Instituto Evoluir (conforme `AGENTS.md` e `D-010`):
 
-Exemplos de módulos que ficarão aqui:
-- Sincronização em tempo real entre facilitador e os 12 óculos;
-- Áudio espacial para os fones Audio-Technica;
-- Controles de conforto visual e encerramento suave de cena.
+- **`config-instituto.js`** (`window.EvoluirConfig`): configuração institucional central (código padrão de sala, textos de autonomia e retorno gradual, e campo opcional para o endereço público do Firebase Realtime Database — sem senhas nem chaves).
+- **`sincronizacao.js`** (`window.EvoluirSync`): sincronização em tempo real entre o Painel do Facilitador e até 12 óculos Meta Quest 2 (Modo Firebase ou Modo Local entre abas), incluindo contagem anônima de óculos conectados.
+- **`audio-natureza.js`** (`window.EvoluirAudioNatureza` + componente A-Frame `ouvinte-natureza`): áudio espacial 3D HRTF da natureza (riacho, brisa, pássaros, grilos e coruja conforme horário do dia), modo "Voz ao Vivo" (redução suave de volume para condução falada), sino tibetano suave e reprodução local de MP3/WAV (zero envio à nuvem).
+- **`conforto-vr.js`** (`window.EvoluirConforto`): piscada suave para troca de ponto de vista sentado (sem enjoo virtual) e encerramento visual gradual em VR/2D com aviso dos 2 minutos sentado.
