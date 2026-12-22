@@ -72,3 +72,12 @@
   3. **Guia e Checklist do Piloto Interno (`docs/GUIA_PILOTO_SALA_REGULACAO.md`):** roteiro operacional de preparo dos 12 óculos, triagem, condução de 12 minutos, plano de contingência de rede e ficha anônima de avaliação do piloto.
 - **Motivo:** Garantir previsibilidade técnica, conforto visual estável e operação tranquila com 12 participantes simultâneos no Instituto Evoluir antes de abrir para turmas reais.
 - **Alternativas descartadas:** Testar a carga de rede apenas no dia do primeiro grupo real; identificar óculos por nome de participante (vedado por LGPD).
+
+## D-012 — Aplicativo 03: Campo Sistêmico 3D (`apps/03-campo-sistemico`)
+- **Data:** 22/12/2026
+- **Decisão:** Construir o terceiro aplicativo da fábrica VR do Instituto Evoluir em `apps/03-campo-sistemico`, voltado a **cursos, workshops e vivências sistêmicas** (Constelação Familiar e Psicodrama sob mediação humana, sem caráter de psicoterapia clínica nem gravação de dados pessoais), com as 3 definições aprovadas:
+  1. **Formato visual:** sala circular serena em tamanho real com representantes em escala humana, oferecendo troca suave de ponto de vista (com piscada, para participante sentado) entre **Observador na borda**, **Vista Aérea** (visão de cima como tabuleiro) e **"Olhar pelos olhos" de qualquer representante**.
+  2. **Interação bidirecional:** o participante move e gira os representantes nos óculos usando o laser dos controles (ou mouse no computador), enquanto o facilitador acompanha ao vivo em um **mapa 2D interativo** no painel web e também pode mover, girar, adicionar/remover representantes ou trocar a perspectiva dos óculos (com opção de travar/destravar edição nos óculos).
+  3. **Identificação 100% anônima (LGPD):** representantes identificados apenas por **8 cores distintas, números `1` a `8` e seta clara de direção do olhar**, sem palavras nem nomes reais.
+- **Motivo:** Permitir vivências fenomenológicas ricas em perspectiva 3D e troca de papéis com total privacidade (LGPD), conforto visual sentado e sincronização em tempo real reaproveitando `shared/`.
+- **Alternativas descartadas:** Usar nomes ou rótulos de texto sobre os representantes; restringir apenas a mesa pequena ou apenas controle unilateral do facilitador.
