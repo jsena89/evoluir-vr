@@ -13,7 +13,7 @@
   global.EvoluirConfig = {
     instituicao: "Instituto Evoluir",
     salaPadrao: "EVOLUIR01",
-    firebaseDbUrlPadrao: "",
+    firebaseDbUrlPadrao: "https://evoluir-vr-default-rtdb.firebaseio.com",
     duracaoSugeridaMinutos: 12,
     textoAutonomia:
       "Recurso auxiliar de realidade virtual sob mediação humana. Você pode fechar os olhos ou retirar os óculos a qualquer momento.",
