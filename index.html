@@ -3,217 +3,357 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instituto Evoluir — Aplicativos VR</title>
+  <title>Instituto Evoluir — Central de Experiências VR</title>
+  <link rel="stylesheet" href="./shared/tema-evoluir.css">
   <style>
-    :root {
-      --bg: #f3f6f5;
-      --surface: #ffffff;
-      --text: #1d2d2c;
-      --muted: #526664;
-      --primary: #256f6d;
-      --primary-hover: #1c5856;
-      --border: #d7e2df;
-      --badge-bg: #e2f0ee;
-      --badge-text: #1c5856;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, #edf4f2 0%, #e2ece9 100%);
-      color: var(--text);
-      line-height: 1.55;
-      font-size: 16px;
-      padding: 28px 18px 56px;
-      min-height: 100vh;
-    }
-
-    main {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    header {
-      margin-bottom: 28px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.95rem;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 1.08rem;
-    }
-
-    .grid {
+    .portal-grid-destaque {
       display: grid;
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
     }
 
-    .card {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
+    .app-card {
+      background: var(--ev-superficie);
+      border: 1px solid var(--ev-borda);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--ev-sombra-card);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 8px 24px rgba(20, 42, 40, 0.06);
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .card.disabled {
-      opacity: 0.65;
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--ev-gradiente-espiral);
     }
 
-    .card-header {
+    .app-card.campo::before {
+      background: linear-gradient(135deg, #089ec2 0%, #612272 60%, #d48224 100%);
+    }
+
+    .app-topo {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
-    .card h2 {
+    .app-icone {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--ev-roxo-suave);
+      color: var(--ev-roxo);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .app-card.campo .app-icone {
+      background: var(--ev-ciano-suave);
+      color: var(--ev-ciano-escuro);
+    }
+
+    .app-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--ev-esmeralda-suave);
+      color: #13634c;
+      border: 1px solid var(--ev-esmeralda-borda);
+      white-space: nowrap;
+    }
+
+    .app-card h2 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.32rem;
+      color: var(--ev-texto);
+      letter-spacing: -0.015em;
     }
 
-    .badge {
-      font-size: 0.8rem;
+    .app-card p {
+      margin: 0;
+      color: var(--ev-texto-suave);
+      font-size: 0.96rem;
+      flex: 1;
+    }
+
+    .app-bullets {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .app-bullets li {
+      font-size: 0.82rem;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
+      background: #f5f2f8;
+      color: #4b3d5c;
     }
 
-    .badge.planned {
-      background: #eceff0;
-      color: #5b6968;
+    .app-acoes {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
     }
 
-    .card p {
+    .app-acoes-secundarias {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .app-acoes-secundarias .ev-btn {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .secao-titulo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 -6px;
+    }
+
+    .secao-titulo h2 {
       margin: 0;
-      color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 1.12rem;
+      color: var(--ev-roxo);
+      letter-spacing: -0.01em;
     }
 
-    .btn {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 12px 18px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 600;
-      text-align: center;
-      font-size: 1rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn:hover,
-    .btn:focus-visible {
-      background: var(--primary-hover);
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-
-    footer {
-      margin-top: 36px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
+    .secao-titulo span {
       font-size: 0.85rem;
+      color: var(--ev-texto-suave);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .lab-item {
+      background: #ffffff;
+      border: 1px solid var(--ev-borda);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lab-item h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--ev-texto);
+    }
+
+    .lab-item p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ev-texto-suave);
+      flex: 1;
+    }
+
+    .guia-rapido {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .guia-passo {
+      background: #faf8fc;
+      border: 1px solid var(--ev-borda);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .guia-passo strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+    }
+
+    .guia-passo > div span {
+      font-size: 0.84rem;
+      color: var(--ev-texto-suave);
     }
   </style>
 </head>
-<body>
-  <main>
-    <header>
-      <h1>Instituto Evoluir — Aplicativos VR</h1>
-      <p class="subtitle">
-        Experiências em realidade virtual via WebXR para Meta Quest 2. Sem cadastro e sem gravação de dados pessoais.
+<body class="ev-page">
+  <main class="ev-container">
+    <header class="ev-hero">
+      <img
+        class="ev-hero-logo"
+        src="./shared/assets/logo-evoluir-branco.png"
+        alt="Instituto Evoluir"
+      >
+      <h1>Central de Experiências em Realidade Virtual</h1>
+      <p>
+        Escolha abaixo a vivência ou curso que você vai conduzir. Sem cadastro, sem login nos óculos e pensado para uso confortável sentado.
       </p>
+      <div class="ev-hero-chips">
+        <span class="ev-hero-chip">12 Óculos Meta Quest 2</span>
+        <span class="ev-hero-chip">Fones Audio-Technica</span>
+        <span class="ev-hero-chip">100% Anônimo (LGPD)</span>
+        <span class="ev-hero-chip">Comando simples pelo tablet</span>
+      </div>
     </header>
 
-    <section class="grid" aria-label="Lista de aplicativos">
-      <article class="card">
-        <div class="card-header">
-          <h2>Fase 0 — Teste Inicial (Cubo 3D)</h2>
-          <span class="badge">Disponível</span>
-        </div>
-        <p>
-          Cena leve para validar o carregamento em HTTPS, conforto visual sentado e entrada no modo VR no Meta Quest 2.
-        </p>
-        <a class="btn" href="./apps/00-fase0-cubo/">Abrir Fase 0 (Cubo 3D)</a>
-      </article>
+    <div class="secao-titulo">
+      <h2>Prontos para Vivências e Cursos</h2>
+      <span>Escolha o que vai usar com clientes ou alunos</span>
+    </div>
 
-      <article class="card">
-        <div class="card-header">
-          <h2>01 — Sandbox (6 Estações)</h2>
-          <span class="badge">Completo (Fases 1 a 3)</span>
+    <section class="portal-grid-destaque" aria-label="Aplicativos principais do Instituto Evoluir">
+      <!-- 02 SALA DE REGULACAO -->
+      <article class="app-card">
+        <div class="app-topo">
+          <div class="app-icone" aria-hidden="true">🌿</div>
+          <span class="app-pill">Pronto para até 12 óculos</span>
         </div>
-        <p>
-          Todas as 6 estações prontas: clima e seleção por clique, controles e mãos, teleporte confortável, mídia 360°, áudio espacial 3D e sincronização remota com painel do facilitador.
-        </p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a class="btn" href="./apps/01-sandbox/">Abrir Sandbox (Cena VR)</a>
-          <a class="btn" style="background: #446867;" href="./apps/01-sandbox/painel.html">Painel do Facilitador</a>
+        <div>
+          <h2>Sala de Regulação Guiada</h2>
+          <p style="margin-top: 6px;">
+            Imersão na natureza do Santuário do Riacho para abertura, relaxamento ou fechamento em grupo. Os participantes apenas sentam e colocam os óculos — você conduz tudo em 1 toque pelo tablet.
+          </p>
         </div>
-      </article>
-
-      <article class="card">
-        <div class="card-header">
-          <h2>01B — Santuário do Riacho (Laboratório Realista 3D)</h2>
-          <span class="badge">Completo (Quest 2)</span>
-        </div>
-        <p>
-          Jardim murado com PBR HD, água corrente caminhável no leito, barreiras físicas, passos por superfície, Sol no horizonte, estrelas 3D, vibração tátil, pegar/mover objetos, 3 bancos de perspectiva, áudio guiado, presença de grupo, Realidade Mista e Flor de Lótus reativa à calma.
-        </p>
-        <a class="btn" href="./apps/01b-santuario-realista/">Abrir Santuário Realista 3D</a>
-      </article>
-
-      <article class="card">
-        <div class="card-header">
-          <h2>02 — Sala de Regulação Guiada</h2>
-          <span class="badge">Fases 4 a 7 (Frota de 12 óculos)</span>
-        </div>
-        <p>
-          Imersão guiada sincronizada no Santuário do Riacho para participantes sentados (até 12 óculos sem controles), com Flor de Lótus respiratória, som 3D com Modo Voz ao Vivo, sino suave, cronômetro de 10–15 min, mapa físico da frota (#01 a #12) e teste de carga de rede.
-        </p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a class="btn" href="./apps/02-sala-regulacao/">Abrir nos Óculos (Sala VR)</a>
-          <a class="btn" style="background: #446867;" href="./apps/02-sala-regulacao/painel.html">Painel do Facilitador</a>
-          <a class="btn" style="background: #5b7876;" href="./apps/02-sala-regulacao/teste-carga.html">Teste de Carga (12 óculos)</a>
+        <ul class="app-bullets">
+          <li>Sem controles nos óculos</li>
+          <li>Flor de Lótus respiratória</li>
+          <li>Modo Voz ao Vivo</li>
+          <li>Sino suave e cronômetro</li>
+        </ul>
+        <div class="app-acoes">
+          <a class="ev-btn ev-btn-brand" href="./apps/02-sala-regulacao/painel.html">
+            Abrir no Tablet do Facilitador
+          </a>
+          <div class="app-acoes-secundarias">
+            <a class="ev-btn" href="./apps/02-sala-regulacao/">Abrir nos Óculos (VR)</a>
+            <a class="ev-btn" href="./apps/02-sala-regulacao/teste-carga.html">Testar Wi-Fi (12 óculos)</a>
+          </div>
         </div>
       </article>
 
-      <article class="card">
-        <div class="card-header">
-          <h2>03 — Campo Sistêmico 3D (Constelação e Psicodrama)</h2>
-          <span class="badge">Novo (Pronto para teste)</span>
+      <!-- 03 CAMPO SISTEMICO -->
+      <article class="app-card campo">
+        <div class="app-topo">
+          <div class="app-icone" aria-hidden="true">🧭</div>
+          <span class="app-pill">Constelação e Psicodrama</span>
         </div>
-        <p>
-          Sala circular em tamanho real com 8 representantes anônimos (apenas cores, números 1–8 e direção do olhar). Permite mover com laser nos óculos ou pelo mapa 2D ao vivo no painel, alternar para Vista Aérea ou olhar pelos olhos de qualquer representante.
-        </p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a class="btn" href="./apps/03-campo-sistemico/">Abrir Campo 3D (Óculos)</a>
-          <a class="btn" style="background: #446867;" href="./apps/03-campo-sistemico/painel.html">Painel Mapa 2D (Facilitador)</a>
+        <div>
+          <h2>Campo Sistêmico 3D</h2>
+          <p style="margin-top: 6px;">
+            Sala circular em tamanho real com 8 representantes anônimos (cores e números de 1 a 8). Permite mover peças pelos óculos ou pelo mapa 2D, ver de cima e olhar pelos olhos de qualquer representante.
+          </p>
+        </div>
+        <ul class="app-bullets">
+          <li>Mapa 2D ao vivo</li>
+          <li>Troca de perspectiva</li>
+          <li>Vista Aérea</li>
+          <li>Zero nomes reais (LGPD)</li>
+        </ul>
+        <div class="app-acoes">
+          <a class="ev-btn ev-btn-brand" href="./apps/03-campo-sistemico/painel.html">
+            Abrir Mapa 2D do Facilitador
+          </a>
+          <div class="app-acoes-secundarias">
+            <a class="ev-btn" href="./apps/03-campo-sistemico/">Abrir Campo 3D nos Óculos</a>
+          </div>
         </div>
       </article>
     </section>
 
-    <footer>
-      Recurso auxiliar de realidade virtual sob mediação humana. Você pode fechar os olhos ou retirar os óculos a qualquer momento.
+    <!-- COMO USAR EM 3 PASSOS -->
+    <section class="ev-card">
+      <div class="ev-card-header">
+        <div class="ev-card-title-wrap">
+          <span class="ev-passo-num">✓</span>
+          <div>
+            <h2>Como começar em 3 passos simples</h2>
+            <p class="ev-card-sub">Qualquer pessoa da equipe do Instituto Evoluir consegue conduzir sem conhecimento técnico.</p>
+          </div>
+        </div>
+      </div>
+      <div class="guia-rapido">
+        <div class="guia-passo">
+          <span class="ev-passo-num">1</span>
+          <div>
+            <strong>Abra no tablet</strong>
+            <span>Toque no botão roxo do aplicativo desejado para abrir o painel de comando.</span>
+          </div>
+        </div>
+        <div class="guia-passo">
+          <span class="ev-passo-num">2</span>
+          <div>
+            <strong>Abra nos óculos</strong>
+            <span>No navegador do Quest 2, toque no Favorito salvo e clique em "Entrar em VR".</span>
+          </div>
+        </div>
+        <div class="guia-passo">
+          <span class="ev-passo-num">3</span>
+          <div>
+            <strong>Conduza e encerre</strong>
+            <span>Use os botões grandes no tablet e finalize sempre com a pausa de 2 minutos sentado.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LABORATORIO E TESTES (RECOLHIDO PARA NAO CONFUNDIR OPERADORES LEIGOS) -->
+    <details class="ev-details">
+      <summary>Ambientes de Laboratório e Testes Técnicos (Fase 0, Sandbox e Santuário Livre)</summary>
+      <div class="lab-grid">
+        <div class="lab-item">
+          <h3>Santuário do Riacho (Laboratório Livre)</h3>
+          <p>Versão livre para explorar caminhando, testar objetos 3D, vibração tátil, áudio guiado e Realidade Mista.</p>
+          <a class="ev-btn" href="./apps/01b-santuario-realista/">Abrir Santuário Livre</a>
+        </div>
+        <div class="lab-item">
+          <h3>Sandbox (6 Estações de Teste)</h3>
+          <p>Laboratório das Fases 1 a 3 para testar controles, mãos, teleporte, mídia 360° e áudio espacial.</p>
+          <div class="ev-btn-row">
+            <a class="ev-btn" href="./apps/01-sandbox/" style="flex: 1;">Cena VR</a>
+            <a class="ev-btn" href="./apps/01-sandbox/painel.html" style="flex: 1;">Painel</a>
+          </div>
+        </div>
+        <div class="lab-item">
+          <h3>Fase 0 — Teste Rápido (Cubo 3D)</h3>
+          <p>Cena mínima usada apenas para conferir se um óculos novo está abrindo VR normalmente.</p>
+          <a class="ev-btn" href="./apps/00-fase0-cubo/">Abrir Teste Rápido</a>
+        </div>
+      </div>
+    </details>
+
+    <div class="ev-protocolo">
+      <strong>Cuidado e Ética — Instituto Evoluir:</strong> a Realidade Virtual atua como recurso auxiliar sob mediação humana. Separe com clareza psicoterapia clínica (conduzida por psicólogo segundo normas do CFP) de cursos, workshops e práticas integrativas. Todo participante pode fechar os olhos ou retirar os óculos a qualquer momento.
+    </div>
+
+    <footer class="ev-footer">
+      Instituto Evoluir • Tatuapé, São Paulo • Experiências VR sem cadastro e sem gravação de dados pessoais
     </footer>
   </main>
 </body>

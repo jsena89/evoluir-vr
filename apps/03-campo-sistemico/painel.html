@@ -3,90 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel do Facilitador (Mapa 2D) — Campo Sistêmico 3D | Instituto Evoluir VR</title>
+  <title>Painel Mapa 2D — Campo Sistêmico 3D | Instituto Evoluir VR</title>
+  <link rel="stylesheet" href="../../shared/tema-evoluir.css">
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
   <script src="../../shared/audio-natureza.js"></script>
   <style>
-    :root {
-      --bg: #eef4f2;
-      --surface: #ffffff;
-      --text: #182a29;
-      --muted: #4e6361;
-      --primary: #246a68;
-      --primary-hover: #1b5452;
-      --danger: #9e2a2b;
-      --danger-bg: #faeaea;
-      --border: #d4e1de;
-      --ok-bg: #e1f3ed;
-      --ok-text: #175748;
-      --warn-bg: #fdf3df;
-      --warn-text: #7c5210;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, #edf4f2 0%, #e2ece9 100%);
-      color: var(--text);
-      padding: 20px 16px 56px;
-      line-height: 1.5;
-      font-size: 16px;
-    }
-
-    main {
-      max-width: 960px;
-      margin: 0 auto;
+    .topbar-right {
       display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-    }
-
-    header h1 {
-      margin: 0 0 6px;
-      font-size: 1.6rem;
-      letter-spacing: -0.02em;
-    }
-
-    header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.96rem;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.97);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 22px;
-      box-shadow: 0 8px 24px rgba(18, 40, 38, 0.06);
-    }
-
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
     }
 
     .layout-campo {
       display: grid;
-      grid-template-columns: minmax(290px, 430px) 1fr;
-      gap: 20px;
+      grid-template-columns: minmax(300px, 440px) 1fr;
+      gap: 24px;
       align-items: start;
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .layout-campo {
         grid-template-columns: 1fr;
       }
@@ -96,7 +33,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      background: #faf8fc;
+      border: 1px solid var(--ev-borda);
+      border-radius: 20px;
+      padding: 16px;
     }
 
     #mapa-campo {
@@ -104,89 +45,15 @@
       max-width: 410px;
       aspect-ratio: 1 / 1;
       border-radius: 18px;
-      border: 1px solid #cbd9d6;
-      background: #f4efe6;
+      border: 1.5px solid #ddd4e8;
+      background: #f6f1ea;
       cursor: grab;
       touch-action: none;
-      box-shadow: inset 0 2px 10px rgba(45, 36, 22, 0.08);
+      box-shadow: inset 0 2px 10px rgba(48, 22, 66, 0.08);
     }
 
     #mapa-campo:active {
       cursor: grabbing;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      background: var(--warn-bg);
-      color: var(--warn-text);
-    }
-
-    .status-pill.conectado {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-    }
-
-    .status-pill.erro {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .section-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 14px 0 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .section-label:first-of-type {
-      margin-top: 0;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .btn {
-      border: 1px solid #bfd2ce;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      background: #f5f9f8;
-      color: var(--text);
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:hover {
-      background: #e3efed;
-    }
-
-    .btn.primary,
-    .btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn.danger {
-      background: var(--danger-bg);
-      border-color: #dfaaaa;
-      color: var(--danger);
     }
 
     .cor-bolinha {
@@ -201,13 +68,20 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      border: 2px solid #d4e1de;
+      padding: 9px 13px;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 2px solid #e2dce9;
       background: #ffffff;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      color: var(--ev-texto);
+      transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .rep-chip:hover {
+      border-color: var(--ev-roxo-borda);
     }
 
     .rep-chip.inativo {
@@ -216,20 +90,37 @@
     }
 
     .rep-chip.selecionado {
-      border-color: #182a29;
-      box-shadow: 0 0 0 2px rgba(36, 106, 104, 0.28);
+      border-color: var(--ev-roxo);
+      background: var(--ev-roxo-suave);
+      box-shadow: 0 0 0 3px rgba(97, 34, 114, 0.16);
     }
 
     .slider-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 10px;
+      background: #faf8fc;
+      border: 1px solid var(--ev-borda);
+      border-radius: 12px;
+      padding: 9px 13px;
     }
 
     .slider-row input[type="range"] {
       flex: 1;
-      accent-color: var(--primary);
+      accent-color: var(--ev-roxo);
+    }
+
+    .bloco-controle {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--ev-borda);
+    }
+
+    .bloco-controle:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
     }
 
     .field-inline {
@@ -239,123 +130,125 @@
       align-items: center;
       margin-top: 10px;
     }
-
-    .field-inline input,
-    .field-inline select {
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid #bdd0cc;
-      font-size: 0.92rem;
-      background: #ffffff;
-    }
-
-    .hint {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .protocolo-box {
-      background: #f4f8f7;
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.86rem;
-      color: #36504e;
-      margin-top: 12px;
-    }
   </style>
 </head>
-<body>
-  <main>
-    <header>
-      <div>
-        <h1>Painel do Facilitador — Campo Sistêmico 3D</h1>
-        <p>Acompanhe e movimente os representantes anônimos (1 a 8) em tempo real junto com os óculos VR.</p>
-      </div>
-      <div class="btn-row">
-        <a id="link-abrir-campo" class="btn primary" href="./index.html" target="_blank" rel="noopener">Abrir Campo 3D (Óculos)</a>
-        <a class="btn" href="../../index.html">Portal</a>
-      </div>
-    </header>
+<body class="ev-page">
+  <nav class="ev-topbar" aria-label="Barra do Facilitador">
+    <div class="ev-topbar-inner">
+      <a class="ev-brand-lockup" href="../../index.html" title="Voltar à Central">
+        <img class="ev-brand-logo" src="../../shared/assets/logo-evoluir.png" alt="Instituto Evoluir">
+        <span class="ev-brand-sep"></span>
+        <div class="ev-brand-title">
+          <strong>Campo Sistêmico 3D</strong>
+          <span>Painel Mapa 2D do Facilitador</span>
+        </div>
+      </a>
 
-    <!-- 1. CONEXAO DA SALA -->
-    <section class="card">
-      <div class="btn-row" style="justify-content: space-between;">
-        <div id="status-conexao" class="status-pill">Conectando à sala...</div>
-        <div class="hint">100% anônimo • Apenas números 1–8 e cores (LGPD)</div>
+      <div class="topbar-right">
+        <div id="status-conexao" class="ev-status">Conectando...</div>
+        <a id="link-abrir-campo" class="ev-btn ev-btn-brand" href="./index.html" target="_blank" rel="noopener" style="min-height: 40px; padding: 8px 14px;">Abrir nos Óculos</a>
+        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger" type="button" style="min-height: 40px; padding: 8px 13px;">Encerrar</button>
       </div>
+    </div>
+  </nav>
 
-      <div class="field-inline">
-        <label for="input-sala" style="font-weight: 600; font-size: 0.9rem;">Sala:</label>
-        <input id="input-sala" type="text" value="EVOLUIR01" maxlength="24" style="width: 145px;">
-        <select id="input-modo">
-          <option value="firebase">Firebase (óculos ao vivo)</option>
-          <option value="local">Local (abas neste PC)</option>
-        </select>
-        <button id="btn-conectar" class="btn primary" type="button">Conectar</button>
-        <button id="btn-copiar-link" class="btn" type="button">Copiar link para os óculos</button>
+  <main class="ev-container">
+    <section class="ev-card">
+      <div class="ev-card-header">
+        <div class="ev-card-title-wrap">
+          <span class="ev-passo-num">🧭</span>
+          <div>
+            <h2>Mapa ao vivo do Campo Sistêmico</h2>
+            <p class="ev-card-sub">Movimentos feitos nos óculos aparecem aqui na hora — e tudo o que você arrastar aqui move nos óculos.</p>
+          </div>
+        </div>
+        <span class="ev-hint">100% anônimo • Apenas cores e números 1–8</span>
       </div>
-    </section>
-
-    <!-- 2. MAPA 2D INTERATIVO + CONTROLES -->
-    <section class="card">
-      <h2>Mapa 2D ao vivo do Campo Sistêmico</h2>
 
       <div class="layout-campo">
         <div class="mapa-wrap">
           <canvas id="mapa-campo" width="440" height="440" aria-label="Mapa 2D interativo do campo sistêmico"></canvas>
-          <div class="hint" style="text-align: center;">
-            Arraste qualquer número no mapa para mover ao vivo nos óculos. A seta mostra para onde cada representante está olhando.
+          <div class="ev-hint" style="text-align: center;">
+            <strong>Toque e arraste</strong> qualquer número para mover ao vivo nos óculos. A seta indica para onde o representante olha.
           </div>
         </div>
 
         <div>
-          <div class="section-label">1. Selecionar ou incluir representantes (1 a 8)</div>
-          <div id="grid-reps" class="btn-row"></div>
-
-          <div class="section-label">2. Representante selecionado (<span id="label-sel">#1</span>)</div>
-          <div class="btn-row">
-            <button id="btn-toggle-ativo" class="btn" type="button">Retirar #1 do campo</button>
-            <button id="btn-girar-esq" class="btn" type="button">Girar ⟲ -30°</button>
-            <button id="btn-girar-dir" class="btn" type="button">Girar ⟳ +30°</button>
-            <button id="btn-olhar-centro" class="btn" type="button">Olhar p/ centro</button>
-          </div>
-          <div class="slider-row">
-            <label for="slider-rot" style="font-size: 0.85rem; font-weight: 600;">Direção:</label>
-            <input id="slider-rot" type="range" min="0" max="355" step="5" value="145">
-            <span id="label-rot" style="font-weight: 700; min-width: 44px;">145°</span>
+          <div class="bloco-controle">
+            <div class="ev-section-label">1. Quem está no campo (toque para incluir ou selecionar)</div>
+            <div id="grid-reps" class="ev-btn-row"></div>
           </div>
 
-          <div class="section-label">3. Ponto de vista nos óculos (troca suave com piscada)</div>
-          <div class="btn-row">
-            <button class="btn active" type="button" data-vista="observador">Observador (borda)</button>
-            <button class="btn" type="button" data-vista="aerea">Vista Aérea (cima)</button>
-            <button id="btn-vista-rep" class="btn" type="button">Olhar pelos olhos de #1</button>
+          <div class="bloco-controle">
+            <div class="ev-section-label">2. Direção do olhar do representante <span id="label-sel">#1</span></div>
+            <div class="ev-btn-row">
+              <button id="btn-girar-esq" class="ev-btn" type="button">⟲ Girar -30°</button>
+              <button id="btn-girar-dir" class="ev-btn" type="button">⟳ Girar +30°</button>
+              <button id="btn-olhar-centro" class="ev-btn" type="button">🎯 Olhar p/ centro</button>
+              <button id="btn-toggle-ativo" class="ev-btn" type="button">Retirar #1</button>
+            </div>
+            <div class="slider-row">
+              <label for="slider-rot" style="font-size: 0.85rem; font-weight: 700;">Ângulo:</label>
+              <input id="slider-rot" type="range" min="0" max="355" step="5" value="145">
+              <span id="label-rot" style="font-weight: 800; color: var(--ev-roxo); min-width: 44px;">145°</span>
+            </div>
           </div>
 
-          <div class="section-label">4. Opções do campo e condução</div>
-          <div class="btn-row">
-            <button id="btn-linhas" class="btn active" type="button">Linhas de olhar: ON</button>
-            <button id="btn-edicao-oculos" class="btn active" type="button">Óculos podem mover: SIM</button>
-            <button id="btn-sino" class="btn" type="button">Tocar sino suave</button>
-            <button id="btn-resetar" class="btn" type="button">Resetar campo (1-2-3)</button>
+          <div class="bloco-controle">
+            <div class="ev-section-label">3. O que os óculos estão vendo (troca suave sentado)</div>
+            <div class="ev-btn-row">
+              <button class="ev-btn active" type="button" data-vista="observador">👁 Observador (borda)</button>
+              <button class="ev-btn" type="button" data-vista="aerea">🦅 Vista de Cima</button>
+              <button id="btn-vista-rep" class="ev-btn ev-btn-ciano" type="button">✨ Olhar pelos olhos de #1</button>
+            </div>
           </div>
 
-          <div class="section-label">5. Encerramento seguro</div>
-          <div class="btn-row">
-            <button id="btn-encerrar" class="btn danger" type="button">Encerramento suave</button>
-            <button id="btn-retomar" class="btn" type="button">Retomar campo</button>
+          <div class="bloco-controle">
+            <div class="ev-section-label">4. Opções da vivência</div>
+            <div class="ev-btn-row">
+              <button id="btn-linhas" class="ev-btn active" type="button">Linhas de olhar: ON</button>
+              <button id="btn-edicao-oculos" class="ev-btn active" type="button">Óculos podem mover: SIM</button>
+              <button id="btn-sino" class="ev-btn" type="button">🔔 Sino suave</button>
+              <button id="btn-resetar" class="ev-btn" type="button">Reiniciar (1-2-3)</button>
+            </div>
           </div>
 
-          <div id="log-acao" class="hint" style="margin-top: 10px;">Pronto para sincronizar.</div>
+          <div>
+            <div class="ev-section-label">5. Encerramento seguro</div>
+            <div class="ev-btn-row">
+              <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button">Encerramento suave</button>
+              <button id="btn-retomar" class="ev-btn" type="button">Retomar campo</button>
+            </div>
+            <div id="log-acao" class="ev-hint" style="margin-top: 8px;">Pronto para sincronizar.</div>
+          </div>
         </div>
       </div>
 
-      <div class="protocolo-box">
-        <strong>Ética e Privacidade (Instituto Evoluir):</strong> aplicativo voltado a <strong>cursos, workshops e vivências sistêmicas</strong> sob mediação humana — não substitui psicoterapia clínica e não promete cura. Nunca associe nomes reais em servidores; utilize apenas os números 1 a 8. Garanta a pausa de <strong>2 minutos sentado sem os óculos</strong> ao final.
+      <div class="ev-protocolo" style="margin-top: 18px;">
+        <strong>Ética e Privacidade — Instituto Evoluir:</strong> aplicativo destinado a <strong>cursos, workshops e vivências sistêmicas</strong> sob mediação humana — não substitui psicoterapia clínica nem promete cura. Utilize apenas números de 1 a 8 (nunca nomes reais) e garanta a pausa de <strong>2 minutos sentado sem os óculos</strong> ao finalizar.
       </div>
+
+      <details class="ev-details">
+        <summary>Configurações técnicas da sala (só mexa se precisar trocar o código)</summary>
+        <div class="field-inline">
+          <label for="input-sala" style="font-weight: 700; font-size: 0.88rem;">Sala:</label>
+          <input id="input-sala" class="ev-input" type="text" value="EVOLUIR01" maxlength="24" style="width: 150px;">
+          <select id="input-modo" class="ev-select">
+            <option value="firebase">Padrão Instituto (tablet ↔ óculos)</option>
+            <option value="local">Teste offline (abas neste PC)</option>
+          </select>
+          <button id="btn-conectar" class="ev-btn ev-btn-primary" type="button">Reconectar</button>
+          <button id="btn-copiar-link" class="ev-btn" type="button">Copiar link para os óculos</button>
+        </div>
+      </details>
     </section>
+
+    <footer class="ev-footer">
+      Instituto Evoluir • Laboratório Sistêmico 3D • 100% anônimo (LGPD)
+    </footer>
   </main>
+
+  <div id="ev-toast" class="ev-toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -417,9 +310,23 @@
       var btnLinhas = document.getElementById("btn-linhas");
       var btnEdicao = document.getElementById("btn-edicao-oculos");
       var logEl = document.getElementById("log-acao");
+      var toastEl = document.getElementById("ev-toast");
+      var timerToast = null;
 
       var arrastandoId = 0;
       var ultimoEnvioDragMs = 0;
+
+      function mostrarToast(texto) {
+        if (!toastEl) {
+          return;
+        }
+        toastEl.textContent = "✓ " + texto;
+        toastEl.classList.add("visivel");
+        clearTimeout(timerToast);
+        timerToast = setTimeout(function () {
+          toastEl.classList.remove("visivel");
+        }, 2100);
+      }
 
       function mundoParaCanvas(x, z) {
         var cx = canvas.width / 2;
@@ -455,26 +362,23 @@
 
         ctx.clearRect(0, 0, w, h);
 
-        // Circulo principal de madeira
         ctx.beginPath();
         ctx.arc(cx, cy, raioPx + 10, 0, Math.PI * 2);
-        ctx.fillStyle = "#e8dbc7";
+        ctx.fillStyle = "#efe5d7";
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = "#8aa5a1";
+        ctx.strokeStyle = "#8a5a99";
         ctx.stroke();
 
-        // Aneis concentricos
         [0.32, 0.62, 0.94].forEach(function (f) {
           ctx.beginPath();
           ctx.arc(cx, cy, raioPx * f, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(50, 90, 86, 0.22)";
+          ctx.strokeStyle = "rgba(97, 34, 114, 0.16)";
           ctx.lineWidth = 1.5;
           ctx.stroke();
         });
 
-        // Cruz de referencia
-        ctx.strokeStyle = "rgba(50, 90, 86, 0.14)";
+        ctx.strokeStyle = "rgba(97, 34, 114, 0.11)";
         ctx.beginPath();
         ctx.moveTo(cx - raioPx, cy);
         ctx.lineTo(cx + raioPx, cy);
@@ -482,13 +386,11 @@
         ctx.lineTo(cx, cy + raioPx);
         ctx.stroke();
 
-        // Marcador do Observador na borda inferior (+Z)
-        ctx.fillStyle = "#3f5d5b";
-        ctx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = "#612272";
+        ctx.font = "700 13px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("▲ Observador (frente)", cx, h - 10);
 
-        // Linhas de direcao do olhar
         if (estado.mostrarLinhasOlhar) {
           PALETA.forEach(function (info) {
             var r = estado.representantes[String(info.id)];
@@ -497,7 +399,6 @@
             }
             var pt = mundoParaCanvas(r.x, r.z);
             var rad = (Number(r.rotY || 0) * Math.PI) / 180;
-            // Em Three.js, +Z rotacionado por rotY em torno de Y aponta para (sin(rotY), cos(rotY))
             var dx = Math.sin(rad);
             var dz = Math.cos(rad);
             ctx.save();
@@ -513,7 +414,6 @@
           });
         }
 
-        // Representantes ativos
         PALETA.forEach(function (info) {
           var r = estado.representantes[String(info.id)];
           if (!r || !r.ativo) {
@@ -526,7 +426,6 @@
           var sel = Number(estado.selecionado) === info.id;
           var eVistaAtual = estado.vista === "rep-" + info.id;
 
-          // Seta direcional do olhar
           var tipX = pt.px + dx * 30;
           var tipY = pt.py + dz * 30;
           ctx.beginPath();
@@ -537,21 +436,19 @@
           ctx.fillStyle = info.cor;
           ctx.fill();
 
-          // Anel de selecao ou vista atual
           if (sel || eVistaAtual) {
             ctx.beginPath();
             ctx.arc(pt.px, pt.py, 23, 0, Math.PI * 2);
-            ctx.strokeStyle = eVistaAtual ? "#c47c18" : "#182a29";
-            ctx.lineWidth = 3;
+            ctx.strokeStyle = eVistaAtual ? "#089ec2" : "#612272";
+            ctx.lineWidth = 3.5;
             ctx.stroke();
           }
 
-          // Circulo do representante
           ctx.beginPath();
           ctx.arc(pt.px, pt.py, 18, 0, Math.PI * 2);
           ctx.fillStyle = info.cor;
           ctx.fill();
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 2.2;
           ctx.strokeStyle = "#ffffff";
           ctx.stroke();
 
@@ -584,7 +481,7 @@
               r.ativo = true;
             }
             estado.selecionado = info.id;
-            enviarEstado("Selecionado #" + info.id);
+            enviarEstado("Representante #" + info.id + " selecionado");
           });
           gridRepsEl.appendChild(btn);
         });
@@ -593,7 +490,7 @@
         var selRep = estado.representantes[String(selId)];
         labelSel.textContent = "#" + selId;
         if (selRep) {
-          btnToggleAtivo.textContent = selRep.ativo ? "Retirar #" + selId + " do campo" : "Colocar #" + selId + " no campo";
+          btnToggleAtivo.textContent = selRep.ativo ? "Retirar #" + selId : "Colocar #" + selId;
           var deg = Math.round(((Number(selRep.rotY || 0) % 360) + 360) % 360);
           sliderRot.value = deg;
           labelRot.textContent = deg + "°";
@@ -602,7 +499,7 @@
         document.querySelectorAll("[data-vista]").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-vista") === estado.vista);
         });
-        btnVistaRep.textContent = "Olhar pelos olhos de #" + selId;
+        btnVistaRep.textContent = "✨ Olhar pelos olhos de #" + selId;
         btnVistaRep.classList.toggle("active", estado.vista === "rep-" + selId);
 
         btnLinhas.classList.toggle("active", !!estado.mostrarLinhasOlhar);
@@ -614,7 +511,7 @@
         desenharMapa();
       }
 
-      function enviarEstado(desc) {
+      function enviarEstado(desc, silencioso) {
         estado.atualizadoEm = Date.now();
         estado.autorId = meuAutorId;
         atualizarUI();
@@ -623,10 +520,14 @@
         }
         conexao.enviarEstado(JSON.parse(JSON.stringify(estado))).then(function (res) {
           var hora = new Date().toLocaleTimeString("pt-BR");
-          logEl.textContent =
-            res && res.ok
-              ? "Sincronizado às " + hora + ": " + desc
-              : "Erro às " + hora + ": " + ((res && res.mensagem) || "sem resposta");
+          if (res && res.ok) {
+            logEl.textContent = "Sincronizado às " + hora + ": " + desc;
+            if (!silencioso) {
+              mostrarToast(desc);
+            }
+          } else {
+            logEl.textContent = "Erro às " + hora + ": " + ((res && res.mensagem) || "verifique a conexão");
+          }
         });
       }
 
@@ -648,8 +549,7 @@
         return melhorId;
       }
 
-      // Arrastar com mouse ou toque no tablet
-      function onPointerDown(evt) {
+      canvas.addEventListener("pointerdown", function (evt) {
         var id = encontrarRepNoPonto(evt.clientX, evt.clientY);
         if (id) {
           arrastandoId = id;
@@ -657,9 +557,9 @@
           canvas.setPointerCapture && canvas.setPointerCapture(evt.pointerId);
           atualizarUI();
         }
-      }
+      });
 
-      function onPointerMove(evt) {
+      canvas.addEventListener("pointermove", function (evt) {
         if (!arrastandoId) {
           return;
         }
@@ -675,24 +575,20 @@
         var agora = Date.now();
         if (agora - ultimoEnvioDragMs > 130) {
           ultimoEnvioDragMs = agora;
-          enviarEstado("Movendo #" + arrastandoId);
+          enviarEstado("Movendo #" + arrastandoId, true);
         }
-      }
+      });
 
-      function onPointerUp() {
+      function finalizarArraste() {
         if (arrastandoId) {
           var idFinal = arrastandoId;
           arrastandoId = 0;
-          enviarEstado("Posição final de #" + idFinal);
+          enviarEstado("Posição de #" + idFinal + " atualizada", true);
         }
       }
+      canvas.addEventListener("pointerup", finalizarArraste);
+      canvas.addEventListener("pointercancel", finalizarArraste);
 
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerup", onPointerUp);
-      canvas.addEventListener("pointercancel", onPointerUp);
-
-      // Botoes de controle
       btnToggleAtivo.addEventListener("click", function () {
         var r = estado.representantes[String(estado.selecionado)];
         if (!r) {
@@ -711,7 +607,7 @@
           return;
         }
         r.rotY = (Number(r.rotY || 0) - 30 + 360) % 360;
-        enviarEstado("Direção de #" + r.id + " (" + Math.round(r.rotY) + "°)");
+        enviarEstado("Direção de #" + r.id + " girada");
       });
 
       document.getElementById("btn-girar-dir").addEventListener("click", function () {
@@ -720,7 +616,7 @@
           return;
         }
         r.rotY = (Number(r.rotY || 0) + 30) % 360;
-        enviarEstado("Direção de #" + r.id + " (" + Math.round(r.rotY) + "°)");
+        enviarEstado("Direção de #" + r.id + " girada");
       });
 
       document.getElementById("btn-olhar-centro").addEventListener("click", function () {
@@ -743,13 +639,13 @@
         desenharMapa();
       });
       sliderRot.addEventListener("change", function () {
-        enviarEstado("Direção de #" + estado.selecionado + " (" + this.value + "°)");
+        enviarEstado("Direção de #" + estado.selecionado + " ajustada", true);
       });
 
       document.querySelectorAll("[data-vista]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           estado.vista = this.getAttribute("data-vista");
-          enviarEstado("Vista: " + this.textContent);
+          enviarEstado("Vista alterada para " + this.textContent.trim());
         });
       });
 
@@ -757,7 +653,7 @@
         var r = estado.representantes[String(estado.selecionado)];
         if (r && r.ativo) {
           estado.vista = "rep-" + r.id;
-          enviarEstado("Olhar pelos olhos de #" + r.id);
+          enviarEstado("Óculos olhando pelos olhos de #" + r.id);
         }
       });
 
@@ -779,20 +675,22 @@
 
       document.getElementById("btn-resetar").addEventListener("click", function () {
         estado = criarEstadoInicial();
-        enviarEstado("Campo resetado (1, 2 e 3)");
+        enviarEstado("Campo reiniciado (1, 2 e 3)");
       });
 
-      document.getElementById("btn-encerrar").addEventListener("click", function () {
+      function acionarEncerramento() {
         estado.encerrada = true;
         enviarEstado("Encerramento suave enviado");
-      });
+      }
+
+      document.getElementById("btn-encerrar").addEventListener("click", acionarEncerramento);
+      document.getElementById("btn-encerrar-topo").addEventListener("click", acionarEncerramento);
 
       document.getElementById("btn-retomar").addEventListener("click", function () {
         estado.encerrada = false;
         enviarEstado("Campo retomado");
       });
 
-      // Conexao
       function conectarSala() {
         var padrao = EvoluirSync.obterConfigPadraoInstituto();
         var cfg = EvoluirSync.salvarConfig({
@@ -813,7 +711,13 @@
             statusEl.classList.remove("conectado", "erro");
             if (tipo === "conectado") {
               statusEl.classList.add("conectado");
-            } else if (tipo === "erro") {
+              statusEl.textContent =
+                cfg.modo === "local"
+                  ? "Modo teste local • Sala " + cfg.sala
+                  : "Tudo pronto • Sala " + cfg.sala;
+              return;
+            }
+            if (tipo === "erro") {
               statusEl.classList.add("erro");
             }
             statusEl.textContent = msg;
@@ -834,7 +738,7 @@
         if (conexao) {
           conexao.testarConexao().then(function (res) {
             if (res && res.ok) {
-              enviarEstado("Sala conectada (" + cfg.sala + ")");
+              enviarEstado("Sala " + cfg.sala + " conectada", true);
             }
           });
         }
@@ -849,7 +753,7 @@
         );
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(link).then(function () {
-            logEl.textContent = "Link copiado para os óculos: " + link;
+            mostrarToast("Link copiado para os óculos");
           });
         }
       });

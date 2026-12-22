@@ -1,0 +1,518 @@
+/* ============================================================================
+ * Design System Oficial — Instituto Evoluir VR (D-013)
+ * Paleta derivada diretamente do logo oficial (espiral Roxo -> Índigo -> Ciano)
+ * e das aplicações institucionais (toques de Esmeralda e Âmbar quente).
+ * Projetado para leitura confortável, toque fácil em tablet e zero atrito
+ * para profissionais da equipe do Instituto Evoluir.
+ * ============================================================================ */
+
+:root {
+  --ev-roxo: #612272;
+  --ev-roxo-escuro: #471556;
+  --ev-roxo-suave: #f4ecf7;
+  --ev-roxo-borda: #dec7e6;
+
+  --ev-ciano: #089ec2;
+  --ev-ciano-escuro: #067996;
+  --ev-ciano-suave: #e5f6fb;
+  --ev-ciano-borda: #b7e3ef;
+
+  --ev-esmeralda: #1d876a;
+  --ev-esmeralda-suave: #e2f5ee;
+  --ev-esmeralda-borda: #a5ddca;
+
+  --ev-ambar: #d48224;
+  --ev-ambar-suave: #fef4e4;
+  --ev-ambar-borda: #f0cf97;
+
+  --ev-perigo: #b42c39;
+  --ev-perigo-suave: #fdecef;
+  --ev-perigo-borda: #f0bcc2;
+
+  --ev-texto: #201a29;
+  --ev-texto-suave: #595266;
+  --ev-fundo: #f6f4f9;
+  --ev-superficie: #ffffff;
+  --ev-borda: #e5e0ec;
+
+  --ev-gradiente-espiral: linear-gradient(135deg, #612272 0%, #44539e 52%, #089ec2 100%);
+  --ev-gradiente-hero:
+    radial-gradient(circle at 88% 82%, rgba(224, 152, 46, 0.52) 0%, rgba(224, 152, 46, 0) 48%),
+    radial-gradient(circle at 52% 18%, rgba(40, 146, 114, 0.45) 0%, rgba(40, 146, 114, 0) 52%),
+    radial-gradient(circle at 12% 85%, rgba(128, 42, 143, 0.58) 0%, rgba(128, 42, 143, 0) 54%),
+    linear-gradient(125deg, #4b185c 0%, #244b7a 48%, #156e78 100%);
+
+  --ev-sombra-card: 0 10px 30px rgba(48, 22, 66, 0.065), 0 2px 6px rgba(48, 22, 66, 0.03);
+  --ev-sombra-btn: 0 8px 20px rgba(97, 34, 114, 0.24);
+  --ev-raio-card: 22px;
+  --ev-raio-btn: 13px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body.ev-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(97, 34, 114, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 100% 10%, rgba(8, 158, 194, 0.07) 0%, transparent 38%),
+    var(--ev-fundo);
+  color: var(--ev-texto);
+  line-height: 1.52;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Barra superior fixa nos paineis */
+.ev-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--ev-borda);
+  box-shadow: 0 4px 18px rgba(48, 22, 66, 0.05);
+}
+
+.ev-topbar-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ev-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ev-brand-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+.ev-brand-sep {
+  width: 1px;
+  height: 30px;
+  background: var(--ev-borda);
+}
+
+.ev-brand-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.ev-brand-title strong {
+  font-size: 1.02rem;
+  color: var(--ev-texto);
+  letter-spacing: -0.01em;
+}
+
+.ev-brand-title span {
+  font-size: 0.8rem;
+  color: var(--ev-texto-suave);
+}
+
+.ev-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Hero banner oficial Evoluir */
+.ev-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--ev-gradiente-hero);
+  color: #ffffff;
+  padding: 34px 32px 32px;
+  box-shadow: 0 18px 44px rgba(56, 20, 74, 0.22);
+}
+
+.ev-hero-logo {
+  height: 62px;
+  width: auto;
+  display: block;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.22));
+}
+
+.ev-hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.55rem, 3.4vw, 2.15rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.ev-hero p {
+  margin: 0;
+  max-width: 660px;
+  font-size: 1.03rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.55;
+}
+
+.ev-hero-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.ev-hero-chip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(8px);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Cards de secao */
+.ev-card {
+  background: var(--ev-superficie);
+  border: 1px solid var(--ev-borda);
+  border-radius: var(--ev-raio-card);
+  padding: 22px 24px;
+  box-shadow: var(--ev-sombra-card);
+}
+
+.ev-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.ev-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.ev-passo-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--ev-gradiente-espiral);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(97, 34, 114, 0.22);
+}
+
+.ev-card h2 {
+  margin: 0;
+  font-size: 1.18rem;
+  letter-spacing: -0.01em;
+  color: var(--ev-texto);
+}
+
+.ev-card-sub {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--ev-texto-suave);
+}
+
+/* Status pills */
+.ev-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: var(--ev-ambar-suave);
+  color: #875210;
+  border: 1px solid var(--ev-ambar-borda);
+}
+
+.ev-status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.ev-status.conectado,
+.ev-status.ok {
+  background: var(--ev-esmeralda-suave);
+  color: #13634c;
+  border-color: var(--ev-esmeralda-borda);
+}
+
+.ev-status.erro {
+  background: var(--ev-perigo-suave);
+  color: var(--ev-perigo);
+  border-color: var(--ev-perigo-borda);
+}
+
+/* Botoes grandes e acolhedores (ideal para tablet) */
+.ev-btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ev-btn {
+  border: 1.5px solid #dcd5e6;
+  border-radius: var(--ev-raio-btn);
+  padding: 11px 16px;
+  min-height: 44px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: #faf9fc;
+  color: var(--ev-texto);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ev-btn:hover {
+  background: var(--ev-roxo-suave);
+  border-color: var(--ev-roxo-borda);
+}
+
+.ev-btn:active {
+  transform: scale(0.985);
+}
+
+.ev-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ev-btn-brand {
+  background: var(--ev-gradiente-espiral);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--ev-sombra-btn);
+}
+
+.ev-btn-brand:hover {
+  filter: brightness(1.06);
+  background: var(--ev-gradiente-espiral);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.ev-btn.active,
+.ev-btn-primary {
+  background: var(--ev-roxo);
+  border-color: var(--ev-roxo);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(97, 34, 114, 0.22);
+}
+
+.ev-btn.active:hover,
+.ev-btn-primary:hover {
+  background: var(--ev-roxo-escuro);
+  border-color: var(--ev-roxo-escuro);
+  color: #ffffff;
+}
+
+.ev-btn-ciano {
+  background: var(--ev-ciano);
+  border-color: var(--ev-ciano);
+  color: #ffffff;
+}
+
+.ev-btn-ciano:hover {
+  background: var(--ev-ciano-escuro);
+  border-color: var(--ev-ciano-escuro);
+  color: #ffffff;
+}
+
+.ev-btn-voz,
+.ev-btn.voz-ativa {
+  background: var(--ev-ambar);
+  border-color: var(--ev-ambar);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(212, 130, 36, 0.26);
+}
+
+.ev-btn-voz:hover,
+.ev-btn.voz-ativa:hover {
+  background: #ba6f19;
+  border-color: #ba6f19;
+  color: #ffffff;
+}
+
+.ev-btn-danger,
+.ev-btn.danger {
+  background: var(--ev-perigo-suave);
+  border-color: var(--ev-perigo-borda);
+  color: var(--ev-perigo);
+}
+
+.ev-btn-danger:hover,
+.ev-btn.danger:hover {
+  background: #f9d8de;
+  border-color: #e49aa3;
+}
+
+.ev-section-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ev-roxo);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 16px 0 8px;
+}
+
+.ev-section-label:first-child {
+  margin-top: 0;
+}
+
+/* Inputs amigaveis */
+.ev-input,
+.ev-select {
+  padding: 11px 14px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #d7cfe2;
+  background: #ffffff;
+  color: var(--ev-texto);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ev-input:focus,
+.ev-select:focus {
+  outline: none;
+  border-color: var(--ev-ciano);
+  box-shadow: 0 0 0 3px rgba(8, 158, 194, 0.16);
+}
+
+/* Bloco recolhivel discreto para detalhes tecnicos */
+.ev-details {
+  margin-top: 12px;
+  border: 1px solid var(--ev-borda);
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: #faf8fc;
+}
+
+.ev-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ev-roxo);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ev-details summary::after {
+  content: "▾";
+  font-size: 1rem;
+  color: var(--ev-texto-suave);
+  transition: transform 0.2s ease;
+}
+
+.ev-details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+/* Caixa de protocolo e cuidado */
+.ev-protocolo {
+  background: linear-gradient(135deg, #f8f3fa 0%, #eff9fc 100%);
+  border: 1px solid #dfd3ea;
+  border-left: 5px solid var(--ev-roxo);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  color: #3a3147;
+  line-height: 1.55;
+}
+
+/* Toast de confirmacao instantanea */
+.ev-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(24px);
+  z-index: 60;
+  background: #231830;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(24, 12, 36, 0.34);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.ev-toast.visivel {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ev-footer {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ev-texto-suave);
+  padding: 10px 0 4px;
+}
+
+.ev-hint {
+  font-size: 0.86rem;
+  color: var(--ev-texto-suave);
+}
+
+@media (max-width: 640px) {
+  .ev-hero {
+    padding: 24px 20px;
+  }
+  .ev-hero-logo {
+    height: 48px;
+  }
+  .ev-card {
+    padding: 18px 16px;
+  }
+  .ev-brand-sep,
+  .ev-brand-title span {
+    display: none;
+  }
+}

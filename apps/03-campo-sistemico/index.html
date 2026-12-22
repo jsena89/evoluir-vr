@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>03 — Campo Sistêmico 3D | Instituto Evoluir VR</title>
+  <title>Campo Sistêmico 3D | Instituto Evoluir VR</title>
+  <link rel="stylesheet" href="../../shared/tema-evoluir.css">
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
@@ -11,16 +12,12 @@
   <script src="../../shared/conforto-vr.js"></script>
   <script src="./campo.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
     body {
       margin: 0;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #1b2829;
-      color: #172726;
+      background: #1f1429;
+      color: var(--ev-texto);
     }
 
     #hud {
@@ -28,15 +25,15 @@
       top: 14px;
       left: 14px;
       right: 14px;
-      max-width: 820px;
+      max-width: 860px;
       z-index: 12;
-      background: rgba(251, 253, 252, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(36, 106, 104, 0.24);
-      border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: 0 12px 34px rgba(10, 22, 24, 0.22);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(97, 34, 114, 0.18);
+      border-radius: 20px;
+      padding: 15px 18px;
+      box-shadow: 0 16px 40px rgba(32, 14, 46, 0.22);
       transition: opacity 0.28s ease, transform 0.28s ease;
     }
 
@@ -49,47 +46,60 @@
     .hud-topo {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hud-marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-logo {
+      height: 36px;
+      width: auto;
+      display: block;
     }
 
     #hud h1 {
-      margin: 0 0 4px;
-      font-size: 1.18rem;
+      margin: 0 0 3px;
+      font-size: 1.12rem;
+      color: var(--ev-texto);
       letter-spacing: -0.01em;
     }
 
     .hud-meta {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       align-items: center;
-      font-size: 0.85rem;
     }
 
     .badge {
       padding: 4px 10px;
       border-radius: 999px;
-      background: #e2f0ee;
-      color: #1a5856;
+      background: var(--ev-roxo-suave);
+      color: var(--ev-roxo);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
     .badge.warn {
-      background: #fdf3df;
-      color: #7c5210;
+      background: var(--ev-ambar-suave);
+      color: #875210;
     }
 
     .hud-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: #465d5b;
-      margin: 9px 0 5px;
+      color: var(--ev-roxo);
+      margin: 10px 0 6px;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
     }
 
     .hud-row {
@@ -100,10 +110,11 @@
     }
 
     .hud-btn {
-      border: 1px solid rgba(36, 106, 104, 0.26);
-      border-radius: 10px;
+      border: 1.5px solid #dfd7ea;
+      border-radius: 11px;
       padding: 7px 12px;
-      font-size: 0.86rem;
+      min-height: 38px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -111,26 +122,33 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      background: #f3f8f7;
-      color: #172726;
-      transition: background-color 0.16s ease;
+      background: #faf9fc;
+      color: var(--ev-texto);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
     }
 
     .hud-btn:hover {
-      background: #e1eeec;
+      background: var(--ev-roxo-suave);
+      border-color: var(--ev-roxo-borda);
     }
 
-    .hud-btn.active,
-    .hud-btn.primary {
-      background: #246a68;
-      border-color: #246a68;
+    .hud-btn.active {
+      background: var(--ev-roxo);
+      border-color: var(--ev-roxo);
       color: #ffffff;
     }
 
+    .hud-btn.primary {
+      background: var(--ev-gradiente-espiral);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(97, 34, 114, 0.25);
+    }
+
     .hud-btn.danger {
-      background: #faeaea;
-      border-color: #dfaaaa;
-      color: #9e2a2b;
+      background: var(--ev-perigo-suave);
+      border-color: var(--ev-perigo-borda);
+      color: var(--ev-perigo);
     }
 
     .cor-bolinha {
@@ -142,9 +160,9 @@
     }
 
     .hud-dica {
-      margin: 7px 0 0;
-      font-size: 0.83rem;
-      color: #48615f;
+      margin: 8px 0 0;
+      font-size: 0.82rem;
+      color: var(--ev-texto-suave);
     }
 
     #btn-mostrar-hud {
@@ -155,20 +173,20 @@
       border: 1px solid rgba(255, 255, 255, 0.36);
       border-radius: 999px;
       padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
-      background: rgba(20, 36, 37, 0.72);
+      background: rgba(46, 18, 60, 0.82);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: #f4faf9;
+      color: #ffffff;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
 
     #btn-mostrar-hud.visivel {
-      opacity: 0.88;
+      opacity: 0.94;
       pointer-events: auto;
     }
 
@@ -176,7 +194,7 @@
       position: fixed;
       inset: 0;
       z-index: 18;
-      background: #142322;
+      background: #1b1224;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
@@ -190,8 +208,8 @@
       position: fixed;
       inset: 0;
       z-index: 22;
-      background: radial-gradient(circle at center, #1d3637 0%, #101e20 100%);
-      color: #eef5f3;
+      background: var(--ev-gradiente-hero);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -212,6 +230,13 @@
       pointer-events: auto;
     }
 
+    #fade-overlay img {
+      height: 54px;
+      width: auto;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.25));
+    }
+
     #fade-overlay h2 {
       margin: 0 0 10px;
       font-size: 1.7rem;
@@ -220,8 +245,8 @@
     #fade-overlay p {
       max-width: 520px;
       margin: 0 0 22px;
-      font-size: 1.05rem;
-      color: #d4e4e0;
+      font-size: 1.04rem;
+      color: rgba(255, 255, 255, 0.9);
       line-height: 1.55;
     }
   </style>
@@ -231,55 +256,59 @@
 
   <div id="hud" role="region" aria-label="Controles do Campo Sistêmico 3D">
     <div class="hud-topo">
-      <div>
-        <h1>Campo Sistêmico 3D — Laboratório de Cursos e Vivências</h1>
-        <div class="hud-meta">
-          <span id="badge-conexao" class="badge warn">Conectando à sala...</span>
-          <span id="badge-selecao" class="badge">Selecionado: nenhum (clique em um boneco)</span>
-          <span id="badge-vista" class="badge">Vista: Observador</span>
+      <div class="hud-marca">
+        <img class="hud-logo" src="../../shared/assets/logo-evoluir.png" alt="Instituto Evoluir">
+        <div>
+          <h1>Campo Sistêmico 3D</h1>
+          <div class="hud-meta">
+            <span id="badge-conexao" class="badge warn">Conectando...</span>
+            <span id="badge-selecao" class="badge">Selecionado: #1</span>
+            <span id="badge-vista" class="badge">Vista: Observador</span>
+          </div>
         </div>
       </div>
       <div class="hud-row">
         <button id="btn-entrar-vr" class="hud-btn primary" type="button">Entrar em VR</button>
-        <button id="btn-ocultar-hud" class="hud-btn" type="button">Ocultar menu (H)</button>
+        <button id="btn-ocultar-hud" class="hud-btn" type="button">Tela livre (H)</button>
       </div>
     </div>
 
-    <div class="hud-label">1. Representantes no campo (apenas cores e números 1 a 8 — clique para ligar/selecionar)</div>
+    <div class="hud-label">1. Peças no campo (cores e números 1 a 8)</div>
     <div id="hud-lista-reps" class="hud-row"></div>
 
-    <div class="hud-label">2. Direção do olhar e ponto de vista (troca suave sentado)</div>
+    <div class="hud-label">2. Direção do olhar e ponto de vista</div>
     <div class="hud-row">
-      <button id="btn-girar-esq" class="hud-btn" type="button" title="Tecla Q">Girar olhar ⟲ -45° (Q)</button>
-      <button id="btn-girar-dir" class="hud-btn" type="button" title="Tecla E">Girar olhar ⟳ +45° (E)</button>
-      <button id="btn-olhar-centro" class="hud-btn" type="button">Olhar para o centro</button>
-      <button id="btn-linhas-olhar" class="hud-btn active" type="button">Linhas de olhar: ON</button>
-      <button class="hud-btn active" type="button" data-vista="observador">Observador</button>
-      <button class="hud-btn" type="button" data-vista="aerea">Vista Aérea</button>
-      <button id="btn-vista-selecionado" class="hud-btn" type="button">Olhar pelos olhos do selecionado</button>
+      <button id="btn-girar-esq" class="hud-btn" type="button" title="Tecla Q">⟲ Girar -45°</button>
+      <button id="btn-girar-dir" class="hud-btn" type="button" title="Tecla E">⟳ Girar +45°</button>
+      <button id="btn-olhar-centro" class="hud-btn" type="button">🎯 Olhar centro</button>
+      <button id="btn-linhas-olhar" class="hud-btn active" type="button">Linhas: ON</button>
+      <button class="hud-btn active" type="button" data-vista="observador">👁 Observador</button>
+      <button class="hud-btn" type="button" data-vista="aerea">🦅 Vista de Cima</button>
+      <button id="btn-vista-selecionado" class="hud-btn" type="button">✨ Olhos de #1</button>
     </div>
 
     <div class="hud-row" style="margin-top: 9px;">
       <button id="btn-encerrar" class="hud-btn danger" type="button">Encerramento suave</button>
-      <a class="hud-btn" href="./painel.html" target="_blank" rel="noopener">Painel do Facilitador (Mapa 2D)</a>
-      <a class="hud-btn" href="../../index.html">Portal</a>
+      <a class="hud-btn" href="./painel.html" target="_blank" rel="noopener">Painel Mapa 2D</a>
+      <a class="hud-btn" href="../../index.html">Início</a>
     </div>
 
     <p class="hud-dica">
-      <strong>Como mover:</strong> clique em um representante (1–8) para selecionar e depois clique em qualquer ponto do piso circular para movê-lo. Recurso auxiliar para cursos, workshops e vivências integrativas sob mediação humana.
+      <strong>Como mover:</strong> clique em um número (1–8) e depois clique em qualquer lugar do piso circular. Recurso para cursos, workshops e vivências sistêmicas sob mediação humana.
     </p>
   </div>
 
   <div id="blink-overlay" aria-hidden="true"></div>
 
   <div id="fade-overlay" aria-live="polite">
+    <img src="../../shared/assets/logo-evoluir-branco.png" alt="Instituto Evoluir">
     <h2 id="fade-title">Preparando Campo Sistêmico 3D...</h2>
     <p id="fade-text">
       Carregando a sala circular, os 8 representantes anônimos e a sincronização com o painel do facilitador. Você pode retirar os óculos a qualquer momento.
     </p>
     <div id="fade-actions" class="hud-row" style="display: none; justify-content: center;">
       <button id="btn-retornar-campo" class="hud-btn primary" type="button">Voltar ao Campo</button>
-      <a class="hud-btn" href="../../index.html">Voltar ao portal</a>
+      <a class="hud-btn" href="../../index.html" style="background: rgba(255,255,255,0.94);">Voltar ao início</a>
     </div>
   </div>
 
@@ -305,38 +334,37 @@
           id="vr-blink-sphere"
           visible="false"
           radius="0.45"
-          material="color: #142322; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
+          material="color: #1b1224; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
         </a-sphere>
 
         <a-entity id="vr-encerramento-grupo" visible="false" position="0 0 -1.35">
           <a-entity
             id="vr-placa-encerramento"
-            placa-vr-campo="titulo: Encerramento suave; subtitulo: Retire os óculos com calma e permaneça sentado por 2 minutos.; corFundo: #1b3636; corBorda: #88bcb7; corTexto: #f2faf8; largura: 1.55; altura: 0.56">
+            placa-vr-campo="titulo: Encerramento suave; subtitulo: Retire os óculos com calma e permaneça sentado por 2 minutos.; corFundo: #331642; corBorda: #6bc8e0; corTexto: #ffffff; largura: 1.55; altura: 0.56">
           </a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- Console VR discreto a frente na altura da cintura (ocultavel) -->
       <a-entity id="console-vr" position="0 0.52 -1.65" rotation="-30 0 0">
         <a-entity id="console-vr-expandido" visible="true">
-          <a-entity id="vr-btn-obs" class="interativo" position="-0.88 0.14 0" placa-vr-campo="titulo: Observador; corFundo: #246a68; corTexto: #ffffff; largura: 0.56; altura: 0.20"></a-entity>
-          <a-entity id="vr-btn-aerea" class="interativo" position="-0.29 0.14 0" placa-vr-campo="titulo: Vista Aérea; largura: 0.56; altura: 0.20"></a-entity>
-          <a-entity id="vr-btn-olhos" class="interativo" position="0.30 0.14 0" placa-vr-campo="titulo: Olhar #Sel; largura: 0.56; altura: 0.20"></a-entity>
-          <a-entity id="vr-btn-linhas" class="interativo" position="0.88 0.14 0" placa-vr-campo="titulo: Olhar: ON; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-obs" class="interativo" position="-0.88 0.14 0" placa-vr-campo="titulo: Observador; corFundo: #612272; corBorda: #471556; corTexto: #ffffff; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-aerea" class="interativo" position="-0.29 0.14 0" placa-vr-campo="titulo: Vista Cima; corBorda: #612272; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-olhos" class="interativo" position="0.30 0.14 0" placa-vr-campo="titulo: Olhos #1; corBorda: #089ec2; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-linhas" class="interativo" position="0.88 0.14 0" placa-vr-campo="titulo: Olhar: ON; corBorda: #612272; largura: 0.56; altura: 0.20"></a-entity>
 
-          <a-entity id="vr-btn-girar-e" class="interativo" position="-0.88 -0.11 0" placa-vr-campo="titulo: Girar -45°; largura: 0.56; altura: 0.20"></a-entity>
-          <a-entity id="vr-btn-girar-d" class="interativo" position="-0.29 -0.11 0" placa-vr-campo="titulo: Girar +45°; largura: 0.56; altura: 0.20"></a-entity>
-          <a-entity id="vr-btn-ocultar" class="interativo" position="0.30 -0.11 0" placa-vr-campo="titulo: Ocultar; corFundo: #edf2f1; largura: 0.56; altura: 0.20"></a-entity>
-          <a-entity id="vr-btn-encerrar" class="interativo" position="0.88 -0.11 0" placa-vr-campo="titulo: Encerrar; corFundo: #faeaea; corBorda: #a34343; corTexto: #6e2222; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-girar-e" class="interativo" position="-0.88 -0.11 0" placa-vr-campo="titulo: Girar -45°; corBorda: #612272; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-girar-d" class="interativo" position="-0.29 -0.11 0" placa-vr-campo="titulo: Girar +45°; corBorda: #612272; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-ocultar" class="interativo" position="0.30 -0.11 0" placa-vr-campo="titulo: Ocultar; corFundo: #f4ecf7; corBorda: #612272; largura: 0.56; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-encerrar" class="interativo" position="0.88 -0.11 0" placa-vr-campo="titulo: Encerrar; corFundo: #fdecef; corBorda: #b42c39; corTexto: #871d27; largura: 0.56; altura: 0.20"></a-entity>
         </a-entity>
 
         <a-entity id="console-vr-minimizado" position="0 -50 0" visible="false">
-          <a-entity id="vr-btn-mostrar" class="interativo" position="0 0 0" placa-vr-campo="titulo: Mostrar menu; corFundo: #246a68; corTexto: #ffffff; largura: 0.72; altura: 0.20"></a-entity>
+          <a-entity id="vr-btn-mostrar" class="interativo" position="0 0 0" placa-vr-campo="titulo: Mostrar menu; corFundo: #612272; corBorda: #471556; corTexto: #ffffff; largura: 0.72; altura: 0.20"></a-entity>
         </a-entity>
       </a-entity>
 
-      <a-entity id="laser-left" laser-controls="hand: left" raycaster="objects: .interativo, .piso-clicavel; far: 18" line="color: #246a68; opacity: 0.9"></a-entity>
-      <a-entity id="laser-right" laser-controls="hand: right" raycaster="objects: .interativo, .piso-clicavel; far: 18" line="color: #246a68; opacity: 0.9"></a-entity>
+      <a-entity id="laser-left" laser-controls="hand: left" raycaster="objects: .interativo, .piso-clicavel; far: 18" line="color: #089ec2; opacity: 0.92"></a-entity>
+      <a-entity id="laser-right" laser-controls="hand: right" raycaster="objects: .interativo, .piso-clicavel; far: 18" line="color: #089ec2; opacity: 0.92"></a-entity>
     </a-entity>
   </a-scene>
 </body>

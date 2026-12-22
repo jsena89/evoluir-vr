@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sala de Regulação Guiada | Instituto Evoluir VR</title>
+  <link rel="stylesheet" href="../../shared/tema-evoluir.css">
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
@@ -11,19 +12,14 @@
   <script src="../../shared/conforto-vr.js"></script>
   <script src="./cena-regulacao.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
     body {
       margin: 0;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #152527;
-      color: #172726;
+      background-color: #1f1429;
+      color: var(--ev-texto);
     }
 
-    /* Tela limpa de entrada antes de entrar em VR (1 clique nos oculos) */
     #tela-entrada {
       position: fixed;
       inset: 0;
@@ -32,9 +28,12 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(180deg, rgba(16, 33, 35, 0.72) 0%, rgba(12, 26, 28, 0.86) 100%);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background:
+        radial-gradient(circle at 82% 80%, rgba(212, 130, 36, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 18% 20%, rgba(8, 158, 194, 0.32) 0%, transparent 48%),
+        linear-gradient(145deg, rgba(44, 15, 58, 0.88) 0%, rgba(16, 46, 62, 0.9) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       transition: opacity 0.55s ease;
     }
 
@@ -45,37 +44,44 @@
 
     .card-entrada {
       width: 100%;
-      max-width: 520px;
-      background: rgba(251, 253, 252, 0.96);
-      border: 1px solid rgba(36, 106, 104, 0.22);
-      border-radius: 22px;
-      padding: 28px 26px 24px;
-      box-shadow: 0 22px 54px rgba(8, 20, 22, 0.36);
+      max-width: 510px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 26px;
+      padding: 30px 28px 24px;
+      box-shadow: 0 26px 64px rgba(18, 8, 28, 0.45);
       text-align: center;
+    }
+
+    .logo-entrada {
+      height: 54px;
+      width: auto;
+      margin: 0 auto 12px;
+      display: block;
     }
 
     .tag-instituto {
       display: inline-block;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: #e2f0ee;
-      color: #1c5856;
-      font-size: 0.85rem;
+      background: var(--ev-roxo-suave);
+      color: var(--ev-roxo);
+      font-size: 0.84rem;
       font-weight: 700;
       margin-bottom: 10px;
     }
 
     .card-entrada h1 {
       margin: 0 0 8px;
-      font-size: 1.65rem;
-      color: #162827;
+      font-size: 1.62rem;
+      color: var(--ev-texto);
       letter-spacing: -0.02em;
     }
 
     .card-entrada .subtitulo {
       margin: 0 0 18px;
-      color: #465d5b;
-      font-size: 1rem;
+      color: var(--ev-texto-suave);
+      font-size: 0.98rem;
       line-height: 1.5;
     }
 
@@ -83,23 +89,26 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: #fdf3df;
-      color: #7c5210;
-      font-size: 0.92rem;
-      font-weight: 600;
+      background: var(--ev-ambar-suave);
+      color: #875210;
+      border: 1px solid var(--ev-ambar-borda);
+      font-size: 0.9rem;
+      font-weight: 700;
       margin-bottom: 18px;
     }
 
     .status-sala.conectado {
-      background: #e1f3ed;
-      color: #175748;
+      background: var(--ev-esmeralda-suave);
+      color: #13634c;
+      border-color: var(--ev-esmeralda-borda);
     }
 
     .status-sala.erro {
-      background: #faeaea;
-      color: #9e2a2b;
+      background: var(--ev-perigo-suave);
+      color: var(--ev-perigo);
+      border-color: var(--ev-perigo-borda);
     }
 
     .ponto {
@@ -113,19 +122,19 @@
     .btn-principal {
       width: 100%;
       border: none;
-      border-radius: 14px;
-      padding: 17px 22px;
+      border-radius: 16px;
+      padding: 18px 22px;
       font-size: 1.15rem;
       font-weight: 700;
-      background: #246a68;
+      background: var(--ev-gradiente-espiral);
       color: #ffffff;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(36, 106, 104, 0.28);
-      transition: background-color 0.2s ease, transform 0.12s ease;
+      box-shadow: 0 12px 28px rgba(97, 34, 114, 0.34);
+      transition: transform 0.12s ease, filter 0.2s ease;
     }
 
     .btn-principal:hover {
-      background: #1b5452;
+      filter: brightness(1.07);
     }
 
     .btn-principal:active {
@@ -134,43 +143,27 @@
 
     .nota-autonomia {
       margin: 16px 0 0;
-      font-size: 0.88rem;
-      color: #536866;
-      line-height: 1.45;
+      font-size: 0.86rem;
+      color: var(--ev-texto-suave);
+      line-height: 1.48;
     }
 
     .rodape-acoes {
       margin-top: 16px;
       padding-top: 14px;
-      border-top: 1px solid #dde8e5;
+      border-top: 1px solid var(--ev-borda);
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-    }
-
-    .btn-discreto {
-      border: 1px solid #cbd9d6;
-      background: #f5f9f8;
-      color: #2b4442;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .btn-discreto:hover {
-      background: #e6f0ee;
     }
 
     #painel-config-sala {
       margin-top: 14px;
       padding: 14px;
-      border-radius: 12px;
-      background: #f2f7f6;
-      border: 1px solid #d4e2df;
+      border-radius: 14px;
+      background: #faf8fc;
+      border: 1px solid var(--ev-borda);
       text-align: left;
       display: none;
     }
@@ -187,22 +180,21 @@
     }
 
     .campo-cfg label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #2b4442;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ev-texto);
     }
 
     .campo-cfg input,
     .campo-cfg select {
       padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid #bdd0cc;
+      border-radius: 10px;
+      border: 1.5px solid #d7cfe2;
       font-size: 0.94rem;
       background: #ffffff;
-      color: #172726;
+      color: var(--ev-texto);
     }
 
-    /* Barra minima no computador (invisivel dentro do VR nos oculos) */
     #barra-discreta {
       position: fixed;
       top: 14px;
@@ -210,42 +202,46 @@
       z-index: 10;
       display: none;
       align-items: center;
-      gap: 8px;
-      background: rgba(18, 34, 36, 0.62);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #eef6f5;
+      gap: 10px;
+      background: rgba(32, 18, 44, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #f7f4fa;
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       padding: 7px 14px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     #barra-discreta.visivel {
       display: inline-flex;
     }
 
+    #barra-discreta img {
+      height: 22px;
+      width: auto;
+    }
+
     #barra-discreta button {
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
+      padding: 5px 11px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
 
     #barra-discreta button:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.26);
     }
 
-    /* Piscada suave ao trocar de banco sentado */
     #blink-overlay {
       position: fixed;
       inset: 0;
       z-index: 18;
-      background: #132221;
+      background: #1b1224;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
@@ -255,13 +251,12 @@
       opacity: 0.96;
     }
 
-    /* Tela de carregamento e encerramento suave */
     #fade-overlay {
       position: fixed;
       inset: 0;
       z-index: 22;
-      background: radial-gradient(circle at center, #1d3637 0%, #101e20 100%);
-      color: #eef5f3;
+      background: var(--ev-gradiente-hero);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -282,16 +277,23 @@
       pointer-events: auto;
     }
 
+    #fade-overlay img {
+      height: 56px;
+      width: auto;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.25));
+    }
+
     #fade-overlay h2 {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       font-size: 1.75rem;
     }
 
     #fade-overlay p {
       max-width: 520px;
       margin: 0 0 24px;
-      font-size: 1.08rem;
-      color: #d4e4e0;
+      font-size: 1.06rem;
+      color: rgba(255, 255, 255, 0.9);
       line-height: 1.55;
     }
 
@@ -301,28 +303,16 @@
       flex-wrap: wrap;
       justify-content: center;
     }
-
-    .fade-acoes .btn-discreto {
-      background: rgba(255, 255, 255, 0.92);
-      padding: 11px 18px;
-      font-size: 0.95rem;
-    }
-
-    .fade-acoes .btn-primario-claro {
-      background: #2b7b78;
-      color: #ffffff;
-      border-color: #2b7b78;
-    }
   </style>
 </head>
 <body>
-  <!-- Tela de entrada 1 clique (antes de entregar os oculos ao participante) -->
   <div id="tela-entrada" role="dialog" aria-label="Entrada da Sala de Regulação">
     <div class="card-entrada">
+      <img class="logo-entrada" src="../../shared/assets/logo-evoluir.png" alt="Instituto Evoluir">
       <div class="tag-instituto" id="tag-identificacao">Instituto Evoluir • Sala de Regulação</div>
-      <h1>Imersão Guiada Sincronizada</h1>
+      <h1>Imersão Guiada na Natureza</h1>
       <p class="subtitulo">
-        Experiência pensada para participantes <strong>sentados</strong>, sem necessidade de controles. O facilitador comanda toda a vivência pelo painel.
+        Sente-se confortavelmente. Você não precisa usar controles — o facilitador conduz toda a vivência.
       </p>
 
       <div id="badge-status-entrada" class="status-sala">
@@ -339,18 +329,18 @@
       </p>
 
       <div class="rodape-acoes">
-        <button id="btn-toggle-config" class="btn-discreto" type="button">Trocar código da sala</button>
-        <a class="btn-discreto" href="./painel.html" target="_blank" rel="noopener">Painel do Facilitador</a>
-        <a class="btn-discreto" href="../../index.html">Portal</a>
+        <button id="btn-toggle-config" class="ev-btn" type="button" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Ajustar sala / número</button>
+        <a class="ev-btn" href="./painel.html" target="_blank" rel="noopener" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Painel do Facilitador</a>
+        <a class="ev-btn" href="../../index.html" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Início</a>
       </div>
 
       <div id="painel-config-sala">
         <div class="campo-cfg">
-          <label for="cfg-sala">Código da sala (6+ letras ou números)</label>
+          <label for="cfg-sala">Código da sala</label>
           <input id="cfg-sala" type="text" maxlength="24" autocomplete="off" placeholder="EVOLUIR01">
         </div>
         <div class="campo-cfg">
-          <label for="cfg-oculos">Número físico deste óculos na frota (opcional)</label>
+          <label for="cfg-oculos">Número da etiqueta deste óculos (opcional)</label>
           <select id="cfg-oculos">
             <option value="0">Automático (sem etiqueta)</option>
             <option value="1">Óculos #01</option>
@@ -370,38 +360,39 @@
         <div class="campo-cfg">
           <label for="cfg-modo">Modo de conexão</label>
           <select id="cfg-modo">
-            <option value="firebase">Firebase (entre tablet/computador e óculos)</option>
-            <option value="local">Local (teste entre abas no mesmo computador)</option>
+            <option value="firebase">Padrão Instituto (entre tablet e óculos)</option>
+            <option value="local">Teste offline (abas neste computador)</option>
           </select>
         </div>
         <div class="campo-cfg" id="grupo-cfg-db">
-          <label for="cfg-db">Endereço do servidor Firebase (só se ainda não estiver padrão)</label>
-          <input id="cfg-db" type="url" autocomplete="off" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+          <label for="cfg-db">Endereço do servidor (já preenchido automaticamente)</label>
+          <input id="cfg-db" type="url" autocomplete="off" placeholder="https://evoluir-vr-default-rtdb.firebaseio.com">
         </div>
-        <button id="btn-salvar-cfg" class="btn-discreto" type="button" style="width: 100%; background: #246a68; color: #fff; border-color: #246a68;">
-          Aplicar conexão desta sala
+        <button id="btn-salvar-cfg" class="ev-btn ev-btn-primary" type="button" style="width: 100%;">
+          Salvar e conectar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Barra discreta apenas fora do modo VR (para controle rapido no computador) -->
   <div id="barra-discreta" aria-live="polite">
+    <img src="../../shared/assets/logo-evoluir-branco.png" alt="Evoluir">
     <span id="barra-status-texto">Sala EVOLUIR01</span>
     <button id="btn-barra-vr" type="button">Entrar em VR</button>
-    <button id="btn-barra-tela-inicial" type="button">Configuração</button>
+    <button id="btn-barra-tela-inicial" type="button">Tela inicial</button>
   </div>
 
   <div id="blink-overlay" aria-hidden="true"></div>
 
   <div id="fade-overlay" aria-live="polite">
+    <img src="../../shared/assets/logo-evoluir-branco.png" alt="Instituto Evoluir">
     <h2 id="fade-title">Preparando Sala de Regulação...</h2>
     <p id="fade-text">
-      Carregando o santuário natural, o som espacial do riacho e a sincronização com o painel do facilitador.
+      Carregando o santuário natural, o som suave do riacho e a conexão com o painel do facilitador.
     </p>
     <div id="fade-actions" class="fade-acoes">
-      <button id="btn-retornar-sala" class="btn-discreto btn-primario-claro" type="button">Voltar para a entrada</button>
-      <a class="btn-discreto" href="../../index.html">Voltar ao portal</a>
+      <button id="btn-retornar-sala" class="ev-btn ev-btn-brand" type="button">Voltar para a entrada</button>
+      <a class="ev-btn" href="../../index.html" style="background: rgba(255,255,255,0.94);">Voltar ao início</a>
     </div>
   </div>
 
@@ -413,7 +404,6 @@
     webxr="referenceSpaceType: local-floor; optionalFeatures: local-floor"
     vr-mode-ui="enabled: true">
 
-    <!-- Participante sentado: sem movimento automatico de camera -->
     <a-entity id="rig" position="0 0 0">
       <a-entity
         id="cam-principal"
@@ -422,28 +412,25 @@
         ouvinte-natureza
         look-controls="reverseMouseDrag: false">
 
-        <!-- Esfera interna de piscada e encerramento visual suave dentro do VR -->
         <a-sphere
           id="vr-blink-sphere"
           visible="false"
           radius="0.45"
-          material="color: #132221; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
+          material="color: #1b1224; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
         </a-sphere>
 
-        <!-- Cartao 3D exibido dentro do VR no encerramento suave -->
         <a-entity id="vr-encerramento-grupo" visible="false" position="0 0 -1.35">
           <a-entity
             id="vr-placa-encerramento"
-            placa-canvas-3d="titulo: Encerramento suave; subtitulo: Retire os óculos com calma e permaneça sentado por 2 minutos.; corFundo: #1b3636; corBorda: #88bcb7; corTexto: #f2faf8; largura: 1.55; altura: 0.56">
+            placa-canvas-3d="titulo: Encerramento suave; subtitulo: Retire os óculos com calma e permaneça sentado por 2 minutos.; corFundo: #331642; corBorda: #6bc8e0; corTexto: #ffffff; largura: 1.55; altura: 0.56">
           </a-entity>
         </a-entity>
       </a-entity>
 
-      <!-- Placa 3D discreta para frases curtas do facilitador (oculta quando vazia) -->
       <a-entity id="grupo-placa-mensagem" visible="false" position="0 2.02 -2.75">
         <a-entity
           id="placa-mensagem-facilitador"
-          placa-canvas-3d="titulo: Acomode-se com tranquilidade.; subtitulo: ; corFundo: #f8fbfa; corBorda: #2c7471; corTexto: #172b2a; largura: 2.35; altura: 0.62">
+          placa-canvas-3d="titulo: Acomode-se com tranquilidade.; subtitulo: ; corFundo: #fcfbfd; corBorda: #612272; corTexto: #201a29; largura: 2.35; altura: 0.62">
         </a-entity>
       </a-entity>
     </a-entity>

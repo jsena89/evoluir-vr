@@ -81,3 +81,12 @@
   3. **Identificação 100% anônima (LGPD):** representantes identificados apenas por **8 cores distintas, números `1` a `8` e seta clara de direção do olhar**, sem palavras nem nomes reais.
 - **Motivo:** Permitir vivências fenomenológicas ricas em perspectiva 3D e troca de papéis com total privacidade (LGPD), conforto visual sentado e sincronização em tempo real reaproveitando `shared/`.
 - **Alternativas descartadas:** Usar nomes ou rótulos de texto sobre os representantes; restringir apenas a mesa pequena ou apenas controle unilateral do facilitador.
+
+## D-013 — Identidade Visual Oficial do Instituto Evoluir e Redesign UX para Operadores Leigos
+- **Data:** 22/12/2026
+- **Decisão:** Adotar a identidade visual oficial do Instituto Evoluir em todo o ecossistema VR (Portal, Sala de Regulação, Painel do Facilitador, Teste de Carga e Campo Sistêmico 3D) por meio de `shared/tema-evoluir.css` e dos ativos oficiais do logo com transparência (`shared/assets/logo-evoluir.png` e `shared/assets/logo-evoluir-branco.png`), utilizando a paleta da marca (Roxo Evoluir `#612272`, Ciano Instituto `#089EC2`, Esmeralda `#1F8A6B` e Âmbar `#D88A29`) e redesign completo de UX focado em facilitadores leigos em tecnologia:
+  1. **Linguagem humana e acolhedora:** substituir jargões técnicos na interface principal por frases claras de ação, mantendo configurações técnicas recolhidas no rodapé.
+  2. **Operação em 1 toque no tablet:** cabeçalho fixo com logo, status imediato e encerramento acessível; etapas numeradas com ícones claros; feedback instantâneo (toast de confirmação) a cada comando enviado.
+  3. **Separação clara no Portal:** destacar no topo os aplicativos prontos para vivências e cursos (*Sala de Regulação* e *Campo Sistêmico 3D*) separados dos ambientes de laboratório/testes.
+- **Motivo:** Tornar o uso diário das aplicações VR intuitivo, acolhedor e confiável para qualquer profissional da equipe do Instituto Evoluir sem conhecimento técnico, reforçando a identidade visual da marca.
+- **Alternativas descartadas:** Manter visual genérico cinza/verde sem o logo oficial; expor parâmetros técnicos de servidor na tela principal do facilitador.
