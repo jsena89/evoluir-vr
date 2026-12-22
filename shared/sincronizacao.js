@@ -1,11 +1,12 @@
-/* Módulo Compartilhado de Sincronização em Tempo Real — Instituto Evoluir VR (D-006 / D-010)
+/* Módulo Compartilhado de Sincronização em Tempo Real — Instituto Evoluir VR (D-006 / D-010 / D-011)
  *
  * Recursos:
  * - Suporte a Modo Firebase (tablet/computador <-> até 12 óculos Meta Quest 2)
  *   e Modo Local (teste rápido entre abas no mesmo computador).
  * - Usa automaticamente `EvoluirConfig.firebaseDbUrlPadrao` quando configurado,
  *   eliminando a necessidade de digitar URLs longas nos óculos.
- * - Presença anônima da frota de óculos (apenas contagem e status VR, zero dados pessoais).
+ * - Identificação física opcional por etiqueta (#01 a #12 via ?oculos=01) e
+ *   telemetria técnica 100% anônima (VR, áudio, FPS médio e latência).
  */
 (function (global) {
   "use strict";
@@ -34,6 +35,22 @@
       .toUpperCase()
       .replace(/[^A-Z0-9-]/g, "")
       .slice(0, 24);
+  }
+
+  function normalizarNumeroOculos(valor) {
+    var n = parseInt(String(valor || "").replace(/[^0-9]/g, ""), 10);
+    if (!isNaN(n) && n >= 1 && n <= 24) {
+      return n;
+    }
+    return 0;
+  }
+
+  function formatarEtiquetaOculos(num) {
+    var n = normalizarNumeroOculos(num);
+    if (!n) {
+      return "";
+    }
+    return n < 10 ? "0" + n : String(n);
   }
 
   function validarSala(valor) {
@@ -89,7 +106,6 @@
       if (raw) {
         return JSON.parse(raw);
       }
-      // Compatibilidade com versao anterior (Sandbox v1)
       var rawV1 = global.localStorage.getItem("evoluir_vr_sync_config_v1");
       if (rawV1) {
         return JSON.parse(rawV1);
@@ -104,12 +120,24 @@
     var dbUrl = String(
       cfg.dbUrl !== undefined ? cfg.dbUrl : atual.dbUrl || padrao.firebaseDbUrlPadrao || ""
     ).trim();
-    var modo = cfg.modo === "firebase" ? "firebase" : cfg.modo === "local" ? "local" : dbUrl ? "firebase" : "local";
+    var modo =
+      cfg.modo === "firebase"
+        ? "firebase"
+        : cfg.modo === "local"
+          ? "local"
+          : dbUrl
+            ? "firebase"
+            : "local";
+    var numeroOculos =
+      cfg.numeroOculos !== undefined
+        ? normalizarNumeroOculos(cfg.numeroOculos)
+        : normalizarNumeroOculos(atual.numeroOculos);
 
     var nova = {
       modo: modo,
       sala: normalizarSala(cfg.sala || atual.sala || padrao.salaPadrao) || padrao.salaPadrao,
-      dbUrl: dbUrl
+      dbUrl: dbUrl,
+      numeroOculos: numeroOculos
     };
     try {
       global.localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(nova));
@@ -125,7 +153,8 @@
       salva = {
         modo: padrao.firebaseDbUrlPadrao ? "firebase" : "local",
         sala: padrao.salaPadrao,
-        dbUrl: padrao.firebaseDbUrlPadrao
+        dbUrl: padrao.firebaseDbUrlPadrao,
+        numeroOculos: 0
       };
     } else {
       if (!salva.dbUrl && padrao.firebaseDbUrlPadrao) {
@@ -135,12 +164,14 @@
       if (!salva.sala) {
         salva.sala = padrao.salaPadrao;
       }
+      salva.numeroOculos = normalizarNumeroOculos(salva.numeroOculos);
     }
 
     var params = new URLSearchParams(global.location.search || "");
     var paramModo = params.get("modo");
     var paramSala = params.get("sala");
     var paramDb = params.get("db");
+    var paramOculos = params.get("oculos");
 
     var alterou = false;
     if (paramSala) {
@@ -162,6 +193,10 @@
       salva.modo = paramModo;
       alterou = true;
     }
+    if (paramOculos !== null) {
+      salva.numeroOculos = normalizarNumeroOculos(paramOculos);
+      alterou = true;
+    }
 
     if (alterou) {
       salvarConfig(salva);
@@ -170,15 +205,13 @@
     return salva;
   }
 
-  function gerarLinkOculos(cfg, caminhoRelativo) {
+  function gerarLinkOculos(cfg, caminhoRelativo, numeroOculos) {
     var padrao = obterConfigPadraoInstituto();
     var destino = caminhoRelativo || "./index.html";
     var base = new URL(destino, global.location.href);
     var sala = normalizarSala(cfg.sala || padrao.salaPadrao) || padrao.salaPadrao;
     var modo = cfg.modo === "firebase" ? "firebase" : "local";
 
-    // Quando o servidor padrao do Instituto ja esta configurado no app,
-    // gera um link bem curto contendo apenas o codigo da sala!
     var usandoPadrao =
       modo === "firebase" &&
       padrao.firebaseDbUrlPadrao &&
@@ -186,7 +219,9 @@
       validarDbUrl(cfg.dbUrl).urlNormalizada === padrao.firebaseDbUrlPadrao;
 
     if (usandoPadrao) {
-      base.searchParams.set("sala", sala);
+      if (sala !== padrao.salaPadrao) {
+        base.searchParams.set("sala", sala);
+      }
     } else {
       base.searchParams.set("modo", modo);
       base.searchParams.set("sala", sala);
@@ -197,7 +232,24 @@
         }
       }
     }
+
+    var etiq = formatarEtiquetaOculos(numeroOculos);
+    if (etiq) {
+      base.searchParams.set("oculos", etiq);
+    }
     return base.toString();
+  }
+
+  function gerarLinksFrota12(cfg, caminhoRelativo) {
+    var lista = [];
+    for (var i = 1; i <= 12; i++) {
+      lista.push({
+        numero: i,
+        etiqueta: "#" + formatarEtiquetaOculos(i),
+        url: gerarLinkOculos(cfg, caminhoRelativo || "./index.html", i)
+      });
+    }
+    return lista;
   }
 
   function filtrarPresencaAtiva(mapa) {
@@ -215,19 +267,38 @@
       if (agora - ts <= PRESENCA_TIMEOUT_MS) {
         ativos.push({
           id: chave,
+          numeroOculos: normalizarNumeroOculos(item.numeroOculos),
           vr: !!item.vr,
           audioAtivo: !!item.audioAtivo,
+          fps: Number(item.fps || 0),
+          latenciaMs: item.latenciaMs !== undefined ? Number(item.latenciaMs) : null,
           ts: ts
         });
       }
     });
     ativos.sort(function (a, b) {
+      if (a.numeroOculos && b.numeroOculos) {
+        return a.numeroOculos - b.numeroOculos;
+      }
+      if (a.numeroOculos) {
+        return -1;
+      }
+      if (b.numeroOculos) {
+        return 1;
+      }
       return a.id.localeCompare(b.id);
     });
     return ativos;
   }
 
-  function gerarIdAnonimo() {
+  function gerarIdAnonimo(numeroOculos, idForcado) {
+    if (idForcado) {
+      return String(idForcado).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+    }
+    var etiq = formatarEtiquetaOculos(numeroOculos);
+    if (etiq) {
+      return "oculos-" + etiq;
+    }
     var key = "evoluir_vr_anon_headset_id";
     try {
       var existente = global.sessionStorage.getItem(key);
@@ -242,11 +313,29 @@
     }
   }
 
+  function sanitizarPresenca(info, numeroFallback) {
+    var dados = info || {};
+    var payload = {
+      numeroOculos: normalizarNumeroOculos(
+        dados.numeroOculos !== undefined ? dados.numeroOculos : numeroFallback
+      ),
+      vr: !!dados.vr,
+      audioAtivo: !!dados.audioAtivo,
+      fps: dados.fps ? Math.round(Number(dados.fps)) : 0,
+      ts: Date.now()
+    };
+    if (dados.latenciaMs !== undefined && dados.latenciaMs !== null && !isNaN(dados.latenciaMs)) {
+      payload.latenciaMs = Math.max(0, Math.min(15000, Math.round(Number(dados.latenciaMs))));
+    }
+    return payload;
+  }
+
   function conectar(cfg, callbacks) {
-    var onStatus = (callbacks && callbacks.onStatus) || function () {};
-    var onEstado = (callbacks && callbacks.onEstado) || function () {};
-    var onPresenca = (callbacks && callbacks.onPresenca) || function () {};
-    var subcaminhoEstado = (callbacks && callbacks.subcaminhoEstado) || "regulacao";
+    var opts = callbacks || {};
+    var onStatus = opts.onStatus || function () {};
+    var onEstado = opts.onEstado || function () {};
+    var onPresenca = opts.onPresenca || function () {};
+    var subcaminhoEstado = opts.subcaminhoEstado || "regulacao";
 
     var vSala = validarSala(cfg.sala);
     if (!vSala.valido) {
@@ -254,7 +343,8 @@
       return null;
     }
     var sala = vSala.salaNormalizada;
-    var idAnonimo = gerarIdAnonimo();
+    var numeroOculos = normalizarNumeroOculos(cfg.numeroOculos);
+    var idAnonimo = gerarIdAnonimo(numeroOculos, opts.idForcado);
     var fechado = false;
     var timerPresencaEnvio = null;
     var timerPresencaLeitura = null;
@@ -320,21 +410,21 @@
         }
       } catch (e) {}
 
-      notificarPresencaLocal();
-      timerPresencaLeitura = setInterval(notificarPresencaLocal, 5000);
+      if (typeof opts.onPresenca === "function") {
+        notificarPresencaLocal();
+        timerPresencaLeitura = setInterval(notificarPresencaLocal, 5000);
+      }
 
       function enviarPresencaLocal(info) {
         var mapa = lerMapaPresencaLocal();
-        mapa[idAnonimo] = {
-          vr: !!(info && info.vr),
-          audioAtivo: !!(info && info.audioAtivo),
-          ts: Date.now()
-        };
+        mapa[idAnonimo] = sanitizarPresenca(info, numeroOculos);
         salvarMapaPresencaLocal(mapa);
         if (canal) {
           canal.postMessage({ tipo: "presenca" });
         }
-        notificarPresencaLocal();
+        if (typeof opts.onPresenca === "function") {
+          notificarPresencaLocal();
+        }
       }
 
       function removerPresencaLocal() {
@@ -437,7 +527,9 @@
       }
     }
 
-    if (typeof global.EventSource === "function") {
+    if (opts.apenasEscrita) {
+      onStatus("conectado", "Conectado ao vivo • Sala " + sala);
+    } else if (typeof global.EventSource === "function") {
       eventSource = new global.EventSource(endpointEstado);
 
       eventSource.addEventListener("open", function () {
@@ -508,7 +600,7 @@
         .catch(function () {});
     }
 
-    if (callbacks && typeof callbacks.onPresenca === "function") {
+    if (typeof opts.onPresenca === "function") {
       buscarPresencaFirebase();
       timerPresencaLeitura = setInterval(buscarPresencaFirebase, 7000);
     }
@@ -521,11 +613,7 @@
         .fetch(endpointOculosEste, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            vr: !!(info && info.vr),
-            audioAtivo: !!(info && info.audioAtivo),
-            ts: Date.now()
-          })
+          body: JSON.stringify(sanitizarPresenca(info, numeroOculos))
         })
         .catch(function () {});
     }
@@ -555,7 +643,9 @@
             return { ok: false, mensagem: interpretarErroHttp(resp.status) };
           }
           onStatus("conectado", "Conectado ao vivo • Sala " + sala);
-          buscarPresencaFirebase();
+          if (typeof opts.onPresenca === "function") {
+            buscarPresencaFirebase();
+          }
           return {
             ok: true,
             mensagem: "Conexão validada na sala " + sala + "!"
@@ -621,11 +711,14 @@
   global.EvoluirSync = {
     obterConfigPadraoInstituto: obterConfigPadraoInstituto,
     normalizarSala: normalizarSala,
+    normalizarNumeroOculos: normalizarNumeroOculos,
+    formatarEtiquetaOculos: formatarEtiquetaOculos,
     validarSala: validarSala,
     validarDbUrl: validarDbUrl,
     carregarConfig: carregarConfig,
     salvarConfig: salvarConfig,
     gerarLinkOculos: gerarLinkOculos,
+    gerarLinksFrota12: gerarLinksFrota12,
     conectar: conectar
   };
 })(window);

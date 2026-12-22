@@ -144,19 +144,28 @@
 
     .frota-slots {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
       gap: 8px;
     }
 
     .slot-oculos {
       border-radius: 10px;
-      padding: 7px 6px;
+      padding: 8px 6px;
       text-align: center;
       font-size: 0.78rem;
       font-weight: 700;
       border: 1px solid #d5e0dd;
       background: #ffffff;
       color: #829492;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slot-oculos small {
+      font-size: 0.69rem;
+      font-weight: 500;
+      opacity: 0.88;
     }
 
     .slot-oculos.online {
@@ -169,6 +178,47 @@
       background: #dff3ec;
       border-color: #469c8b;
       color: #155547;
+    }
+
+    .slot-oculos.alerta-fps {
+      background: #faeaea;
+      border-color: #db9a9a;
+      color: #8d2526;
+    }
+
+    .frota-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .frota-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #d4e2df;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .frota-link-item button {
+      border: 1px solid #bfd2ce;
+      background: #f2f8f7;
+      color: #1c4e4c;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .frota-link-item button:hover {
+      background: #deeeec;
     }
 
     .grid-2 {
@@ -406,6 +456,7 @@
       </div>
       <div class="btn-row" style="margin-top: 0;">
         <a id="link-abrir-cena" class="btn" href="./index.html" target="_blank" rel="noopener">Abrir tela dos óculos</a>
+        <a class="btn" href="./teste-carga.html" target="_blank" rel="noopener">Teste de Carga (12 óculos)</a>
         <a class="btn" href="../../index.html">Portal</a>
       </div>
     </header>
@@ -442,6 +493,14 @@
       <div id="aviso-servidor-padrao" class="aviso-padrao" style="display: none;">
         O endereço padrão do Firebase ainda não foi gravado em <code>shared/config-instituto.js</code>. Enquanto isso, você pode testar em <strong>Modo Local</strong> (abas neste computador) ou colar o endereço do seu Firebase em <em>Configuração do servidor</em> abaixo.
       </div>
+
+      <details id="detalhes-frota12">
+        <summary>Preparar frota de 12 óculos (links curtos #01 a #12 para Favoritos)</summary>
+        <p class="hint" style="margin: 8px 0 4px;">
+          Salve 1 vez o link correspondente nos Favoritos de cada Meta Quest 2 etiquetado de #01 a #12. Assim cada óculos aparece exatamente na sua posição acima.
+        </p>
+        <div id="grid-links-frota" class="frota-links-grid"></div>
+      </details>
 
       <details id="detalhes-servidor">
         <summary>Configuração do servidor (Firebase / Modo Local) e link pronto</summary>
@@ -664,16 +723,70 @@
       };
 
       // ---------------------------------------------------------------------
-      // 1. FROTA DE 12 OCULOS (PRESENCA ANONIMA)
+      // 1. FROTA DE 12 OCULOS (PRESENCA ANONIMA + TELEMETRIA TECNICA)
       // ---------------------------------------------------------------------
+      var gridLinksFrotaEl = document.getElementById("grid-links-frota");
+
+      function renderizarLinksFrota12() {
+        if (!gridLinksFrotaEl || !EvoluirSync.gerarLinksFrota12) {
+          return;
+        }
+        var links = EvoluirSync.gerarLinksFrota12(obterCfgFormulario(), "./index.html");
+        gridLinksFrotaEl.innerHTML = "";
+        links.forEach(function (item) {
+          var linha = document.createElement("div");
+          linha.className = "frota-link-item";
+          var label = document.createElement("span");
+          label.textContent = "Óculos " + item.etiqueta;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "Copiar link";
+          btn.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(item.url).then(function () {
+                btn.textContent = "Copiado!";
+                logEl.textContent = "Link do Óculos " + item.etiqueta + " copiado: " + item.url;
+                setTimeout(function () {
+                  btn.textContent = "Copiar link";
+                }, 1500);
+              });
+            } else {
+              logEl.textContent = "Link do Óculos " + item.etiqueta + ": " + item.url;
+            }
+          });
+          linha.appendChild(label);
+          linha.appendChild(btn);
+          gridLinksFrotaEl.appendChild(linha);
+        });
+      }
+
       function renderizarFrota(lista) {
         var ativos = lista || [];
         var emVr = 0;
+        var mapaSlots = {};
+        var semNumero = [];
+
         for (var i = 0; i < ativos.length; i++) {
-          if (ativos[i].vr) {
+          var item = ativos[i];
+          if (item.vr) {
             emVr += 1;
           }
+          if (item.numeroOculos >= 1 && item.numeroOculos <= 12 && !mapaSlots[item.numeroOculos]) {
+            mapaSlots[item.numeroOculos] = item;
+          } else {
+            semNumero.push(item);
+          }
         }
+
+        // Preenche slots livres com oculos sem etiqueta numerica
+        var idxLivre = 0;
+        for (var slotNum = 1; slotNum <= 12 && idxLivre < semNumero.length; slotNum++) {
+          if (!mapaSlots[slotNum]) {
+            mapaSlots[slotNum] = semNumero[idxLivre];
+            idxLivre += 1;
+          }
+        }
+
         frotaResumoEl.textContent =
           ativos.length +
           (ativos.length === 1 ? " conectado" : " conectados") +
@@ -681,21 +794,43 @@
           emVr +
           " em VR";
 
-        var totalSlots = Math.max(12, ativos.length);
         frotaSlotsEl.innerHTML = "";
-        for (var s = 0; s < totalSlots; s++) {
+        for (var s = 1; s <= 12; s++) {
           var div = document.createElement("div");
           div.className = "slot-oculos";
-          if (s < ativos.length) {
-            if (ativos[s].vr) {
+          var etiq = "#" + (s < 10 ? "0" + s : s);
+          var oc = mapaSlots[s];
+
+          if (oc) {
+            var fpsBaixo = oc.vr && oc.fps > 0 && oc.fps < 30;
+            if (fpsBaixo) {
+              div.classList.add("alerta-fps");
+            } else if (oc.vr) {
               div.classList.add("em-vr");
-              div.textContent = "#" + (s + 1) + " VR";
             } else {
               div.classList.add("online");
-              div.textContent = "#" + (s + 1) + " Pr.";
             }
+
+            var tituloSlot = document.createElement("span");
+            tituloSlot.textContent = etiq + (oc.vr ? " VR" : " Pr.");
+            var subSlot = document.createElement("small");
+            var partes = [];
+            if (oc.fps > 0) {
+              partes.push(oc.fps + " fps");
+            }
+            if (oc.latenciaMs !== null && oc.latenciaMs !== undefined) {
+              partes.push(oc.latenciaMs + "ms");
+            }
+            subSlot.textContent = partes.length ? partes.join(" • ") : oc.audioAtivo ? "som ok" : "pronto";
+            div.appendChild(tituloSlot);
+            div.appendChild(subSlot);
           } else {
-            div.textContent = "#" + (s + 1);
+            var vazioTit = document.createElement("span");
+            vazioTit.textContent = etiq;
+            var vazioSub = document.createElement("small");
+            vazioSub.textContent = "livre";
+            div.appendChild(vazioTit);
+            div.appendChild(vazioSub);
           }
           frotaSlotsEl.appendChild(div);
         }
@@ -727,6 +862,7 @@
         var link = EvoluirSync.gerarLinkOculos(cfg, "./index.html");
         caixaLinkEl.textContent = "Link pronto para os óculos: " + link;
         linkAbrirCenaEl.href = link;
+        renderizarLinksFrota12();
       }
 
       function enviarEstadoAtual(descricao) {

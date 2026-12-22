@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste de Carga (12 Óculos) — Sala de Regulação | Instituto Evoluir VR</title>
+  <script src="../../shared/config-instituto.js"></script>
+  <script src="../../shared/sincronizacao.js"></script>
+  <style>
+    :root {
+      --bg: #eef4f2;
+      --surface: #ffffff;
+      --text: #182a29;
+      --muted: #4e6361;
+      --primary: #246a68;
+      --primary-hover: #1b5452;
+      --border: #d4e1de;
+      --ok-bg: #e1f3ed;
+      --ok-text: #175748;
+      --warn-bg: #fdf3df;
+      --warn-text: #7c5210;
+      --danger-bg: #faeaea;
+      --danger-text: #9e2a2b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #edf4f2 0%, #e2ece9 100%);
+      color: var(--text);
+      padding: 20px 16px 56px;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 24px rgba(18, 40, 38, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      padding: 11px 12px;
+      border: 1px solid #bdd0cc;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: 1px solid #bfd2ce;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      background: #f5f9f8;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:hover {
+      background: #e3efed;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .veredito {
+      padding: 16px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      background: #f2f7f6;
+      color: #35504e;
+      border: 1px solid #d4e2df;
+      margin-bottom: 14px;
+    }
+
+    .veredito.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: #8cc9b6;
+    }
+
+    .veredito.aviso {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: #e4c37b;
+    }
+
+    .veredito.erro {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: #dfa0a0;
+    }
+
+    .metricas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metrica {
+      background: #f5f9f8;
+      border: 1px solid #d8e5e2;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .metrica small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+
+    .metrica strong {
+      font-size: 1.35rem;
+      color: #194d4b;
+    }
+
+    .grade-oculos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 9px;
+    }
+
+    .card-oculos {
+      border-radius: 12px;
+      padding: 10px 11px;
+      border: 1px solid #d5e2df;
+      background: #fafcfb;
+      font-size: 0.84rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-oculos.conectado {
+      background: #f3f9f8;
+      border-color: #a9ccc6;
+    }
+
+    .card-oculos.recebeu {
+      background: #dff3ec;
+      border-color: #469c8b;
+    }
+
+    .card-oculos.erro {
+      background: #faeaea;
+      border-color: #d99b9b;
+    }
+
+    .card-oculos strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+
+    .log-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f4f8f7;
+      border: 1px solid #d7e4e1;
+      font-size: 0.85rem;
+      color: #36504e;
+      max-height: 210px;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Teste de Carga e Diagnóstico da Rede (12 Óculos)</h1>
+        <p>Simule até 12 óculos Meta Quest 2 recebendo comandos ao mesmo tempo antes do piloto no Instituto.</p>
+      </div>
+      <div class="btn-row" style="margin-top: 0;">
+        <a class="btn" href="./painel.html">Painel do Facilitador</a>
+        <a class="btn" href="../../index.html">Portal</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Configurar teste</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label for="input-qtd">Quantidade de óculos simulados</label>
+          <select id="input-qtd">
+            <option value="12" selected>12 óculos (frota completa)</option>
+            <option value="8">8 óculos</option>
+            <option value="4">4 óculos</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="input-sala-teste">Sala isolada de teste (não interfere na EVOLUIR01)</label>
+          <input id="input-sala-teste" type="text" value="TESTECARGA01" maxlength="24" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="input-modo-teste">Modo do teste</label>
+          <select id="input-modo-teste">
+            <option value="firebase">Firebase (rede Wi-Fi + servidor real)</option>
+            <option value="local">Local (teste offline neste navegador)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-iniciar" class="btn primary" type="button">Iniciar Teste de Carga</button>
+        <button id="btn-parar" class="btn" type="button" disabled>Interromper e limpar</button>
+      </div>
+
+      <p class="hint" style="margin: 10px 0 0;">
+        O teste dispara automaticamente 5 etapas reais (Acolhimento, Respiração 4-6, Troca de banco, Crepúsculo e Encerramento suave) e mede o tempo que cada óculos leva para receber. Em um único computador, o navegador limita conexões contínuas por aba (por isso no modo Firebase os óculos #01–#04 usam fluxo contínuo e #05–#12 validam leitura paralela real no servidor); nos 12 Meta Quest 2 físicos, cada aparelho é independente e usa fluxo contínuo.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. Resultado ao vivo</h2>
+
+      <div id="veredito" class="veredito">
+        Pronto para iniciar. Clique em "Iniciar Teste de Carga" acima.
+      </div>
+
+      <div class="metricas">
+        <div class="metrica">
+          <small>Entregas confirmadas</small>
+          <strong id="met-entregas">0 / 0</strong>
+        </div>
+        <div class="metrica">
+          <small>Tempo médio de resposta</small>
+          <strong id="met-media">-- ms</strong>
+        </div>
+        <div class="metrica">
+          <small>Maior tempo registrado</small>
+          <strong id="met-max">-- ms</strong>
+        </div>
+        <div class="metrica">
+          <small>Taxa de sucesso</small>
+          <strong id="met-taxa">--%</strong>
+        </div>
+      </div>
+
+      <div id="grade-oculos" class="grade-oculos"></div>
+
+      <div id="log-teste" class="log-box">Aguardando início do teste...</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var inputQtd = document.getElementById("input-qtd");
+      var inputSala = document.getElementById("input-sala-teste");
+      var inputModo = document.getElementById("input-modo-teste");
+      var btnIniciar = document.getElementById("btn-iniciar");
+      var btnParar = document.getElementById("btn-parar");
+
+      var vereditoEl = document.getElementById("veredito");
+      var metEntregasEl = document.getElementById("met-entregas");
+      var metMediaEl = document.getElementById("met-media");
+      var metMaxEl = document.getElementById("met-max");
+      var metTaxaEl = document.getElementById("met-taxa");
+      var gradeEl = document.getElementById("grade-oculos");
+      var logEl = document.getElementById("log-teste");
+
+      var rodando = false;
+      var cancelado = false;
+      var conexoesSimuladas = [];
+      var conexaoFacilitador = null;
+
+      var COMANDOS = [
+        { nome: "1. Acolhimento", clima: "amanhecer", modoLotus: "quietude" },
+        { nome: "2. Respiração 4-6", clima: "meiodia", modoLotus: "respiracao-4-6" },
+        { nome: "3. Troca de ponto de vista", clima: "pordosol", perspectiva: "margem" },
+        { nome: "4. Integração Crepúsculo", clima: "crepusculo", modoLotus: "quietude" },
+        { nome: "5. Encerramento suave", clima: "amanhecer", encerrada: true }
+      ];
+
+      function registrarLog(msg) {
+        var hora = new Date().toLocaleTimeString("pt-BR");
+        logEl.textContent = "[" + hora + "] " + msg + "\n" + logEl.textContent;
+      }
+
+      function esperar(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      function limparConexoes() {
+        for (var i = 0; i < conexoesSimuladas.length; i++) {
+          try {
+            conexoesSimuladas[i].desconectar();
+          } catch (e) {}
+        }
+        conexoesSimuladas = [];
+        if (conexaoFacilitador) {
+          try {
+            conexaoFacilitador.desconectar();
+          } catch (e) {}
+          conexaoFacilitador = null;
+        }
+      }
+
+      function desenharGradeInicial(qtd) {
+        gradeEl.innerHTML = "";
+        var cards = [];
+        for (var i = 1; i <= qtd; i++) {
+          var div = document.createElement("div");
+          div.className = "card-oculos";
+          var etiq = "#" + (i < 10 ? "0" + i : i);
+          div.innerHTML = "<strong>Óculos " + etiq + "</strong><span>Aguardando...</span>";
+          gradeEl.appendChild(div);
+          cards.push(div);
+        }
+        return cards;
+      }
+
+      function atualizarMetricas(entregas, totalEsperado, tempos) {
+        metEntregasEl.textContent = entregas + " / " + totalEsperado;
+        var taxa = totalEsperado > 0 ? Math.round((entregas / totalEsperado) * 100) : 0;
+        metTaxaEl.textContent = taxa + "%";
+        if (tempos.length > 0) {
+          var soma = 0;
+          var max = 0;
+          for (var i = 0; i < tempos.length; i++) {
+            soma += tempos[i];
+            if (tempos[i] > max) {
+              max = tempos[i];
+            }
+          }
+          metMediaEl.textContent = Math.round(soma / tempos.length) + " ms";
+          metMaxEl.textContent = Math.round(max) + " ms";
+        } else {
+          metMediaEl.textContent = "-- ms";
+          metMaxEl.textContent = "-- ms";
+        }
+      }
+
+      function iniciarTeste() {
+        if (rodando) {
+          return;
+        }
+        var qtd = Number(inputQtd.value) || 12;
+        var sala = EvoluirSync.normalizarSala(inputSala.value || "TESTECARGA01");
+        if (sala.length < 6) {
+          sala = "TESTECARGA01";
+        }
+        inputSala.value = sala;
+
+        var padrao = EvoluirSync.obterConfigPadraoInstituto();
+        var cfgSalva = EvoluirSync.carregarConfig();
+        var modo = inputModo.value === "firebase" ? "firebase" : "local";
+        var dbUrl = cfgSalva.dbUrl || padrao.firebaseDbUrlPadrao || "";
+
+        if (modo === "firebase" && !dbUrl) {
+          vereditoEl.className = "veredito erro";
+          vereditoEl.textContent =
+            "Endereço do Firebase não configurado. Use o Modo Local ou configure o Firebase em shared/config-instituto.js.";
+          return;
+        }
+
+        rodando = true;
+        cancelado = false;
+        btnIniciar.disabled = true;
+        btnParar.disabled = false;
+        logEl.textContent = "";
+
+        var totalEsperado = qtd * COMANDOS.length;
+        var entregas = 0;
+        var tempos = [];
+        var rodadaAtualId = "";
+        var inicioRodadaMs = 0;
+        var recebidosRodada = {};
+        var cards = desenharGradeInicial(qtd);
+
+        vereditoEl.className = "veredito";
+        vereditoEl.textContent = "Conectando " + qtd + " óculos simulados na sala " + sala + "...";
+        atualizarMetricas(0, totalEsperado, []);
+        registrarLog("Iniciando simulação de " + qtd + " óculos (" + modo.toUpperCase() + ") na sala " + sala + ".");
+
+        var cfgBase = { modo: modo, sala: sala, dbUrl: dbUrl };
+        var limiteSseNoNavegador = modo === "firebase" ? 4 : qtd;
+        var oculosConsultaParalela = [];
+        var endpointConsulta =
+          modo === "firebase"
+            ? EvoluirSync.validarDbUrl(dbUrl).urlNormalizada +
+              "/salas/" +
+              encodeURIComponent(sala) +
+              "/carga.json"
+            : "";
+
+        // 1. Conecta o Facilitador (apenas escrita para nao ocupar conexao continua)
+        conexaoFacilitador = EvoluirSync.conectar(cfgBase, {
+          subcaminhoEstado: "carga",
+          idForcado: "facilitador-teste",
+          apenasEscrita: modo === "firebase"
+        });
+
+        // 2. Conecta os N oculos simulados
+        for (var i = 0; i < qtd; i++) {
+          (function (idx) {
+            var num = idx + 1;
+            var etiq = "#" + (num < 10 ? "0" + num : num);
+            var usaSse = idx < limiteSseNoNavegador;
+
+            if (usaSse) {
+              var conn = EvoluirSync.conectar(
+                Object.assign({}, cfgBase, { numeroOculos: num }),
+                {
+                  subcaminhoEstado: "carga",
+                  idForcado: "sim-oculos-" + num,
+                  onStatus: function (tipo) {
+                    if (tipo === "conectado") {
+                      cards[idx].classList.add("conectado");
+                      cards[idx].querySelector("span").textContent = "Conectado (SSE)";
+                    } else if (tipo === "erro") {
+                      cards[idx].classList.add("erro");
+                      cards[idx].querySelector("span").textContent = "Erro rede";
+                    }
+                  },
+                  onEstado: function (estado) {
+                    if (!estado || !estado.rodadaId || estado.rodadaId !== rodadaAtualId) {
+                      return;
+                    }
+                    if (recebidosRodada[idx]) {
+                      return;
+                    }
+                    recebidosRodada[idx] = true;
+                    var lat = Math.max(1, Math.round(performance.now() - inicioRodadaMs));
+                    entregas += 1;
+                    tempos.push(lat);
+                    cards[idx].classList.add("recebeu");
+                    cards[idx].querySelector("span").textContent = "OK • " + lat + " ms";
+                    atualizarMetricas(entregas, totalEsperado, tempos);
+                  }
+                }
+              );
+              if (conn) {
+                conexoesSimuladas.push(conn);
+                conn.atualizarPresencaOculos({ numeroOculos: num, vr: true, audioAtivo: true, fps: 72 });
+              } else {
+                cards[idx].classList.add("erro");
+                cards[idx].querySelector("span").textContent = "Falha " + etiq;
+              }
+            } else {
+              // Oculos #05 a #12 no Firebase: usa consulta paralela real para nao estourar o limite de 6 conexoes SSE de 1 unica aba
+              cards[idx].classList.add("conectado");
+              cards[idx].querySelector("span").textContent = "Pronto (carga)";
+              oculosConsultaParalela.push({ idx: idx, num: num });
+            }
+          })(i);
+        }
+
+        // 3. Executa sequencia de 5 comandos reais
+        (async function executarRodadas() {
+          var esperaConexao = modo === "firebase" ? 1800 : 350;
+          await esperar(esperaConexao);
+
+          if (cancelado) {
+            return;
+          }
+
+          if (conexaoFacilitador && conexaoFacilitador.testarConexao) {
+            var teste = await conexaoFacilitador.testarConexao();
+            if (!teste.ok) {
+              vereditoEl.className = "veredito erro";
+              vereditoEl.textContent = "Falha ao conectar no servidor: " + teste.mensagem;
+              registrarLog("ERRO: " + teste.mensagem);
+              finalizar();
+              return;
+            }
+          }
+
+          for (var r = 0; r < COMANDOS.length; r++) {
+            if (cancelado) {
+              break;
+            }
+            var cmd = COMANDOS[r];
+            rodadaAtualId = "rodada-" + (r + 1) + "-" + Date.now();
+            recebidosRodada = {};
+            for (var c = 0; c < cards.length; c++) {
+              cards[c].classList.remove("recebeu");
+            }
+            inicioRodadaMs = performance.now();
+
+            vereditoEl.textContent = "Enviando comando " + cmd.nome + " para " + qtd + " óculos...";
+            registrarLog("Disparando: " + cmd.nome);
+
+            var envio = await conexaoFacilitador.enviarEstado({
+              rodadaId: rodadaAtualId,
+              clima: cmd.clima,
+              modoLotus: cmd.modoLotus || "quietude",
+              perspectiva: cmd.perspectiva || "deck",
+              encerrada: !!cmd.encerrada,
+              atualizadoEm: Date.now()
+            });
+
+            if (!envio || !envio.ok) {
+              registrarLog("Falha ao enviar comando " + cmd.nome + ": " + ((envio && envio.mensagem) || ""));
+            } else if (oculosConsultaParalela.length > 0 && endpointConsulta) {
+              // Dispara leituras paralelas reais no Firebase para os oculos #05 a #12
+              oculosConsultaParalela.forEach(function (oc) {
+                var rodadaAlvo = rodadaAtualId;
+                fetch(endpointConsulta, {
+                  method: "GET",
+                  cache: "no-store"
+                })
+                  .then(function (resp) {
+                    return resp.ok ? resp.json() : null;
+                  })
+                  .then(function (dados) {
+                    if (
+                      cancelado ||
+                      !dados ||
+                      dados.rodadaId !== rodadaAlvo ||
+                      rodadaAtualId !== rodadaAlvo ||
+                      recebidosRodada[oc.idx]
+                    ) {
+                      return;
+                    }
+                    recebidosRodada[oc.idx] = true;
+                    var lat = Math.max(1, Math.round(performance.now() - inicioRodadaMs));
+                    entregas += 1;
+                    tempos.push(lat);
+                    cards[oc.idx].classList.add("recebeu");
+                    cards[oc.idx].querySelector("span").textContent = "OK • " + lat + " ms";
+                    atualizarMetricas(entregas, totalEsperado, tempos);
+                  })
+                  .catch(function () {});
+              });
+            }
+
+            // Aguarda ate todos receberem ou timeout de 2.5s
+            var limiteMs = modo === "firebase" ? 2600 : 700;
+            var passou = 0;
+            while (Object.keys(recebidosRodada).length < qtd && passou < limiteMs && !cancelado) {
+              await esperar(60);
+              passou += 60;
+            }
+            registrarLog(
+              "Concluído " + cmd.nome + ": " + Object.keys(recebidosRodada).length + "/" + qtd + " óculos confirmados."
+            );
+            await esperar(modo === "firebase" ? 450 : 180);
+          }
+
+          if (!cancelado) {
+            var taxaFinal = totalEsperado > 0 ? Math.round((entregas / totalEsperado) * 100) : 0;
+            var mediaFinal =
+              tempos.length > 0
+                ? Math.round(
+                    tempos.reduce(function (acc, v) {
+                      return acc + v;
+                    }, 0) / tempos.length
+                  )
+                : 9999;
+
+            if (taxaFinal >= 95 && mediaFinal <= 1500) {
+              vereditoEl.className = "veredito ok";
+              vereditoEl.textContent =
+                "APROVADO para " +
+                qtd +
+                " óculos! Entrega de " +
+                taxaFinal +
+                "% com resposta média de " +
+                mediaFinal +
+                " ms.";
+            } else if (taxaFinal >= 80) {
+              vereditoEl.className = "veredito aviso";
+              vereditoEl.textContent =
+                "ATENÇÃO: entrega de " +
+                taxaFinal +
+                "% (média " +
+                mediaFinal +
+                " ms). Recomendamos aproximar o roteador Wi-Fi da sala ou usar banda 5 GHz.";
+            } else {
+              vereditoEl.className = "veredito erro";
+              vereditoEl.textContent =
+                "FALHA NO TESTE: apenas " +
+                taxaFinal +
+                "% das entregas foram confirmadas. Verifique Wi-Fi e as Regras do Firebase.";
+            }
+            registrarLog("Teste finalizado. Limpando conexões simuladas...");
+          }
+
+          finalizar();
+        })();
+      }
+
+      function finalizar() {
+        limparConexoes();
+        rodando = false;
+        btnIniciar.disabled = false;
+        btnParar.disabled = true;
+      }
+
+      btnIniciar.addEventListener("click", iniciarTeste);
+      btnParar.addEventListener("click", function () {
+        cancelado = true;
+        registrarLog("Teste interrompido pelo facilitador.");
+        vereditoEl.className = "veredito aviso";
+        vereditoEl.textContent = "Teste interrompido e conexões limpas.";
+        finalizar();
+      });
+
+      // Seleciona modo inicial conforme configuracao do Instituto
+      var cfgIni = EvoluirSync.carregarConfig();
+      inputModo.value = cfgIni.modo === "firebase" ? "firebase" : "local";
+      desenharGradeInicial(12);
+    })();
+  </script>
+</body>
+</html>

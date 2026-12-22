@@ -63,3 +63,12 @@
   4. **Interação do participante:** zero menus complexos e zero necessidade de controles nos óculos; o participante apenas senta, coloca os óculos e entra em VR, enquanto o facilitador comanda toda a vivência pelo painel web no tablet ou computador.
 - **Motivo:** Eliminar o atrito operacional de digitar URLs nos 12 óculos, oferecer uma vivência serena e intuitiva para participantes leigos em VR e reaproveitar a base técnica já validada no Meta Quest 2.
 - **Alternativas descartadas:** Exigir digitação manual da URL completa do Firebase em cada óculos; construir sala interna minimalista nesta primeira entrega; exigir uso de controles pelos participantes durante a vivência guiada.
+
+## D-011 — Fases 5 a 7: Gestão da frota de 12 óculos, teste de carga de rede e guia do piloto interno
+- **Data:** 22/12/2026
+- **Decisão:** Após validação no computador da Fase 4 e definição do endereço padrão do Firebase do Instituto (`https://evoluir-vr-default-rtdb.firebaseio.com`) em `shared/config-instituto.js`, evoluir a Sala de Regulação para operação de frota (Fases 5 a 7):
+  1. **Identificação física anônima (`#01` a `#12`):** cada óculos pode ser salvo nos Favoritos com `?oculos=01` a `?oculos=12` e envia apenas telemetria técnica anônima (status VR, áudio ativo, FPS médio e latência), sem qualquer dado pessoal.
+  2. **Ferramenta de Teste de Carga (`apps/02-sala-regulacao/teste-carga.html`):** simulador automático de até 12 óculos simultâneos na rede local/Firebase para medir taxa de entrega e tempo de resposta antes de sessões reais.
+  3. **Guia e Checklist do Piloto Interno (`docs/GUIA_PILOTO_SALA_REGULACAO.md`):** roteiro operacional de preparo dos 12 óculos, triagem, condução de 12 minutos, plano de contingência de rede e ficha anônima de avaliação do piloto.
+- **Motivo:** Garantir previsibilidade técnica, conforto visual estável e operação tranquila com 12 participantes simultâneos no Instituto Evoluir antes de abrir para turmas reais.
+- **Alternativas descartadas:** Testar a carga de rede apenas no dia do primeiro grupo real; identificar óculos por nome de participante (vedado por LGPD).

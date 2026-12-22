@@ -713,6 +713,9 @@
       this.quatTemp = new THREE.Quaternion();
       this.temQuatAnterior = false;
       this.cacheEnv = {};
+      this.framesFps = 0;
+      this.ultimoFpsMs = performance.now();
+      this.fpsAtual = 60;
 
       var renderer = sceneEl.renderer;
       if (renderer) {
@@ -770,6 +773,9 @@
         },
         trocarPerspectiva: function (chave, controladorConforto) {
           self.trocarPerspectiva(chave, controladorConforto);
+        },
+        obterFpsAtual: function () {
+          return self.fpsAtual || 0;
         }
       };
     },
@@ -1457,6 +1463,14 @@
       var t = time * 0.001;
       var dt = Math.min(0.05, (delta || 16) * 0.001);
 
+      this.framesFps += 1;
+      var agoraPerf = performance.now();
+      if (agoraPerf - this.ultimoFpsMs >= 1000) {
+        this.fpsAtual = Math.round((this.framesFps * 1000) / (agoraPerf - this.ultimoFpsMs));
+        this.framesFps = 0;
+        this.ultimoFpsMs = agoraPerf;
+      }
+
       if (this.aguaMaterial) {
         this.aguaMaterial.uniforms.uTime.value = t;
       }
@@ -1580,10 +1594,12 @@
     var btnToggleCfgEl = document.getElementById("btn-toggle-config");
     var painelCfgEl = document.getElementById("painel-config-sala");
     var cfgSalaEl = document.getElementById("cfg-sala");
+    var cfgOculosEl = document.getElementById("cfg-oculos");
     var cfgModoEl = document.getElementById("cfg-modo");
     var cfgDbEl = document.getElementById("cfg-db");
     var grupoCfgDbEl = document.getElementById("grupo-cfg-db");
     var btnSalvarCfgEl = document.getElementById("btn-salvar-cfg");
+    var tagIdentificacaoEl = document.getElementById("tag-identificacao");
 
     var barraEl = document.getElementById("barra-discreta");
     var barraTextoEl = document.getElementById("barra-status-texto");
@@ -1620,11 +1636,21 @@
     var ultimoSinoId = 0;
     var participanteEntrou = false;
     var emModoVr = false;
+    var numeroOculosAtual = 0;
+    var ultimaLatenciaMs = null;
+    var conectadoEmMs = Date.now();
 
     function obterInfoPresenca() {
+      var fps =
+        window.SalaRegulacaoAPI && window.SalaRegulacaoAPI.obterFpsAtual
+          ? window.SalaRegulacaoAPI.obterFpsAtual()
+          : 0;
       return {
+        numeroOculos: numeroOculosAtual,
         vr: emModoVr || participanteEntrou,
-        audioAtivo: motorSom.estaAtivo()
+        audioAtivo: motorSom.estaAtivo(),
+        fps: fps,
+        latenciaMs: ultimaLatenciaMs
       };
     }
 
@@ -1642,6 +1668,12 @@
     function aplicarEstadoSala(novoEstado) {
       if (!novoEstado || typeof novoEstado !== "object") {
         return;
+      }
+      if (novoEstado.atualizadoEm && Number(novoEstado.atualizadoEm) >= conectadoEmMs) {
+        var diff = Date.now() - Number(novoEstado.atualizadoEm);
+        if (diff >= 0 && diff <= 15000) {
+          ultimaLatenciaMs = diff;
+        }
       }
       var estado = Object.assign({}, estadoAtualSala, novoEstado);
       estadoAtualSala = estado;
@@ -1704,6 +1736,16 @@
 
     function preencherFormularioCfg(cfg) {
       cfgSalaEl.value = cfg.sala || "EVOLUIR01";
+      numeroOculosAtual = EvoluirSync.normalizarNumeroOculos(cfg.numeroOculos);
+      if (cfgOculosEl) {
+        cfgOculosEl.value = String(numeroOculosAtual);
+      }
+      if (tagIdentificacaoEl) {
+        var etiq = EvoluirSync.formatarEtiquetaOculos(numeroOculosAtual);
+        tagIdentificacaoEl.textContent = etiq
+          ? "Instituto Evoluir • Óculos #" + etiq
+          : "Instituto Evoluir • Sala de Regulação";
+      }
       cfgModoEl.value = cfg.modo === "firebase" ? "firebase" : "local";
       cfgDbEl.value = cfg.dbUrl || "";
       grupoCfgDbEl.style.display = cfgModoEl.value === "firebase" ? "flex" : "none";
@@ -1714,6 +1756,8 @@
         conexaoAtiva.desconectar();
         conexaoAtiva = null;
       }
+      conectadoEmMs = Date.now();
+      ultimaLatenciaMs = null;
       var salva = EvoluirSync.salvarConfig(cfg);
       preencherFormularioCfg(salva);
 
@@ -1768,7 +1812,8 @@
       conectarComConfig({
         modo: cfgModoEl.value,
         sala: cfgSalaEl.value,
-        dbUrl: cfgDbEl.value
+        dbUrl: cfgDbEl.value,
+        numeroOculos: cfgOculosEl ? Number(cfgOculosEl.value) : 0
       });
       painelCfgEl.classList.remove("aberto");
     });

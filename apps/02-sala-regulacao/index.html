@@ -319,7 +319,7 @@
   <!-- Tela de entrada 1 clique (antes de entregar os oculos ao participante) -->
   <div id="tela-entrada" role="dialog" aria-label="Entrada da Sala de Regulação">
     <div class="card-entrada">
-      <div class="tag-instituto">Instituto Evoluir • Sala de Regulação</div>
+      <div class="tag-instituto" id="tag-identificacao">Instituto Evoluir • Sala de Regulação</div>
       <h1>Imersão Guiada Sincronizada</h1>
       <p class="subtitulo">
         Experiência pensada para participantes <strong>sentados</strong>, sem necessidade de controles. O facilitador comanda toda a vivência pelo painel.
@@ -348,6 +348,24 @@
         <div class="campo-cfg">
           <label for="cfg-sala">Código da sala (6+ letras ou números)</label>
           <input id="cfg-sala" type="text" maxlength="24" autocomplete="off" placeholder="EVOLUIR01">
+        </div>
+        <div class="campo-cfg">
+          <label for="cfg-oculos">Número físico deste óculos na frota (opcional)</label>
+          <select id="cfg-oculos">
+            <option value="0">Automático (sem etiqueta)</option>
+            <option value="1">Óculos #01</option>
+            <option value="2">Óculos #02</option>
+            <option value="3">Óculos #03</option>
+            <option value="4">Óculos #04</option>
+            <option value="5">Óculos #05</option>
+            <option value="6">Óculos #06</option>
+            <option value="7">Óculos #07</option>
+            <option value="8">Óculos #08</option>
+            <option value="9">Óculos #09</option>
+            <option value="10">Óculos #10</option>
+            <option value="11">Óculos #11</option>
+            <option value="12">Óculos #12</option>
+          </select>
         </div>
         <div class="campo-cfg">
           <label for="cfg-modo">Modo de conexão</label>
