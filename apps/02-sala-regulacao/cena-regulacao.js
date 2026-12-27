@@ -247,7 +247,7 @@
       nuvemCor: "255,196,142"
     },
     meiodia: {
-      nome: "Meio-Dia Cristalino",
+      nome: "Meio-Dia",
       ceuTop: "#2467b0",
       ceuMeio: "#6eb0e0",
       ceuLaranjaAlto: "#a8d4ef",
@@ -277,7 +277,7 @@
       nuvemCor: "255,255,255"
     },
     pordosol: {
-      nome: "Pôr do Sol Âmbar",
+      nome: "Pôr do Sol",
       ceuTop: "#1f2e57",
       ceuMeio: "#6d567a",
       ceuLaranjaAlto: "#d46f5c",
@@ -1270,8 +1270,8 @@
         if (txt) {
           txt.textContent =
             carregados >= totalModelos
-              ? "✓ Natureza 3D fotorealista pronta"
-              : "Preparando natureza 3D (" + carregados + " de " + totalModelos + ")...";
+              ? "✓ Cenário 3D pronto"
+              : "Carregando cenário 3D (" + carregados + " de " + totalModelos + ")...";
         }
       }
 

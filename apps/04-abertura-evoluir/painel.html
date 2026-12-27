@@ -191,7 +191,7 @@
       <div class="atos-grid" id="grupo-atos">
         <button class="ev-btn btn-ato active" type="button" data-ato="1">
           <span>🌌 1. Silêncio Cósmico</span>
-          <small>Estrelas 3D e nebulosa suave (0:00)</small>
+          <small>Estrelas e nebulosa 3D (0:00)</small>
         </button>
         <button class="ev-btn btn-ato" type="button" data-ato="2">
           <span>🌬 2. Respiração da Luz</span>
@@ -207,7 +207,7 @@
         </button>
         <button class="ev-btn btn-ato" type="button" data-ato="5">
           <span>🌅 5. Amanhecer</span>
-          <small>Luz dourada preparando o dia (2:35)</small>
+          <small>Horizonte de abertura (2:35)</small>
         </button>
       </div>
     </section>
@@ -238,8 +238,8 @@
       </div>
 
       <div class="ev-btn-row" style="margin-top: 12px;">
-        <button id="btn-voz" class="ev-btn" type="button">🎙 Vou falar agora (abaixar trilha p/ 25%)</button>
-        <button id="btn-sino" class="ev-btn" type="button">🔔 Tocar sino cristalino</button>
+        <button id="btn-voz" class="ev-btn" type="button">🎙 Falar agora (trilha em 25%)</button>
+        <button id="btn-sino" class="ev-btn" type="button">🔔 Tocar sino</button>
         <button id="btn-audio" class="ev-btn active" type="button">🔊 Trilha espacial: LIGADA</button>
         <button id="btn-circulo12" class="ev-btn active" type="button">✨ 12 luzes do grupo: ON</button>
       </div>
@@ -258,7 +258,7 @@
     <section class="ev-card">
       <div class="ev-btn-row">
         <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 180px;">
-          Encerramento suave em todos os óculos
+          Encerrar em todos os óculos
         </button>
         <button id="btn-retomar" class="ev-btn" type="button">
           Reiniciar para próxima turma
@@ -413,8 +413,8 @@
         });
         btnVoz.classList.toggle("voz-ativa", estado.vozAoVivo);
         btnVoz.textContent = estado.vozAoVivo
-          ? "🎙 Voz ao Vivo ATIVA (trilha em 25%)"
-          : "🎙 Vou falar agora (abaixar trilha p/ 25%)";
+          ? "🎙 Voz ativa (trilha em 25%)"
+          : "🎙 Falar agora (trilha em 25%)";
         btnAudio.classList.toggle("active", estado.audioAtivo);
         btnAudio.textContent = estado.audioAtivo ? "🔊 Trilha espacial: LIGADA" : "🔇 Trilha espacial: PAUSADA";
         btnCirculo12.classList.toggle("active", estado.mostrarCirculo12);
@@ -487,7 +487,7 @@
             estado.encerrada = true;
             tituloJornada.textContent = "✓ Abertura concluída com sucesso!";
             subJornada.textContent = "Oriente a turma a retirar os óculos e permanecer sentada por 2 minutos.";
-            enviar("Encerramento suave da Abertura");
+            enviar("Sessão encerrada");
             return;
           }
 
@@ -537,7 +537,7 @@
       document.getElementById("btn-sino").addEventListener("click", function () {
         estado.sinoId = Date.now();
         motorSinoLocal.tocarSinoSuave();
-        enviar("Sino cristalino tocado");
+        enviar("Sino tocado");
       });
 
       inputVolume.addEventListener("input", function () {
@@ -555,7 +555,7 @@
         document.getElementById("btn-encerrar-topo"),
         document.getElementById("btn-mobile-encerrar")
       ];
-      var labelsEnc = ["Encerramento suave em todos os óculos", "Encerrar", "⏹ Encerrar"];
+      var labelsEnc = ["Encerrar em todos os óculos", "Encerrar", "⏹ Encerrar"];
 
       function resetarConfirmarEncerrar() {
         confirmandoEncerrar = false;
@@ -585,7 +585,7 @@
         resetarConfirmarEncerrar();
         pararAutomatico();
         estado.encerrada = true;
-        enviar("Encerramento suave enviado");
+        enviar("Sessão encerrada");
       }
 
       btnsEnc.forEach(function (b) {

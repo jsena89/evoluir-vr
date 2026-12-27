@@ -287,7 +287,7 @@
       <div class="topbar-right">
         <div id="status-conexao" class="ev-status">Conectando...</div>
         <a id="link-abrir-cena" class="ev-btn ev-hide-mobile" href="./index.html" target="_blank" rel="noopener">Abrir nos Óculos</a>
-        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger ev-hide-mobile" type="button">Encerrar com calma</button>
+        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger ev-hide-mobile" type="button">Encerrar</button>
       </div>
     </div>
   </nav>
@@ -336,8 +336,8 @@
         <div class="ev-card-title-wrap">
           <span class="ev-passo-num">2</span>
           <div>
-            <h2>Conduza a vivência com 1 toque</h2>
-            <p class="ev-card-sub">Cada etapa ajusta luz, natureza, Flor de Lótus e som de forma suave em todos os óculos juntos.</p>
+            <h2>Etapas da sessão</h2>
+            <p class="ev-card-sub">Cada etapa ajusta iluminação, Flor de Lótus e áudio em todos os óculos.</p>
           </div>
         </div>
       </div>
@@ -359,29 +359,29 @@
       <div class="etapas-grid" id="grupo-etapas">
         <button class="ev-btn btn-etapa active" type="button" data-etapa="acolhimento">
           <span class="etapa-icone" aria-hidden="true">🌅</span>
-          <span class="etapa-nome">1. Acolhimento</span>
-          <small>Luz da manhã, riacho calmo e boas-vindas</small>
+          <span class="etapa-nome">1. Chegada</span>
+          <small>Amanhecer, som do riacho e orientação inicial</small>
         </button>
         <button class="ev-btn btn-etapa" type="button" data-etapa="respiracao">
           <span class="etapa-icone" aria-hidden="true">🪷</span>
-          <span class="etapa-nome">2. Respiração Guiada</span>
-          <small>Ritmo 4-6 na Flor de Lótus e visão 100% livre</small>
+          <span class="etapa-nome">2. Respiração 4-6</span>
+          <small>Ritmo 4-6 na Flor de Lótus, visão livre</small>
         </button>
         <button class="ev-btn btn-etapa" type="button" data-etapa="integracao">
           <span class="etapa-icone" aria-hidden="true">✨</span>
-          <span class="etapa-nome">3. Integração Silenciosa</span>
-          <small>Noite estrelada com vaga-lumes e quietude</small>
+          <span class="etapa-nome">3. Silêncio</span>
+          <small>Crepúsculo, vaga-lumes e Lótus reativa</small>
         </button>
         <button class="ev-btn btn-etapa" type="button" data-etapa="retorno">
           <span class="etapa-icone" aria-hidden="true">🌤</span>
-          <span class="etapa-nome">4. Retorno Gradual</span>
-          <small>Luz suave e som baixinho para sua voz</small>
+          <span class="etapa-nome">4. Retorno</span>
+          <small>Amanhecer e áudio reduzido para voz</small>
         </button>
       </div>
 
       <div class="acoes-audio-destaque">
-        <button id="btn-voz-ao-vivo" class="ev-btn" type="button">🎙 Vou falar agora (abaixar som p/ 25%)</button>
-        <button id="btn-sino" class="ev-btn" type="button">🔔 Tocar sino suave nos fones</button>
+        <button id="btn-voz-ao-vivo" class="ev-btn" type="button">🎙 Falar agora (áudio em 25%)</button>
+        <button id="btn-sino" class="ev-btn" type="button">🔔 Tocar sino</button>
         <button id="btn-audio-toggle" class="ev-btn active" type="button">🔊 Som da natureza: LIGADO</button>
       </div>
 
@@ -415,7 +415,7 @@
         <button class="ev-btn" type="button" data-clima="crepusculo">🌙 Crepúsculo com Vaga-lumes</button>
       </div>
 
-      <div class="ev-section-label">Ponto de vista sentado (troca com piscada suave)</div>
+      <div class="ev-section-label">Ponto de vista sentado</div>
       <div class="ev-btn-row" id="grupo-perspectiva">
         <button class="ev-btn active" type="button" data-perspectiva="deck">Deck Central</button>
         <button class="ev-btn" type="button" data-perspectiva="margem">Margem do Riacho</button>
@@ -430,26 +430,26 @@
         <button class="ev-btn" type="button" data-lotus="neutra">Flor aberta (estática)</button>
       </div>
 
-      <div class="ev-section-label">Brisa nas árvores e sensação de grupo</div>
+      <div class="ev-section-label">Vento e presença do grupo</div>
       <div class="ev-btn-row">
         <div class="ev-btn-row" id="grupo-vento">
-          <button class="ev-btn" type="button" data-vento="0.35">Calmaria</button>
-          <button class="ev-btn active" type="button" data-vento="1">Brisa Suave</button>
-          <button class="ev-btn" type="button" data-vento="1.75">Vento Moderado</button>
+          <button class="ev-btn" type="button" data-vento="0.35">Sem vento</button>
+          <button class="ev-btn active" type="button" data-vento="1">Brisa</button>
+          <button class="ev-btn" type="button" data-vento="1.75">Vento</button>
         </div>
         <div class="ev-btn-row" id="grupo-presenca">
           <button class="ev-btn active" type="button" data-presenca="nao">Individual (deck livre)</button>
-          <button class="ev-btn" type="button" data-presenca="sim">Auras silenciosas do grupo</button>
+          <button class="ev-btn" type="button" data-presenca="sim">Presença do grupo</button>
         </div>
       </div>
 
-      <div class="ev-section-label">Frase discreta nos óculos</div>
+      <div class="ev-section-label">Frase nos óculos</div>
       <div class="ev-btn-row" id="grupo-mensagens">
-        <button class="ev-btn" type="button" data-msg="Acomode-se com tranquilidade e sinta o apoio da cadeira.">Acomodação</button>
-        <button class="ev-btn" type="button" data-msg="Observe a luz, as árvores e o som do riacho sem pressa.">Observação</button>
+        <button class="ev-btn" type="button" data-msg="Sente-se e apoie os pés no chão.">Chegada</button>
+        <button class="ev-btn" type="button" data-msg="Observe a luz, as árvores e o som do riacho.">Observação</button>
         <button class="ev-btn" type="button" data-msg="Você pode fechar os olhos ou retirar os óculos a qualquer momento.">Autonomia</button>
-        <button class="ev-btn" type="button" data-msg="Vamos iniciar o retorno suave nos próximos instantes.">Preparar retorno</button>
-        <button id="btn-ocultar-placa" class="ev-btn active" type="button">Ocultar frase (visão 100% livre)</button>
+        <button class="ev-btn" type="button" data-msg="A sessão será encerrada nos próximos instantes.">Retorno</button>
+        <button id="btn-ocultar-placa" class="ev-btn active" type="button">Ocultar frase (visão livre)</button>
       </div>
       <div class="ev-btn-row" style="margin-top: 10px;">
         <input
@@ -487,15 +487,15 @@
         <div class="ev-card-title-wrap">
           <span class="ev-passo-num">4</span>
           <div>
-            <h2>Encerrar a vivência com calma</h2>
-            <p class="ev-card-sub">Escurece suavemente os óculos, abaixa o som aos poucos e orienta a pausa de 2 minutos sentado.</p>
+            <h2>Encerrar sessão</h2>
+            <p class="ev-card-sub">Escurece os óculos, reduz o áudio e exibe a orientação de 2 minutos sentado.</p>
           </div>
         </div>
       </div>
 
       <div class="ev-btn-row">
         <button id="btn-encerrar-todos" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 180px;">
-          Encerramento suave em todos os óculos
+          Encerrar em todos os óculos
         </button>
         <button id="btn-retomar-todos" class="ev-btn" type="button">
           Preparar sala para nova turma
@@ -897,8 +897,8 @@
         btnAudioToggle.classList.toggle("active", estado.audioNatureza);
 
         btnVozAoVivo.textContent = estado.modoVozAoVivo
-          ? "🎙 Voz ao Vivo ATIVA (som em 25%)"
-          : "🎙 Vou falar agora (abaixar som p/ 25%)";
+          ? "🎙 Voz ativa (áudio em 25%)"
+          : "🎙 Falar agora (áudio em 25%)";
         btnVozAoVivo.classList.toggle("voz-ativa", estado.modoVozAoVivo);
         if (btnMobileVoz) {
           btnMobileVoz.classList.toggle("voz-ativa", estado.modoVozAoVivo);
@@ -917,7 +917,7 @@
       // ---------------------------------------------------------------------
       var ETAPAS = {
         acolhimento: {
-          nome: "1. Acolhimento",
+          nome: "1. Chegada",
           estado: {
             clima: "amanhecer",
             vento: 1,
@@ -926,13 +926,13 @@
             audioNatureza: true,
             volumeNatureza: 0.65,
             modoVozAoVivo: false,
-            mensagem: "Acomode-se com tranquilidade e sinta o apoio da cadeira.",
+            mensagem: "Sente-se e apoie os pés no chão.",
             mostrarMensagem: true,
             encerrada: false
           }
         },
         respiracao: {
-          nome: "2. Respiração Guiada",
+          nome: "2. Respiração 4-6",
           estado: {
             clima: "meiodia",
             vento: 1,
@@ -945,7 +945,7 @@
           }
         },
         integracao: {
-          nome: "3. Integração Silenciosa",
+          nome: "3. Silêncio",
           estado: {
             clima: "crepusculo",
             vento: 0.35,
@@ -958,7 +958,7 @@
           }
         },
         retorno: {
-          nome: "4. Retorno Gradual",
+          nome: "4. Retorno",
           estado: {
             clima: "amanhecer",
             vento: 0.35,
@@ -966,7 +966,7 @@
             audioNatureza: true,
             volumeNatureza: 0.5,
             modoVozAoVivo: true,
-            mensagem: "Vamos iniciar o retorno suave nos próximos instantes.",
+            mensagem: "A sessão será encerrada nos próximos instantes.",
             mostrarMensagem: true,
             encerrada: false
           }
@@ -990,7 +990,7 @@
       document.getElementById("btn-sino").addEventListener("click", function () {
         estado.sinoId = Date.now();
         motorLocalPainel.tocarSinoSuave();
-        enviarEstadoAtual("Sino suave tocado nos fones");
+        enviarEstadoAtual("Sino tocado");
       });
 
       var timerDisplay = document.getElementById("timer-display");
@@ -1177,8 +1177,8 @@
         document.getElementById("btn-mobile-encerrar")
       ];
       var textosOriginaisEncerrar = [
-        "Encerramento suave em todos os óculos",
-        "Encerrar com calma",
+        "Encerrar em todos os óculos",
+        "Encerrar",
         "⏹ Encerrar"
       ];
 
@@ -1209,7 +1209,7 @@
         }
         resetarConfirmacaoEncerrar();
         estado.encerrada = true;
-        enviarEstadoAtual("Encerramento suave enviado a todos os óculos");
+        enviarEstadoAtual("Sessão encerrada em todos os óculos");
       }
 
       botoesEncerrar.forEach(function (b) {

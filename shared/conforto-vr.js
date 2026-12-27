@@ -66,11 +66,11 @@
       encerrado = true;
       var info = detalhes || {};
       var cfg = global.EvoluirConfig || {};
-      var titulo = info.titulo || "Encerramento suave";
+      var titulo = info.titulo || "Sessão encerrada";
       var texto =
         info.texto ||
         cfg.textoRetornoGradual ||
-        "Vivência encerrada. Retire os óculos com calma e permaneça sentado por 2 minutos antes de se levantar.";
+        "Sessão encerrada. Retire os óculos e permaneça sentado por 2 minutos antes de se levantar.";
 
       if (typeof info.onAudioFade === "function") {
         info.onAudioFade();

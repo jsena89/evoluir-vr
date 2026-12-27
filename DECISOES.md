@@ -108,3 +108,9 @@
   4. **Ergonomia Mobile, Foco e Simplicidade:** recolher o Passo 3 (ajustes avançados) na Sala de Regulação (Lei de Hick), ocultar console 3D fora do VR no Campo Sistêmico, garantir botões >= 44px e barra inferior na zona do polegar no celular (Lei de Fitts), confirmação em 2 toques no botão de encerrar, progresso real de carregamento dos modelos 3D no Santuário e eliminação de `innerHTML` dinâmico.
 - **Motivo:** Garantir operação segura, estável, intuitiva e sem acidentes em turmas reais no Instituto Evoluir, tanto em tablet quanto em celular e Meta Quest 2.
 - **Alternativas descartadas:** Depender de CDN externo para o motor 3D; manter 42 botões abertos na tela principal; permitir encerramento acidental em 1 toque sem confirmação.
+
+## D-016 — Diretriz de linguagem limpa (sem adjetivação excessiva) em todas as telas
+- **Data:** 27/12/2026
+- **Decisão:** Remover adjetivos repetitivos e verborragia ("suave", "com calma", "tranquilo", "sereno", "confortavelmente", "cristalino", "sem pressa") de todas as interfaces, botões, frases e avisos do Portal, Sala de Regulação, Campo Sistêmico 3D, Abertura Instituto Evoluir e módulos compartilhados (`shared/config-instituto.js`, `shared/conforto-vr.js`), adotando essa diretriz permanentemente no `AGENTS.md`.
+- **Motivo:** Transmitir presença e clareza pela própria experiência visual, sonora e espacial, evitando textos artificiais, pedantes ou maçantes.
+- **Alternativas descartadas:** Manter descrições longas e adjetivadas nos botões e telas de entrada.

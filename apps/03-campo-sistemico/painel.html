@@ -200,7 +200,7 @@
           </div>
 
           <div class="bloco-controle">
-            <div class="ev-section-label">3. O que os óculos estão vendo (troca suave sentado)</div>
+            <div class="ev-section-label">3. Ponto de vista nos óculos</div>
             <div class="ev-btn-row">
               <button class="ev-btn active" type="button" data-vista="observador">👁 Observador (borda)</button>
               <button class="ev-btn" type="button" data-vista="aerea">🦅 Vista de Cima</button>
@@ -213,15 +213,15 @@
             <div class="ev-btn-row">
               <button id="btn-linhas" class="ev-btn active" type="button">Linhas de olhar: ON</button>
               <button id="btn-edicao-oculos" class="ev-btn active" type="button">Óculos podem mover: SIM</button>
-              <button id="btn-sino" class="ev-btn" type="button">🔔 Sino suave</button>
+              <button id="btn-sino" class="ev-btn" type="button">🔔 Tocar sino</button>
               <button id="btn-resetar" class="ev-btn" type="button">Reiniciar (1-2-3)</button>
             </div>
           </div>
 
           <div>
-            <div class="ev-section-label">5. Encerramento seguro</div>
+            <div class="ev-section-label">5. Encerrar sessão</div>
             <div class="ev-btn-row">
-              <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button">Encerramento suave</button>
+              <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button">Encerrar</button>
               <button id="btn-retomar" class="ev-btn" type="button">Retomar campo</button>
             </div>
             <div id="log-acao" class="ev-hint" style="margin-top: 8px;">Pronto para sincronizar.</div>
@@ -707,7 +707,7 @@
       document.getElementById("btn-sino").addEventListener("click", function () {
         estado.sinoId = Date.now();
         motorSom.tocarSinoSuave();
-        enviarEstado("Sino suave tocado");
+        enviarEstado("Sino tocado");
       });
 
       document.getElementById("btn-resetar").addEventListener("click", function () {
@@ -722,7 +722,7 @@
         document.getElementById("btn-encerrar-topo"),
         document.getElementById("btn-mobile-encerrar")
       ];
-      var labelsEnc = ["Encerramento suave", "Encerrar", "⏹ Encerrar"];
+      var labelsEnc = ["Encerrar", "Encerrar", "⏹ Encerrar"];
 
       function resetarConfirmarEncerrar() {
         confirmandoEncerrar = false;
@@ -751,7 +751,7 @@
         }
         resetarConfirmarEncerrar();
         estado.encerrada = true;
-        enviarEstado("Encerramento suave enviado");
+        enviarEstado("Sessão encerrada");
       }
 
       btnsEnc.forEach(function (b) {

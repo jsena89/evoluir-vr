@@ -25,4 +25,5 @@
 - **Operação em grupo:** nas aplicações voltadas a clientes e alunos, evitar menus complexos ou uso obrigatório de controles para o participante. O facilitador comanda tudo por um painel web simples no tablet ou computador.
 - **Privacidade e LGPD:** nunca gravar voz, imagem ou dados identificáveis dos participantes em servidores externos, nem exigir login pessoal nos óculos.
 - **Ética e linguagem:** separar com clareza o que é psicoterapia clínica conduzida por psicólogo, seguindo as normas do CFP, do que é curso, workshop ou terapia integrativa. Nunca incluir promessas de cura ou resultados garantidos nos textos das interfaces.
+- **Tom de texto (sem adjetivação excessiva):** evitar adjetivos repetitivos ou forçados nas interfaces e descrições (como "suave", "com calma", "sereno", "acolhedor", "tranquilo", "gentil"). O ambiente, o som e o ritmo entregam a sensação — os textos devem ser curtos, objetivos e funcionais.
 - **Regra para novas conversas:** sempre ler `AGENTS.md`, `DECISOES.md` e `docs/CONTEXTO_EVOLUIR.md` antes de propor ou construir qualquer aplicativo novo.

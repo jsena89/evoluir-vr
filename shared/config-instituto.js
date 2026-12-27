@@ -16,8 +16,8 @@
     firebaseDbUrlPadrao: "https://evoluir-vr-default-rtdb.firebaseio.com",
     duracaoSugeridaMinutos: 12,
     textoAutonomia:
-      "Recurso auxiliar de realidade virtual sob mediação humana. Você pode fechar os olhos ou retirar os óculos a qualquer momento.",
+      "Você pode fechar os olhos ou retirar os óculos a qualquer momento.",
     textoRetornoGradual:
-      "Vivência encerrada. Retire os óculos com calma e permaneça sentado por 2 minutos antes de se levantar."
+      "Sessão encerrada. Retire os óculos e permaneça sentado por 2 minutos antes de se levantar."
   };
 })(window);
