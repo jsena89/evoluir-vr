@@ -489,6 +489,92 @@ body.ev-page {
   transform: translateX(-50%) translateY(0);
 }
 
+.ev-toast.erro {
+  background: #8e1e29;
+}
+
+/* Banner de alerta em destaque (ex.: queda de Wi-Fi durante a sessao) */
+.ev-banner-alerta {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--ev-ambar-suave);
+  border: 1.5px solid var(--ev-ambar-borda);
+  color: #7c490b;
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(135, 82, 16, 0.1);
+}
+
+.ev-banner-alerta.visivel {
+  display: flex;
+}
+
+.ev-banner-alerta.erro {
+  background: var(--ev-perigo-suave);
+  border-color: var(--ev-perigo-borda);
+  color: var(--ev-perigo);
+}
+
+/* Estado de confirmacao em 2 toques (evita encerramento acidental) */
+.ev-btn.confirmando {
+  background: var(--ev-perigo) !important;
+  border-color: var(--ev-perigo) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(180, 44, 57, 0.24);
+}
+
+/* Cartao recolhivel elegante (Lei de Hick: esconde ajustes extras por padrao) */
+.ev-card-details {
+  background: var(--ev-superficie);
+  border: 1px solid var(--ev-borda);
+  border-radius: var(--ev-raio-card);
+  padding: 20px 24px;
+  box-shadow: var(--ev-sombra-card);
+}
+
+.ev-card-details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ev-card-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ev-card-details > summary::after {
+  content: "Abrir ▾";
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ev-roxo);
+  background: var(--ev-roxo-suave);
+  padding: 7px 13px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.ev-card-details[open] > summary::after {
+  content: "Recolher ▴";
+}
+
+.ev-card-details-body {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ev-borda);
+}
+
+/* Barra inferior ergonomica no celular (Lei de Fitts — alcance do polegar) */
+.ev-bottom-bar {
+  display: none;
+}
+
 .ev-footer {
   text-align: center;
   font-size: 0.85rem;
@@ -501,18 +587,74 @@ body.ev-page {
   color: var(--ev-texto-suave);
 }
 
-@media (max-width: 640px) {
-  .ev-hero {
-    padding: 24px 20px;
+@media (max-width: 680px) {
+  body.ev-has-bottom-bar {
+    padding-bottom: 84px;
   }
-  .ev-hero-logo {
-    height: 48px;
+
+  .ev-topbar-inner {
+    padding: 9px 14px;
+    flex-wrap: nowrap;
   }
-  .ev-card {
-    padding: 18px 16px;
+
+  .ev-brand-logo {
+    height: 32px;
   }
+
   .ev-brand-sep,
-  .ev-brand-title span {
-    display: none;
+  .ev-brand-title,
+  .ev-hide-mobile {
+    display: none !important;
+  }
+
+  .ev-status {
+    font-size: 0.8rem;
+    padding: 6px 11px;
+  }
+
+  .ev-hero {
+    padding: 24px 18px;
+  }
+
+  .ev-hero-logo {
+    height: 46px;
+  }
+
+  .ev-card,
+  .ev-card-details {
+    padding: 17px 15px;
+  }
+
+  .ev-container {
+    padding: 16px 12px 48px;
+    gap: 14px;
+  }
+
+  .ev-bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--ev-borda);
+    box-shadow: 0 -6px 24px rgba(48, 22, 66, 0.1);
+  }
+
+  .ev-bottom-bar .ev-btn {
+    min-height: 48px;
+    padding: 8px 6px;
+    font-size: 0.82rem;
+    border-radius: 13px;
+  }
+
+  .ev-toast {
+    bottom: 84px;
   }
 }

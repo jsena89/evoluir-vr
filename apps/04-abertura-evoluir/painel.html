@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Painel — Abertura Instituto Evoluir | VR</title>
+  <link rel="manifest" href="../../manifest.json">
   <link rel="stylesheet" href="../../shared/tema-evoluir.css">
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
   <script src="../../shared/audio-natureza.js"></script>
+  <script src="../../shared/pwa-register.js"></script>
   <style>
     .topbar-right {
       display: flex;
@@ -130,7 +132,7 @@
     }
   </style>
 </head>
-<body class="ev-page">
+<body class="ev-page ev-has-bottom-bar">
   <nav class="ev-topbar" aria-label="Barra do Facilitador">
     <div class="ev-topbar-inner">
       <a class="ev-brand-lockup" href="../../index.html" title="Voltar à Central">
@@ -144,13 +146,16 @@
 
       <div class="topbar-right">
         <div id="status-conexao" class="ev-status">Conectando...</div>
-        <a id="link-abrir-oculos" class="ev-btn" href="./index.html" target="_blank" rel="noopener" style="min-height: 40px; padding: 8px 13px;">Abrir nos Óculos</a>
-        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger" type="button" style="min-height: 40px; padding: 8px 13px;">Encerrar</button>
+        <a id="link-abrir-oculos" class="ev-btn ev-hide-mobile" href="./index.html" target="_blank" rel="noopener">Abrir nos Óculos</a>
+        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger ev-hide-mobile" type="button">Encerrar</button>
       </div>
     </div>
   </nav>
 
   <main class="ev-container">
+    <div id="banner-alerta-rede" class="ev-banner-alerta" role="alert">
+      <span id="texto-alerta-rede">Sem internet agora — os óculos continuam funcionando normalmente.</span>
+    </div>
     <!-- PASSO 1: INICIAR JORNADA AUTOMATICA -->
     <section class="ev-card">
       <div class="ev-card-header">
@@ -252,7 +257,7 @@
     <!-- PASSO 3: ENCERRAMENTO -->
     <section class="ev-card">
       <div class="ev-btn-row">
-        <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 240px;">
+        <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 180px;">
           Encerramento suave em todos os óculos
         </button>
         <button id="btn-retomar" class="ev-btn" type="button">
@@ -273,10 +278,17 @@
             <option value="local">Teste offline (abas neste PC)</option>
           </select>
           <button id="btn-conectar" class="ev-btn ev-btn-primary" type="button">Reconectar</button>
+          <button id="btn-gerar-sala-privada" class="ev-btn" type="button">Gerar código privado</button>
         </div>
       </details>
     </section>
   </main>
+
+  <div class="ev-bottom-bar" role="toolbar" aria-label="Atalhos rápidos">
+    <button id="btn-mobile-auto" class="ev-btn ev-btn-brand" type="button">▶ 3 min</button>
+    <button id="btn-mobile-voz" class="ev-btn" type="button">🎙 Voz</button>
+    <button id="btn-mobile-encerrar" class="ev-btn ev-btn-danger" type="button">⏹ Encerrar</button>
+  </div>
 
   <div id="ev-toast" class="ev-toast" role="status" aria-live="polite"></div>
 
@@ -301,6 +313,8 @@
       var tituloJornada = document.getElementById("titulo-jornada-status");
       var subJornada = document.getElementById("sub-jornada-status");
       var barraProgresso = document.getElementById("barra-progresso");
+      var bannerAlertaEl = document.getElementById("banner-alerta-rede");
+      var textoAlertaEl = document.getElementById("texto-alerta-rede");
       var toastEl = document.getElementById("ev-toast");
       var timerToast = null;
 
@@ -322,14 +336,34 @@
         atualizadoEm: Date.now()
       };
 
-      function mostrarToast(msg) {
-        toastEl.textContent = "✓ " + msg;
+      function mostrarToast(msg, ehErro) {
+        toastEl.classList.toggle("erro", !!ehErro);
+        toastEl.textContent = (ehErro ? "⚠ " : "✓ ") + msg;
         toastEl.classList.add("visivel");
         clearTimeout(timerToast);
         timerToast = setTimeout(function () {
           toastEl.classList.remove("visivel");
-        }, 2200);
+        }, ehErro ? 3300 : 2200);
       }
+
+      function atualizarBannerRede(visivel, msg, ehErro) {
+        if (!bannerAlertaEl) {
+          return;
+        }
+        bannerAlertaEl.classList.toggle("visivel", !!visivel);
+        bannerAlertaEl.classList.toggle("erro", !!ehErro);
+        if (msg && textoAlertaEl) {
+          textoAlertaEl.textContent = msg;
+        }
+      }
+
+      window.addEventListener("offline", function () {
+        atualizarBannerRede(true, "Sem internet agora — os óculos continuam funcionando normalmente.", false);
+      });
+      window.addEventListener("online", function () {
+        atualizarBannerRede(false);
+        mostrarToast("Conexão Wi-Fi restabelecida");
+      });
 
       function renderizarFrota(lista) {
         var ativos = lista || [];
@@ -353,17 +387,22 @@
             mapa[k] = semNum[idx++];
           }
         }
-        frotaSlotsEl.innerHTML = "";
+        frotaSlotsEl.textContent = "";
         for (var s = 1; s <= 12; s++) {
           var div = document.createElement("div");
           div.className = "slot-oculos";
           var etiq = "#" + (s < 10 ? "0" + s : s);
+          var sp = document.createElement("span");
+          sp.textContent = etiq;
+          var sm = document.createElement("small");
           if (mapa[s]) {
             div.classList.add(mapa[s].vr ? "em-vr" : "online");
-            div.innerHTML = "<span>" + etiq + "</span><small>" + (mapa[s].vr ? "No VR" : "Pronto") + "</small>";
+            sm.textContent = mapa[s].vr ? "No VR" : "Pronto";
           } else {
-            div.innerHTML = "<span>" + etiq + "</span><small>Livre</small>";
+            sm.textContent = "Livre";
           }
+          div.appendChild(sp);
+          div.appendChild(sm);
           frotaSlotsEl.appendChild(div);
         }
       }
@@ -389,8 +428,15 @@
           return;
         }
         conexao.enviarEstado(Object.assign({}, estado)).then(function (res) {
-          if (res && res.ok && !silencioso) {
-            mostrarToast(desc);
+          if (res && res.ok) {
+            atualizarBannerRede(false);
+            if (!silencioso) {
+              mostrarToast(desc);
+            }
+          } else {
+            var errMsg = (res && res.mensagem) || "Não foi possível enviar o comando. Verifique o Wi-Fi.";
+            atualizarBannerRede(true, errMsg, true);
+            mostrarToast(errMsg, true);
           }
         });
       }
@@ -502,15 +548,65 @@
         enviar("Volume: " + this.value + "%");
       });
 
+      var confirmandoEncerrar = false;
+      var timerConfirmar = null;
+      var btnsEnc = [
+        document.getElementById("btn-encerrar"),
+        document.getElementById("btn-encerrar-topo"),
+        document.getElementById("btn-mobile-encerrar")
+      ];
+      var labelsEnc = ["Encerramento suave em todos os óculos", "Encerrar", "⏹ Encerrar"];
+
+      function resetarConfirmarEncerrar() {
+        confirmandoEncerrar = false;
+        clearTimeout(timerConfirmar);
+        btnsEnc.forEach(function (b, idx) {
+          if (b) {
+            b.classList.remove("confirmando");
+            b.textContent = labelsEnc[idx];
+          }
+        });
+      }
+
       function acionarEncerramento() {
+        if (!confirmandoEncerrar) {
+          confirmandoEncerrar = true;
+          btnsEnc.forEach(function (b, idx) {
+            if (b) {
+              b.classList.add("confirmando");
+              b.textContent = idx === 2 ? "Confirmar?" : "Toque de novo para confirmar";
+            }
+          });
+          mostrarToast("Toque mais uma vez em Encerrar para finalizar");
+          clearTimeout(timerConfirmar);
+          timerConfirmar = setTimeout(resetarConfirmarEncerrar, 4500);
+          return;
+        }
+        resetarConfirmarEncerrar();
         pararAutomatico();
         estado.encerrada = true;
         enviar("Encerramento suave enviado");
       }
 
-      document.getElementById("btn-encerrar").addEventListener("click", acionarEncerramento);
-      document.getElementById("btn-encerrar-topo").addEventListener("click", acionarEncerramento);
+      btnsEnc.forEach(function (b) {
+        if (b) {
+          b.addEventListener("click", acionarEncerramento);
+        }
+      });
+
+      var btnMobAuto = document.getElementById("btn-mobile-auto");
+      if (btnMobAuto) {
+        btnMobAuto.addEventListener("click", iniciarAutomatico);
+      }
+      var btnMobVoz = document.getElementById("btn-mobile-voz");
+      if (btnMobVoz) {
+        btnMobVoz.addEventListener("click", function () {
+          btnVoz.click();
+        });
+      }
+
       document.getElementById("btn-retomar").addEventListener("click", function () {
+        resetarConfirmarEncerrar();
         pararAutomatico();
         estado.ato = 1;
         estado.encerrada = false;
@@ -561,6 +657,16 @@
       }
 
       document.getElementById("btn-conectar").addEventListener("click", conectar);
+      var btnGerarPrivada = document.getElementById("btn-gerar-sala-privada");
+      if (btnGerarPrivada) {
+        btnGerarPrivada.addEventListener("click", function () {
+          if (EvoluirSync.gerarCodigoSalaPrivado) {
+            inputSala.value = EvoluirSync.gerarCodigoSalaPrivado();
+            conectar();
+            mostrarToast("Nova sala privada: " + inputSala.value);
+          }
+        });
+      }
 
       var cfgIni = EvoluirSync.carregarConfig();
       inputSala.value = cfgIni.sala || "EVOLUIR01";

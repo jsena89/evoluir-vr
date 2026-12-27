@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Painel do Facilitador — Sala de Regulação | Instituto Evoluir VR</title>
+  <link rel="manifest" href="../../manifest.json">
   <link rel="stylesheet" href="../../shared/tema-evoluir.css">
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
   <script src="../../shared/audio-natureza.js"></script>
+  <script src="../../shared/pwa-register.js"></script>
   <style>
     .topbar-right {
       display: flex;
@@ -269,7 +271,7 @@
     }
   </style>
 </head>
-<body class="ev-page">
+<body class="ev-page ev-has-bottom-bar">
   <!-- Barra superior fixa com logo Evoluir e acao rapida de encerramento -->
   <nav class="ev-topbar" aria-label="Barra do Facilitador">
     <div class="ev-topbar-inner">
@@ -284,13 +286,16 @@
 
       <div class="topbar-right">
         <div id="status-conexao" class="ev-status">Conectando...</div>
-        <a id="link-abrir-cena" class="ev-btn" href="./index.html" target="_blank" rel="noopener" style="min-height: 40px; padding: 8px 13px;">Abrir nos Óculos</a>
-        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger" type="button" style="min-height: 40px; padding: 8px 13px;">Encerrar com calma</button>
+        <a id="link-abrir-cena" class="ev-btn ev-hide-mobile" href="./index.html" target="_blank" rel="noopener">Abrir nos Óculos</a>
+        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger ev-hide-mobile" type="button">Encerrar com calma</button>
       </div>
     </div>
   </nav>
 
   <main class="ev-container">
+    <div id="banner-alerta-rede" class="ev-banner-alerta" role="alert">
+      <span id="texto-alerta-rede">Sem internet agora — os óculos continuam funcionando normalmente.</span>
+    </div>
     <!-- PASSO 1: OCULOS CONECTADOS -->
     <section class="ev-card">
       <div class="ev-card-header">
@@ -311,7 +316,7 @@
             <span class="legenda-item"><span class="legenda-cor" style="background: #d48224;"></span> Na tela inicial</span>
             <span class="legenda-item"><span class="legenda-cor" style="background: #cbc4d6;"></span> Livre</span>
           </div>
-          <a class="ev-btn" href="./teste-carga.html" target="_blank" rel="noopener" style="min-height: 36px; padding: 6px 12px; font-size: 0.84rem;">Testar Wi-Fi (12 óculos)</a>
+          <a class="ev-btn" href="./teste-carga.html" target="_blank" rel="noopener" style="font-size: 0.86rem;">Testar Wi-Fi (12 óculos)</a>
         </div>
         <div id="frota-slots" class="frota-slots" aria-live="polite"></div>
       </div>
@@ -389,17 +394,18 @@
       <div id="log-ultimo-envio" class="log-line">Pronto para iniciar a vivência.</div>
     </section>
 
-    <!-- PASSO 3: AJUSTES EXTRAS OPCIONAIS -->
-    <section class="ev-card">
-      <div class="ev-card-header">
+    <!-- PASSO 3: AJUSTES EXTRAS OPCIONAIS (RECOLHIDO POR PADRAO — LEI DE HICK) -->
+    <details class="ev-card-details" id="secao-ajustes-extras">
+      <summary>
         <div class="ev-card-title-wrap">
           <span class="ev-passo-num">3</span>
           <div>
-            <h2>Ajustes extras da cena e mensagens (opcional)</h2>
-            <p class="ev-card-sub">Use se quiser personalizar o clima, trocar o banco de visão ou mostrar uma frase curta nos óculos.</p>
+            <h2 style="margin: 0; font-size: 1.15rem;">Ajustes extras da cena e frases (opcional)</h2>
+            <p class="ev-card-sub">Personalizar horário, banco de visão, ritmo da Lótus, frases nos óculos ou MP3 local.</p>
           </div>
         </div>
-      </div>
+      </summary>
+      <div class="ev-card-details-body">
 
       <div class="ev-section-label">Horário e luz do Santuário</div>
       <div class="ev-btn-row" id="grupo-clima">
@@ -452,7 +458,7 @@
           type="text"
           maxlength="90"
           placeholder="Ou escreva uma frase curta para exibir nos óculos..."
-          style="flex: 1; min-width: 220px;"
+          style="flex: 1; min-width: 180px;"
         >
         <button id="btn-enviar-msg" class="ev-btn ev-btn-primary" type="button">Mostrar frase</button>
       </div>
@@ -472,7 +478,8 @@
           O arquivo fica apenas neste computador/tablet (nunca é enviado à internet).
         </div>
       </details>
-    </section>
+      </div>
+    </details>
 
     <!-- PASSO 4: ENCERRAMENTO SEGURO -->
     <section class="ev-card">
@@ -487,7 +494,7 @@
       </div>
 
       <div class="ev-btn-row">
-        <button id="btn-encerrar-todos" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 240px;">
+        <button id="btn-encerrar-todos" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 180px;">
           Encerramento suave em todos os óculos
         </button>
         <button id="btn-retomar-todos" class="ev-btn" type="button">
@@ -524,9 +531,11 @@
         </div>
         <div class="ev-btn-row" style="margin-top: 12px;">
           <button id="btn-conectar" class="ev-btn ev-btn-primary" type="button">Reconectar sala</button>
+          <button id="btn-gerar-sala-privada" class="ev-btn" type="button">Gerar código privado</button>
           <button id="btn-copiar-link" class="ev-btn" type="button">Copiar link para os óculos</button>
         </div>
         <div id="caixa-link" class="link-box" aria-live="polite"></div>
+        <div id="diagnostico-tecnico" class="ev-hint" style="margin-top: 8px;">Diagnóstico de rede: 0 falhas nesta sessão.</div>
       </details>
     </section>
 
@@ -534,6 +543,13 @@
       Instituto Evoluir • Privacidade e LGPD: trafegam apenas comandos anônimos, sem gravação de voz, imagem ou nomes
     </footer>
   </main>
+
+  <!-- Barra fixa inferior no celular (alcance do polegar — Lei de Fitts) -->
+  <div class="ev-bottom-bar" role="toolbar" aria-label="Atalhos rápidos">
+    <button id="btn-mobile-voz" class="ev-btn" type="button">🎙 Voz</button>
+    <button id="btn-mobile-sino" class="ev-btn" type="button">🔔 Sino</button>
+    <button id="btn-mobile-encerrar" class="ev-btn ev-btn-danger" type="button">⏹ Encerrar</button>
+  </div>
 
   <div id="ev-toast" class="ev-toast" role="status" aria-live="polite"></div>
 
@@ -553,11 +569,15 @@
       var caixaLinkEl = document.getElementById("caixa-link");
       var linkAbrirCenaEl = document.getElementById("link-abrir-cena");
       var logEl = document.getElementById("log-ultimo-envio");
+      var bannerAlertaEl = document.getElementById("banner-alerta-rede");
+      var textoAlertaEl = document.getElementById("texto-alerta-rede");
+      var diagEl = document.getElementById("diagnostico-tecnico");
       var toastEl = document.getElementById("ev-toast");
       var timerToast = null;
 
       var btnAudioToggle = document.getElementById("btn-audio-toggle");
       var btnVozAoVivo = document.getElementById("btn-voz-ao-vivo");
+      var btnMobileVoz = document.getElementById("btn-mobile-voz");
       var inputVolume = document.getElementById("input-volume");
       var labelVolume = document.getElementById("label-volume");
       var btnOcultarPlaca = document.getElementById("btn-ocultar-placa");
@@ -582,17 +602,55 @@
         atualizadoEm: Date.now()
       };
 
-      function mostrarToast(texto) {
+      function mostrarToast(texto, ehErro) {
         if (!toastEl) {
           return;
         }
-        toastEl.textContent = "✓ " + texto;
+        toastEl.classList.toggle("erro", !!ehErro);
+        toastEl.textContent = (ehErro ? "⚠ " : "✓ ") + texto;
         toastEl.classList.add("visivel");
         clearTimeout(timerToast);
         timerToast = setTimeout(function () {
           toastEl.classList.remove("visivel");
-        }, 2300);
+        }, ehErro ? 3400 : 2300);
       }
+
+      function atualizarBannerRede(visivel, msg, ehErro) {
+        if (!bannerAlertaEl) {
+          return;
+        }
+        bannerAlertaEl.classList.toggle("visivel", !!visivel);
+        bannerAlertaEl.classList.toggle("erro", !!ehErro);
+        if (msg && textoAlertaEl) {
+          textoAlertaEl.textContent = msg;
+        }
+      }
+
+      function atualizarDiagnostico() {
+        if (!diagEl || !EvoluirSync.obterContagemErros) {
+          return;
+        }
+        var errs = EvoluirSync.obterContagemErros();
+        var logs = EvoluirSync.obterLogTecnico ? EvoluirSync.obterLogTecnico() : [];
+        diagEl.textContent =
+          "Diagnóstico de rede: " +
+          errs +
+          (errs === 1 ? " falha" : " falhas") +
+          " nesta sessão" +
+          (logs.length ? " • Último registro: " + logs[0].hora + " — " + logs[0].detalhe : ".");
+      }
+
+      window.addEventListener("offline", function () {
+        atualizarBannerRede(
+          true,
+          "Sem sinal de internet agora — os óculos continuam funcionando normalmente até o Wi-Fi voltar.",
+          false
+        );
+      });
+      window.addEventListener("online", function () {
+        atualizarBannerRede(false);
+        mostrarToast("Conexão Wi-Fi restabelecida");
+      });
 
       // ---------------------------------------------------------------------
       // 1. FROTA DE 12 OCULOS (LINGUAGEM AMIGAVEL)
@@ -720,12 +778,18 @@
             inputModo.value === "local"
               ? "Modo teste local • Sala " + sala
               : "Tudo pronto • Sala " + sala;
+          atualizarBannerRede(false);
+          atualizarDiagnostico();
           return;
         }
         if (tipo === "erro") {
           statusEl.classList.add("erro");
+          atualizarBannerRede(true, msg, true);
+        } else if (tipo === "aviso") {
+          atualizarBannerRede(true, msg + " Os óculos seguem funcionando normalmente.", false);
         }
         statusEl.textContent = msg;
+        atualizarDiagnostico();
       }
 
       function atualizarLinkPreview() {
@@ -742,20 +806,38 @@
           logEl.textContent = "Aguardando conexão da sala...";
           return;
         }
+        // Limiar de Doherty (< 400ms): feedback imediato se a rede demorar mais de 280ms
+        var timerLento = setTimeout(function () {
+          if (exibirToast !== false) {
+            mostrarToast("Enviando para os óculos...");
+          }
+        }, 280);
+
         conexao.enviarEstado(Object.assign({}, estado)).then(function (res) {
+          clearTimeout(timerLento);
           var hora = new Date().toLocaleTimeString("pt-BR");
+          atualizarDiagnostico();
           if (res && res.ok) {
             logEl.textContent = "Última ação às " + hora + ": " + descricao;
+            atualizarBannerRede(false);
             if (exibirToast !== false) {
               mostrarToast(descricao);
             }
           } else {
-            logEl.textContent = "Não foi possível enviar às " + hora + ": " + ((res && res.mensagem) || "verifique o Wi-Fi.");
+            var errMsg = (res && res.mensagem) || "Não foi possível enviar. Verifique o Wi-Fi.";
+            logEl.textContent = "Falha às " + hora + ": " + errMsg;
+            atualizarBannerRede(true, errMsg, true);
+            mostrarToast(errMsg, true);
           }
         });
       }
 
       function conectarSala() {
+        var btnConectar = document.getElementById("btn-conectar");
+        if (btnConectar) {
+          btnConectar.textContent = "Conectando...";
+          btnConectar.disabled = true;
+        }
         var cfg = EvoluirSync.salvarConfig(obterCfgFormulario());
         inputSala.value = cfg.sala;
         inputModo.value = cfg.modo;
@@ -776,12 +858,19 @@
 
         if (conexao) {
           conexao.testarConexao().then(function (res) {
+            if (btnConectar) {
+              btnConectar.textContent = "Reconectar sala";
+              btnConectar.disabled = false;
+            }
             if (res && res.ok) {
               enviarEstadoAtual("Sala " + cfg.sala + " conectada", false);
             } else if (res && res.mensagem) {
               atualizarStatus("erro", res.mensagem);
             }
           });
+        } else if (btnConectar) {
+          btnConectar.textContent = "Reconectar sala";
+          btnConectar.disabled = false;
         }
       }
 
@@ -811,6 +900,10 @@
           ? "🎙 Voz ao Vivo ATIVA (som em 25%)"
           : "🎙 Vou falar agora (abaixar som p/ 25%)";
         btnVozAoVivo.classList.toggle("voz-ativa", estado.modoVozAoVivo);
+        if (btnMobileVoz) {
+          btnMobileVoz.classList.toggle("voz-ativa", estado.modoVozAoVivo);
+          btnMobileVoz.textContent = estado.modoVozAoVivo ? "🎙 Voz ON" : "🎙 Voz";
+        }
 
         var pct = Math.round(estado.volumeNatureza * 100);
         inputVolume.value = pct;
@@ -1075,15 +1168,70 @@
         enviarEstadoAtual("Frase enviada nos óculos");
       });
 
-      function acionarEncerramento() {
+      // Protecao contra toque acidental: encerramento pede 2 toques em 4 segundos
+      var confirmandoEncerrar = false;
+      var timerConfirmarEncerrar = null;
+      var botoesEncerrar = [
+        document.getElementById("btn-encerrar-todos"),
+        document.getElementById("btn-encerrar-topo"),
+        document.getElementById("btn-mobile-encerrar")
+      ];
+      var textosOriginaisEncerrar = [
+        "Encerramento suave em todos os óculos",
+        "Encerrar com calma",
+        "⏹ Encerrar"
+      ];
+
+      function resetarConfirmacaoEncerrar() {
+        confirmandoEncerrar = false;
+        clearTimeout(timerConfirmarEncerrar);
+        botoesEncerrar.forEach(function (b, idx) {
+          if (b) {
+            b.classList.remove("confirmando");
+            b.textContent = textosOriginaisEncerrar[idx];
+          }
+        });
+      }
+
+      function acionarEncerramentoSeguro() {
+        if (!confirmandoEncerrar) {
+          confirmandoEncerrar = true;
+          botoesEncerrar.forEach(function (b, idx) {
+            if (b) {
+              b.classList.add("confirmando");
+              b.textContent = idx === 2 ? "Confirmar?" : "Toque de novo para confirmar";
+            }
+          });
+          mostrarToast("Toque mais uma vez em Encerrar para finalizar os óculos");
+          clearTimeout(timerConfirmarEncerrar);
+          timerConfirmarEncerrar = setTimeout(resetarConfirmacaoEncerrar, 4500);
+          return;
+        }
+        resetarConfirmacaoEncerrar();
         estado.encerrada = true;
         enviarEstadoAtual("Encerramento suave enviado a todos os óculos");
       }
 
-      document.getElementById("btn-encerrar-todos").addEventListener("click", acionarEncerramento);
-      document.getElementById("btn-encerrar-topo").addEventListener("click", acionarEncerramento);
+      botoesEncerrar.forEach(function (b) {
+        if (b) {
+          b.addEventListener("click", acionarEncerramentoSeguro);
+        }
+      });
+
+      if (btnMobileVoz) {
+        btnMobileVoz.addEventListener("click", function () {
+          btnVozAoVivo.click();
+        });
+      }
+      var btnMobileSino = document.getElementById("btn-mobile-sino");
+      if (btnMobileSino) {
+        btnMobileSino.addEventListener("click", function () {
+          document.getElementById("btn-sino").click();
+        });
+      }
 
       document.getElementById("btn-retomar-todos").addEventListener("click", function () {
+        resetarConfirmacaoEncerrar();
         estado.encerrada = false;
         enviarEstadoAtual("Sala pronta para nova turma");
       });
@@ -1096,11 +1244,28 @@
       inputDbUrl.addEventListener("input", atualizarLinkPreview);
 
       document.getElementById("btn-conectar").addEventListener("click", conectarSala);
-      document.getElementById("btn-copiar-link").addEventListener("click", function () {
+
+      var btnGerarPrivada = document.getElementById("btn-gerar-sala-privada");
+      if (btnGerarPrivada) {
+        btnGerarPrivada.addEventListener("click", function () {
+          if (EvoluirSync.gerarCodigoSalaPrivado) {
+            inputSala.value = EvoluirSync.gerarCodigoSalaPrivado();
+            conectarSala();
+            mostrarToast("Nova sala privada criada: " + inputSala.value);
+          }
+        });
+      }
+
+      var btnCopiarPrincipal = document.getElementById("btn-copiar-link");
+      btnCopiarPrincipal.addEventListener("click", function () {
         var link = EvoluirSync.gerarLinkOculos(obterCfgFormulario(), "./index.html");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(link).then(function () {
+            btnCopiarPrincipal.textContent = "✓ Copiado!";
             mostrarToast("Link copiado para os óculos");
+            setTimeout(function () {
+              btnCopiarPrincipal.textContent = "Copiar link para os óculos";
+            }, 1800);
           });
         }
       });

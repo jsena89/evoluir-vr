@@ -733,10 +733,13 @@
     }
 
     function aplicarEstado(novo) {
-      if (!novo || typeof novo !== "object") {
+      var limpo = EvoluirSync.sanitizarEstadoAbertura
+        ? EvoluirSync.sanitizarEstadoAbertura(novo)
+        : novo;
+      if (!limpo || typeof limpo !== "object") {
         return;
       }
-      estado = Object.assign({}, estado, novo);
+      estado = Object.assign({}, estado, limpo);
 
       if (window.AberturaEvoluirAPI) {
         AberturaEvoluirAPI.definirAto(estado.ato);

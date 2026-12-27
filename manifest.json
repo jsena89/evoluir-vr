@@ -1,0 +1,17 @@
+{
+  "name": "Instituto Evoluir — Central VR",
+  "short_name": "Evoluir VR",
+  "description": "Experiências em Realidade Virtual sob mediação humana para o Instituto Evoluir.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4f9",
+  "theme_color": "#612272",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./shared/assets/logo-evoluir.png",
+      "sizes": "685x254",
+      "type": "image/png"
+    }
+  ]
+}

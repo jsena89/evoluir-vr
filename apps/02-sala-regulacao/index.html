@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sala de Regulação Guiada | Instituto Evoluir VR</title>
+  <link rel="manifest" href="../../manifest.json">
   <link rel="stylesheet" href="../../shared/tema-evoluir.css">
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="../../shared/vendor/aframe-1.6.0.min.js"></script>
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
   <script src="../../shared/audio-natureza.js"></script>
   <script src="../../shared/conforto-vr.js"></script>
+  <script src="../../shared/pwa-register.js"></script>
   <script src="./cena-regulacao.js"></script>
   <style>
     body {
@@ -320,6 +322,13 @@
         <span id="texto-status-entrada">Conectando à sala...</span>
       </div>
 
+      <div id="progresso-3d-wrap" style="margin: -6px 0 16px; font-size: 0.84rem; color: var(--ev-texto-suave);">
+        <div id="progresso-3d-texto">Preparando natureza 3D fotorealista...</div>
+        <div style="height: 6px; border-radius: 999px; background: #ece7f2; overflow: hidden; margin-top: 6px;">
+          <div id="progresso-3d-barra" style="height: 100%; width: 12%; background: var(--ev-gradiente-espiral); transition: width 0.35s ease;"></div>
+        </div>
+      </div>
+
       <button id="btn-entrar-sala" class="btn-principal" type="button">
         Entrar na Sala de Regulação (VR)
       </button>
@@ -329,9 +338,9 @@
       </p>
 
       <div class="rodape-acoes">
-        <button id="btn-toggle-config" class="ev-btn" type="button" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Ajustar sala / número</button>
-        <a class="ev-btn" href="./painel.html" target="_blank" rel="noopener" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Painel do Facilitador</a>
-        <a class="ev-btn" href="../../index.html" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Início</a>
+        <button id="btn-toggle-config" class="ev-btn" type="button" style="font-size: 0.86rem;">Ajustar sala / número</button>
+        <a class="ev-btn" href="./painel.html" target="_blank" rel="noopener" style="font-size: 0.86rem;">Painel do Facilitador</a>
+        <a class="ev-btn" href="../../index.html" style="font-size: 0.86rem;">Início</a>
       </div>
 
       <div id="painel-config-sala">

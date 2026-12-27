@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "salas": {
+      "$sala": {
+        ".read": "$sala.length >= 6 && $sala.length <= 24 && $sala.matches(/^[A-Z0-9-]+$/)",
+
+        "regulacao": {
+          ".write": "$sala.length >= 6 && $sala.length <= 24 && $sala.matches(/^[A-Z0-9-]+$/)",
+          ".validate": "newData.hasChildren(['clima', 'atualizadoEm']) && newData.child('clima').isString() && newData.child('clima').val().length <= 24 && newData.child('atualizadoEm').isNumber() && (!newData.hasChild('mensagem') || (newData.child('mensagem').isString() && newData.child('mensagem').val().length <= 100)) && (!newData.hasChild('volumeNatureza') || (newData.child('volumeNatureza').isNumber() && newData.child('volumeNatureza').val() >= 0 && newData.child('volumeNatureza').val() <= 1)) && (!newData.hasChild('vento') || (newData.child('vento').isNumber() && newData.child('vento').val() >= 0 && newData.child('vento').val() <= 3)) && (!newData.hasChild('perspectiva') || (newData.child('perspectiva').isString() && newData.child('perspectiva').val().length <= 24)) && (!newData.hasChild('modoLotus') || (newData.child('modoLotus').isString() && newData.child('modoLotus').val().length <= 24))"
+        },
+
+        "abertura": {
+          ".write": "$sala.length >= 6 && $sala.length <= 24 && $sala.matches(/^[A-Z0-9-]+$/)",
+          ".validate": "newData.hasChildren(['ato', 'atualizadoEm']) && newData.child('ato').isNumber() && newData.child('ato').val() >= 1 && newData.child('ato').val() <= 5 && newData.child('atualizadoEm').isNumber() && (!newData.hasChild('frase') || (newData.child('frase').isString() && newData.child('frase').val().length <= 80)) && (!newData.hasChild('volume') || (newData.child('volume').isNumber() && newData.child('volume').val() >= 0 && newData.child('volume').val() <= 1))"
+        },
+
+        "campo": {
+          ".write": "$sala.length >= 6 && $sala.length <= 24 && $sala.matches(/^[A-Z0-9-]+$/)",
+          ".validate": "newData.hasChildren(['representantes', 'vista', 'atualizadoEm']) && newData.child('vista').isString() && newData.child('vista').val().length <= 20 && newData.child('atualizadoEm').isNumber() && (!newData.hasChild('autorId') || (newData.child('autorId').isString() && newData.child('autorId').val().length <= 24))"
+        },
+
+        "carga": {
+          ".write": "$sala.length >= 6 && $sala.length <= 24 && $sala.matches(/^[A-Z0-9-]+$/)",
+          ".validate": "newData.hasChildren(['rodadaId', 'atualizadoEm']) && newData.child('rodadaId').isString() && newData.child('rodadaId').val().length <= 40 && newData.child('atualizadoEm').isNumber()"
+        },
+
+        "oculos": {
+          "$oculosId": {
+            ".write": "$sala.length >= 6 && $sala.length <= 24 && $oculosId.length <= 24 && $oculosId.matches(/^[a-zA-Z0-9_-]+$/)",
+            ".validate": "!newData.exists() || (newData.hasChildren(['ts']) && newData.child('ts').isNumber() && (!newData.hasChild('fps') || (newData.child('fps').isNumber() && newData.child('fps').val() >= 0 && newData.child('fps').val() <= 240)) && (!newData.hasChild('numeroOculos') || (newData.child('numeroOculos').isNumber() && newData.child('numeroOculos').val() >= 0 && newData.child('numeroOculos').val() <= 24)) && (!newData.hasChild('latenciaMs') || (newData.child('latenciaMs').isNumber() && newData.child('latenciaMs').val() >= 0 && newData.child('latenciaMs').val() <= 15000)))"
+          }
+        }
+      }
+    }
+  }
+}

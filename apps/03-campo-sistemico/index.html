@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Campo Sistêmico 3D | Instituto Evoluir VR</title>
+  <link rel="manifest" href="../../manifest.json">
   <link rel="stylesheet" href="../../shared/tema-evoluir.css">
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="../../shared/vendor/aframe-1.6.0.min.js"></script>
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
   <script src="../../shared/audio-natureza.js"></script>
   <script src="../../shared/conforto-vr.js"></script>
+  <script src="../../shared/pwa-register.js"></script>
   <script src="./campo.js"></script>
   <style>
     body {
@@ -112,8 +114,8 @@
     .hud-btn {
       border: 1.5px solid #dfd7ea;
       border-radius: 11px;
-      padding: 7px 12px;
-      min-height: 38px;
+      padding: 8px 13px;
+      min-height: 44px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
@@ -345,7 +347,8 @@
         </a-entity>
       </a-entity>
 
-      <a-entity id="console-vr" position="0 0.52 -1.65" rotation="-30 0 0">
+      <!-- Console 3D aparece apenas dentro do VR (evita duplicacao com o menu 2D no computador) -->
+      <a-entity id="console-vr" visible="false" position="0 -50 0" rotation="-30 0 0">
         <a-entity id="console-vr-expandido" visible="true">
           <a-entity id="vr-btn-obs" class="interativo" position="-0.88 0.14 0" placa-vr-campo="titulo: Observador; corFundo: #612272; corBorda: #471556; corTexto: #ffffff; largura: 0.56; altura: 0.20"></a-entity>
           <a-entity id="vr-btn-aerea" class="interativo" position="-0.29 0.14 0" placa-vr-campo="titulo: Vista Cima; corBorda: #612272; largura: 0.56; altura: 0.20"></a-entity>

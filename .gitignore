@@ -1,0 +1,15 @@
+# Variáveis de ambiente e segredos locais (nunca subir para o GitHub)
+.env
+.env.*
+*.pem
+*.key
+
+# Arquivos de sistema e temporários
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+temp/
+
+# Dependências caso algum utilitário local seja criado no futuro
+node_modules/

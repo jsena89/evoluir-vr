@@ -32,7 +32,7 @@
 
 ## D-006 — Sincronização em tempo real com Firebase Realtime Database (plano gratuito)
 - **Data:** 19/12/2026
-- **Decisão:** Usar Firebase Realtime Database (Google, plano gratuito Spark, na conta pessoal `jsena89@gmail.com`) para sincronizar o painel do facilitador com os óculos Meta Quest 2 em tempo real, trafegando apenas comandos anônimos de estado da sala (sem dados pessoais, voz ou imagem) e sem gravar senhas ou chaves no código público.
+- **Decisão:** Usar Firebase Realtime Database (Google, plano gratuito Spark, na conta Google pessoal do responsável) para sincronizar o painel do facilitador com os óculos Meta Quest 2 em tempo real, trafegando apenas comandos anônimos de estado da sala (sem dados pessoais, voz ou imagem) e sem gravar senhas ou chaves no código público.
 - **Motivo:** Custo zero dentro do limite de 100 conexões simultâneas, não pausa o serviço por inatividade entre sessões do Instituto, funciona direto com GitHub Pages em HTTPS e reconecta óculos automaticamente ao estado atual da sala.
 - **Alternativas descartadas:** Supabase Realtime gratuito (pausa após 7 dias sem uso); modo local entre abas isolado (não sincroniza tablet com os óculos); servidor local com HTTPS na sala (maior esforço operacional).
 
@@ -98,3 +98,13 @@
   2. **App 04 — Abertura Assinatura Instituto Evoluir (`apps/04-abertura-evoluir`):** criar experiência coletiva sincronizada de 3 a 5 minutos para abertura/fechamento de cursos e workshops nos 12 óculos simultaneamente, com coreografia 3D de partículas que formam a **Espiral Luminosa do Instituto Evoluir**, trilha sonora espacial harmônica e painel do facilitador com modo automático de 1 clique ou manual.
 - **Motivo:** Aumentar drasticamente o realismo visual e o impacto emocional da imersão para a apresentação e uso no Instituto Evoluir sem exigir instalação de APK nos 12 óculos.
 - **Alternativas descartadas:** Migrar imediatamente para Unity/Godot com instalação manual de APK nos 12 aparelhos; manter apenas primitivas geométricas no Santuário.
+
+## D-015 — Blindagem de Segurança, Offline-First e Melhorias de UX/UI (Auditoria Completa)
+- **Data:** 27/12/2026
+- **Decisão:** Aplicar integralmente os 12 ajustes aprovados na auditoria de Segurança e UX/UI:
+  1. **Segurança e Validação:** criar regras rígidas com `.validate` de tipos/faixas/tamanhos em `docs/FIREBASE_REGRAS_SEGURAS.json`, gerador de código privado de sessão (`EV-XXXXXX`) nos painéis, sanitização estrita de todos os dados recebidos nos óculos, bloqueio de sobrescrita de servidor via `?db=` na URL quando houver servidor padrão configurado, `.gitignore` na raiz e remoção do e-mail pessoal do documento público `DECISOES.md`.
+  2. **Offline-First e Independência de CDN:** hospedar cópia local do A-Frame 1.6.0 em `shared/vendor/aframe-1.6.0.min.js`, adicionar `manifest.json` e Service Worker (`sw.js`) com cache leve para funcionamento resiliente mesmo se o Wi-Fi oscilar.
+  3. **Erros Amigáveis e Monitoramento:** substituir códigos técnicos HTTP na tela principal por avisos calmos em português + banner destacado quando a internet cair, guardando detalhes técnicos apenas em diagnóstico recolhido.
+  4. **Ergonomia Mobile, Foco e Simplicidade:** recolher o Passo 3 (ajustes avançados) na Sala de Regulação (Lei de Hick), ocultar console 3D fora do VR no Campo Sistêmico, garantir botões >= 44px e barra inferior na zona do polegar no celular (Lei de Fitts), confirmação em 2 toques no botão de encerrar, progresso real de carregamento dos modelos 3D no Santuário e eliminação de `innerHTML` dinâmico.
+- **Motivo:** Garantir operação segura, estável, intuitiva e sem acidentes em turmas reais no Instituto Evoluir, tanto em tablet quanto em celular e Meta Quest 2.
+- **Alternativas descartadas:** Depender de CDN externo para o motor 3D; manter 42 botões abertos na tela principal; permitir encerramento acidental em 1 toque sem confirmação.

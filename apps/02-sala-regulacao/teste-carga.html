@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verificação de Wi-Fi (12 Óculos) | Instituto Evoluir VR</title>
+  <link rel="manifest" href="../../manifest.json">
   <link rel="stylesheet" href="../../shared/tema-evoluir.css">
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
+  <script src="../../shared/pwa-register.js"></script>
   <style>
     .grid-3 {
       display: grid;
@@ -144,8 +146,8 @@
         </div>
       </a>
       <div class="ev-btn-row">
-        <a class="ev-btn" href="./painel.html" style="min-height: 40px; padding: 8px 13px;">Painel da Sala</a>
-        <a class="ev-btn" href="../../index.html" style="min-height: 40px; padding: 8px 13px;">Início</a>
+        <a class="ev-btn" href="./painel.html">Painel da Sala</a>
+        <a class="ev-btn" href="../../index.html">Início</a>
       </div>
     </div>
   </nav>
@@ -293,13 +295,18 @@
       }
 
       function desenharGradeInicial(qtd) {
-        gradeEl.innerHTML = "";
+        gradeEl.textContent = "";
         var cards = [];
         for (var i = 1; i <= qtd; i++) {
           var div = document.createElement("div");
           div.className = "card-oculos";
           var etiq = "#" + (i < 10 ? "0" + i : i);
-          div.innerHTML = "<strong>Óculos " + etiq + "</strong><span>Aguardando...</span>";
+          var strong = document.createElement("strong");
+          strong.textContent = "Óculos " + etiq;
+          var span = document.createElement("span");
+          span.textContent = "Aguardando...";
+          div.appendChild(strong);
+          div.appendChild(span);
           gradeEl.appendChild(div);
           cards.push(div);
         }

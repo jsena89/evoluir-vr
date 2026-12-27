@@ -1256,6 +1256,24 @@
       // Substitui primitivas geometricas por modelos 3D reais CC0 (Poly Haven) otimizados para Quest 2
       var self = this;
       var base3d = "../../shared/assets/3d/";
+      var carregados = 0;
+      var totalModelos = 5;
+
+      function atualizarProgresso3D() {
+        carregados += 1;
+        var pct = Math.min(100, Math.round((carregados / totalModelos) * 100));
+        var barra = document.getElementById("progresso-3d-barra");
+        var txt = document.getElementById("progresso-3d-texto");
+        if (barra) {
+          barra.style.width = pct + "%";
+        }
+        if (txt) {
+          txt.textContent =
+            carregados >= totalModelos
+              ? "✓ Natureza 3D fotorealista pronta"
+              : "Preparando natureza 3D (" + carregados + " de " + totalModelos + ")...";
+        }
+      }
 
       function medirModelo(obj) {
         obj.updateMatrixWorld(true);
@@ -1308,6 +1326,7 @@
         // Assim que as arvores reais carregam, oculta os placeholders geometricos!
         self.grupoFallbackNatureza.visible = false;
         self.modelosCarregados = true;
+        atualizarProgresso3D();
       });
 
       // 2. Arbustos florestais reais (Shrub 03 CC0)
@@ -1330,6 +1349,7 @@
         pontosArbustos.forEach(function (p, idx) {
           instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], true, idx * 0.8 + 4, 0.16);
         });
+        atualizarProgresso3D();
       });
 
       // 3. Samambaias reais escaneadas (Fern 02 CC0) nas margens sem invadir o deck
@@ -1352,6 +1372,7 @@
         pontosSam.forEach(function (p, idx) {
           instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], true, idx * 0.7 + 9, 0.12);
         });
+        atualizarProgresso3D();
       });
 
       // 4. Rochas de rio reais escaneadas (Rock 07 + Rock Moss Set 01 CC0) bem afastadas do deck
@@ -1370,6 +1391,7 @@
         pontosPedras.forEach(function (p) {
           instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], false, 0, 0.18);
         });
+        atualizarProgresso3D();
       });
 
       this.carregarGltfAframe(base3d + "rock_moss_set_01/rock_moss_set_01_1k.gltf", function (mesh) {
@@ -1384,6 +1406,7 @@
         pontosMusgo.forEach(function (p) {
           instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], false, 0, 0.16);
         });
+        atualizarProgresso3D();
       });
     },
 
@@ -1869,16 +1892,19 @@
     }
 
     function aplicarEstadoSala(novoEstado) {
-      if (!novoEstado || typeof novoEstado !== "object") {
+      var limpo = EvoluirSync.sanitizarEstadoRegulacao
+        ? EvoluirSync.sanitizarEstadoRegulacao(novoEstado)
+        : novoEstado;
+      if (!limpo || typeof limpo !== "object") {
         return;
       }
-      if (novoEstado.atualizadoEm && Number(novoEstado.atualizadoEm) >= conectadoEmMs) {
-        var diff = Date.now() - Number(novoEstado.atualizadoEm);
+      if (limpo.atualizadoEm && Number(limpo.atualizadoEm) >= conectadoEmMs) {
+        var diff = Date.now() - Number(limpo.atualizadoEm);
         if (diff >= 0 && diff <= 15000) {
           ultimaLatenciaMs = diff;
         }
       }
-      var estado = Object.assign({}, estadoAtualSala, novoEstado);
+      var estado = Object.assign({}, estadoAtualSala, limpo);
       estadoAtualSala = estado;
 
       if (window.SalaRegulacaoAPI) {

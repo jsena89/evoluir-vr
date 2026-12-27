@@ -620,6 +620,7 @@
     var btnLinhas = document.getElementById("btn-linhas-olhar");
     var btnVistaSel = document.getElementById("btn-vista-selecionado");
 
+    var consoleVrRaiz = document.getElementById("console-vr");
     var consoleExp = document.getElementById("console-vr-expandido");
     var consoleMin = document.getElementById("console-vr-minimizado");
 
@@ -648,8 +649,8 @@
     }
 
     function atualizarHudUI() {
-      // Botoes 1 a 8
-      listaRepsEl.innerHTML = "";
+      // Botoes 1 a 8 (criacao segura de DOM, sem innerHTML)
+      listaRepsEl.textContent = "";
       PALETA_REPS.forEach(function (info) {
         var r = estado.representantes[String(info.id)];
         var ativo = !!(r && r.ativo);
@@ -659,12 +660,11 @@
         btn.type = "button";
         btn.className = "hud-btn" + (selecionado ? " active" : "");
         btn.style.opacity = ativo ? "1" : "0.52";
-        btn.innerHTML =
-          '<span class="cor-bolinha" style="background:' +
-          info.cor +
-          '"></span> #' +
-          info.id +
-          (ativo ? "" : " (+)");
+        var dot = document.createElement("span");
+        dot.className = "cor-bolinha";
+        dot.style.background = info.cor;
+        btn.appendChild(dot);
+        btn.appendChild(document.createTextNode(" #" + info.id + (ativo ? "" : " (+)")));
         btn.addEventListener("click", function () {
           if (!estado.permitirEdicaoOculos) {
             return;
@@ -713,13 +713,16 @@
     }
 
     function aplicarEstadoCompleto(novoEstado) {
-      if (!novoEstado || typeof novoEstado !== "object") {
+      var limpo = EvoluirSync.sanitizarEstadoCampo
+        ? EvoluirSync.sanitizarEstadoCampo(novoEstado)
+        : novoEstado;
+      if (!limpo || typeof limpo !== "object") {
         return;
       }
       var base = criarEstadoInicial();
-      var mesclado = Object.assign({}, base, novoEstado);
-      if (novoEstado.representantes) {
-        mesclado.representantes = Object.assign({}, base.representantes, novoEstado.representantes);
+      var mesclado = Object.assign({}, base, limpo);
+      if (limpo.representantes) {
+        mesclado.representantes = Object.assign({}, base.representantes, limpo.representantes);
       }
       estado = mesclado;
 
@@ -950,11 +953,19 @@
         emModoVr = true;
         hudEl.style.display = "none";
         btnMostrarHud.style.display = "none";
+        if (consoleVrRaiz) {
+          consoleVrRaiz.setAttribute("visible", true);
+          consoleVrRaiz.setAttribute("position", "0 0.52 -1.65");
+        }
       });
       sceneEl.addEventListener("exit-vr", function () {
         emModoVr = false;
         hudEl.style.display = "";
         btnMostrarHud.style.display = "";
+        if (consoleVrRaiz) {
+          consoleVrRaiz.setAttribute("visible", false);
+          consoleVrRaiz.setAttribute("position", "0 -50 0");
+        }
       });
     }
 
