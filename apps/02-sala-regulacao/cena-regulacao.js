@@ -713,9 +713,13 @@
       this.quatTemp = new THREE.Quaternion();
       this.temQuatAnterior = false;
       this.cacheEnv = {};
+      this.cachePmrem = {};
       this.framesFps = 0;
       this.ultimoFpsMs = performance.now();
       this.fpsAtual = 60;
+      this.modelosCarregados = false;
+      this.grupoFallbackNatureza = new THREE.Group();
+      this.grupoModelosReais = new THREE.Group();
 
       var renderer = sceneEl.renderer;
       if (renderer) {
@@ -724,6 +728,11 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       }
+      this.pmrem = renderer ? new THREE.PMREMGenerator(renderer) : null;
+      if (this.pmrem) {
+        this.pmrem.compileEquirectangularShader();
+      }
+      this.texLoader = new THREE.TextureLoader();
 
       this.pbrMadeira = criarTexturaPBR("madeira", 2, 2);
       this.pbrMuro = criarTexturaPBR("muro", 6, 1.5);
@@ -733,6 +742,8 @@
 
       this.mundo = new THREE.Group();
       sceneEl.object3D.add(this.mundo);
+      this.mundo.add(this.grupoFallbackNatureza);
+      this.mundo.add(this.grupoModelosReais);
 
       this.criarIluminacao();
       this.criarSolELua();
@@ -747,6 +758,7 @@
       this.criarVagalumes();
       this.criarFlorDeLotusEGuiaRespiratorio();
       this.criarPresencaGrupoSilenciosa();
+      this.carregarModelos3DProfissionais();
 
       this.perspectivas = {
         deck: { x: 0, y: 0, z: 0, rotY: 0 },
@@ -1123,7 +1135,7 @@
         pedra.rotation.set(rand(), rand() * Math.PI, rand() * 0.3);
         pedra.castShadow = true;
         pedra.receiveShadow = true;
-        this.mundo.add(pedra);
+        this.grupoFallbackNatureza.add(pedra);
 
         if (rand() > 0.45) {
           var tufo = new THREE.Group();
@@ -1135,7 +1147,7 @@
             folha.position.y = 0.2;
             tufo.add(folha);
           }
-          this.mundo.add(tufo);
+          this.grupoFallbackNatureza.add(tufo);
         }
       }
     },
@@ -1208,9 +1220,171 @@
         }
 
         arvore.add(copaGrupo);
-        this.mundo.add(arvore);
+        this.grupoFallbackNatureza.add(arvore);
         this.copasVento.push({ obj: copaGrupo, fase: i * 1.13 });
       }
+    },
+
+    carregarGltfAframe: function (caminho, onPronto) {
+      var holder = document.createElement("a-entity");
+      holder.setAttribute("visible", false);
+      holder.setAttribute("position", "0 0 0");
+      holder.setAttribute("gltf-model", "url(" + caminho + ")");
+      holder.addEventListener("model-loaded", function () {
+        var mesh = holder.getObject3D("mesh");
+        if (mesh) {
+          var solto = mesh.clone();
+          solto.position.set(0, 0, 0);
+          solto.rotation.set(0, 0, 0);
+          solto.scale.set(1, 1, 1);
+          solto.visible = true;
+          onPronto(solto);
+        }
+        if (holder.parentNode) {
+          holder.parentNode.removeChild(holder);
+        }
+      });
+      holder.addEventListener("model-error", function () {
+        if (holder.parentNode) {
+          holder.parentNode.removeChild(holder);
+        }
+      });
+      this.el.appendChild(holder);
+    },
+
+    carregarModelos3DProfissionais: function () {
+      // Substitui primitivas geometricas por modelos 3D reais CC0 (Poly Haven) otimizados para Quest 2
+      var self = this;
+      var base3d = "../../shared/assets/3d/";
+
+      function medirModelo(obj) {
+        obj.updateMatrixWorld(true);
+        var box = new THREE.Box3().setFromObject(obj);
+        var size = new THREE.Vector3();
+        box.getSize(size);
+        return { minY: box.min.y, alt: Math.max(0.05, size.y), larg: Math.max(0.05, size.x) };
+      }
+
+      function instanciarNoTerreno(modeloOriginal, metricas, x, z, alturaDesejada, rotY, comVento, fase, enterrar) {
+        var clone = modeloOriginal.clone();
+        var esc = alturaDesejada / metricas.alt;
+        clone.scale.set(esc, esc, esc);
+        var ySolo = alturaTerreno(x, z);
+        var afundar = enterrar !== undefined ? enterrar : 0.14;
+        clone.position.set(x, ySolo - metricas.minY * esc - afundar, z);
+        clone.rotation.y = rotY;
+        clone.traverse(function (n) {
+          if (n.isMesh) {
+            n.castShadow = true;
+            n.receiveShadow = true;
+          }
+        });
+        self.grupoModelosReais.add(clone);
+        if (comVento) {
+          self.copasVento.push({ obj: clone, fase: fase || 0, amplitude: 0.008 });
+        }
+      }
+
+      // 1. Arvores botanicas reais (Pachira Aquatica CC0 esculpida com tronco organico e folhas reais)
+      this.carregarGltfAframe(base3d + "pachira_aquatica_01/pachira_aquatica_01_1k.gltf", function (mesh) {
+        var met = medirModelo(mesh);
+        var pontosArvores = [
+          [-5.8, -5.6, 5.4, 0.4],
+          [-8.8, -2.5, 5.9, 1.8],
+          [-7.2, 1.8, 5.0, 3.1],
+          [-9.6, -9.8, 6.2, 2.4],
+          [-6.2, -10.4, 5.6, 0.9],
+          [7.4, -5.2, 5.7, 4.2],
+          [9.4, -1.2, 5.4, 1.1],
+          [8.0, 3.4, 4.9, 2.9],
+          [9.8, -9.6, 6.0, 5.1],
+          [-5.2, 6.2, 5.2, 3.7],
+          [5.8, 7.0, 5.4, 0.2],
+          [-10.6, 4.8, 5.7, 2.2]
+        ];
+        pontosArvores.forEach(function (p, idx) {
+          instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], true, idx * 1.15, 0.28);
+        });
+        // Assim que as arvores reais carregam, oculta os placeholders geometricos!
+        self.grupoFallbackNatureza.visible = false;
+        self.modelosCarregados = true;
+      });
+
+      // 2. Arbustos florestais reais (Shrub 03 CC0)
+      this.carregarGltfAframe(base3d + "shrub_03/shrub_03_1k.gltf", function (mesh) {
+        var met = medirModelo(mesh);
+        var pontosArbustos = [
+          [-4.6, -3.6, 1.55, 0.3],
+          [-5.8, -0.8, 1.75, 1.5],
+          [-4.4, -7.8, 1.9, 2.6],
+          [-7.6, -6.5, 2.0, 0.8],
+          [6.0, -3.8, 1.65, 4.1],
+          [6.8, -7.8, 1.85, 2.1],
+          [6.4, 1.2, 1.6, 3.4],
+          [-4.2, -11.4, 1.9, 1.2],
+          [6.8, -11.5, 2.0, 5.0],
+          [-6.4, 4.0, 1.7, 2.8],
+          [5.0, 4.5, 1.6, 0.6],
+          [9.6, -4.5, 1.95, 3.9]
+        ];
+        pontosArbustos.forEach(function (p, idx) {
+          instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], true, idx * 0.8 + 4, 0.16);
+        });
+      });
+
+      // 3. Samambaias reais escaneadas (Fern 02 CC0) nas margens sem invadir o deck
+      this.carregarGltfAframe(base3d + "fern_02/fern_02_1k.gltf", function (mesh) {
+        var met = medirModelo(mesh);
+        var pontosSam = [
+          [-1.6, -4.4, 0.85, 0.5],
+          [-2.2, -5.6, 0.92, 1.8],
+          [-1.4, -7.2, 0.88, 2.9],
+          [4.9, -3.6, 0.9, 4.0],
+          [5.3, -5.4, 1.0, 0.9],
+          [5.1, -7.8, 0.88, 2.2],
+          [-3.8, -3.2, 0.85, 3.3],
+          [4.2, 2.8, 0.88, 1.1],
+          [-4.0, 2.2, 0.92, 4.7],
+          [-2.4, -9.2, 0.95, 0.4],
+          [4.8, -9.8, 0.92, 2.7],
+          [5.6, 0.2, 0.85, 5.3]
+        ];
+        pontosSam.forEach(function (p, idx) {
+          instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], true, idx * 0.7 + 9, 0.12);
+        });
+      });
+
+      // 4. Rochas de rio reais escaneadas (Rock 07 + Rock Moss Set 01 CC0) bem afastadas do deck
+      this.carregarGltfAframe(base3d + "rock_07/rock_07_1k.gltf", function (mesh) {
+        var met = medirModelo(mesh);
+        var pontosPedras = [
+          [-1.5, -4.8, 0.82, 0.6],
+          [4.8, -4.2, 0.95, 2.1],
+          [5.2, -6.6, 0.92, 4.3],
+          [-2.0, -7.8, 1.05, 1.4],
+          [4.9, -1.2, 0.78, 3.6],
+          [-1.8, -10.4, 1.15, 0.9],
+          [5.4, -10.8, 1.1, 2.8],
+          [4.4, 3.8, 0.85, 5.1]
+        ];
+        pontosPedras.forEach(function (p) {
+          instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], false, 0, 0.18);
+        });
+      });
+
+      this.carregarGltfAframe(base3d + "rock_moss_set_01/rock_moss_set_01_1k.gltf", function (mesh) {
+        var met = medirModelo(mesh);
+        var pontosMusgo = [
+          [-1.8, -6.2, 0.46, 1.2],
+          [4.9, -5.2, 0.5, 3.1],
+          [4.8, -8.4, 0.52, 0.7],
+          [4.6, 2.2, 0.44, 2.4],
+          [-3.2, -6.4, 0.48, 5.4]
+        ];
+        pontosMusgo.forEach(function (p) {
+          instanciarNoTerreno(mesh, met, p[0], p[1], p[2], p[3], false, 0, 0.16);
+        });
+      });
     },
 
     criarPassaros: function () {
@@ -1381,13 +1555,42 @@
     },
 
     aplicarClima: function (chave) {
+      var self = this;
       var p = PRESETS_CLIMA[chave] || PRESETS_CLIMA.amanhecer;
-      this.climaAtual = PRESETS_CLIMA[chave] ? chave : "amanhecer";
+      var chaveReal = PRESETS_CLIMA[chave] ? chave : "amanhecer";
+      this.climaAtual = chaveReal;
 
-      if (!this.cacheEnv[this.climaAtual]) {
-        this.cacheEnv[this.climaAtual] = gerarTexturaCeu(p);
+      // Fallback instantaneo enquanto a foto 360 HDRI carrega
+      if (!this.cacheEnv[chaveReal]) {
+        var texFallback = gerarTexturaCeu(p);
+        this.cacheEnv[chaveReal] = texFallback;
       }
-      this.el.object3D.background = this.cacheEnv[this.climaAtual];
+      this.el.object3D.background = this.cacheEnv[chaveReal];
+      if (this.cachePmrem[chaveReal]) {
+        this.el.object3D.environment = this.cachePmrem[chaveReal];
+      }
+
+      // Carrega o ceu fotografico 360 graus real (Poly Haven CC0) + reflexo real IBL (PMREM)
+      if (!this.cachePmrem[chaveReal]) {
+        var urlFoto = "../../shared/assets/hdri/" + chaveReal + ".jpg";
+        this.texLoader.load(urlFoto, function (texFoto) {
+          texFoto.mapping = THREE.EquirectangularReflectionMapping;
+          if (THREE.SRGBColorSpace) {
+            texFoto.colorSpace = THREE.SRGBColorSpace;
+          }
+          self.cacheEnv[chaveReal] = texFoto;
+          if (self.pmrem) {
+            self.cachePmrem[chaveReal] = self.pmrem.fromEquirectangular(texFoto).texture;
+          }
+          if (self.climaAtual === chaveReal) {
+            self.el.object3D.background = texFoto;
+            if (self.cachePmrem[chaveReal]) {
+              self.el.object3D.environment = self.cachePmrem[chaveReal];
+            }
+          }
+        });
+      }
+
       this.el.object3D.fog = new THREE.FogExp2(p.fogCor, p.fogDensidade);
 
       this.luzSol.color.set(p.solCor);
@@ -1481,12 +1684,12 @@
         this.vagalumesMat.uniforms.uTime.value = t;
       }
 
-      // Balanco suave das copas com o vento
-      var ventoAmp = 0.018 * this.forcaVento;
+      // Balanco suave das copas e arvores reais com o vento
       for (var i = 0; i < this.copasVento.length; i++) {
         var c = this.copasVento[i];
-        c.obj.rotation.z = Math.sin(t * 0.85 + c.fase) * ventoAmp;
-        c.obj.rotation.x = Math.cos(t * 0.65 + c.fase) * ventoAmp * 0.65;
+        var amp = (c.amplitude || 0.018) * this.forcaVento;
+        c.obj.rotation.z = Math.sin(t * 0.85 + c.fase) * amp;
+        c.obj.rotation.x = Math.cos(t * 0.65 + c.fase) * amp * 0.65;
       }
 
       // Passaros em voo calmo

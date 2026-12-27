@@ -90,3 +90,11 @@
   3. **Separação clara no Portal:** destacar no topo os aplicativos prontos para vivências e cursos (*Sala de Regulação* e *Campo Sistêmico 3D*) separados dos ambientes de laboratório/testes.
 - **Motivo:** Tornar o uso diário das aplicações VR intuitivo, acolhedor e confiável para qualquer profissional da equipe do Instituto Evoluir sem conhecimento técnico, reforçando a identidade visual da marca.
 - **Alternativas descartadas:** Manter visual genérico cinza/verde sem o logo oficial; expor parâmetros técnicos de servidor na tela principal do facilitador.
+
+## D-014 — Salto gráfico 3D do Santuário (modelos `.glb` + luz fotográfica HDRI) e App 04 (Abertura Assinatura Evoluir)
+- **Data:** 22/12/2026
+- **Decisão:** Elevar o nível gráfico mantendo WebXR em 1 clique no Meta Quest 2 (custo zero):
+  1. **Santuário Fotorealista (`apps/02-sala-regulacao`):** substituir os elementos geométricos básicos do Santuário por **modelos 3D profissionais em `.glb` (licença pública CC0 — Poly Haven)** de árvores, pedras, samambaias e elementos naturais, combinados com **céus fotográficos 360° (HDRI/equiretangular)** e iluminação real baseada em imagem (`PMREMGenerator`), mantendo taxa de quadros estável para 12 Meta Quest 2.
+  2. **App 04 — Abertura Assinatura Instituto Evoluir (`apps/04-abertura-evoluir`):** criar experiência coletiva sincronizada de 3 a 5 minutos para abertura/fechamento de cursos e workshops nos 12 óculos simultaneamente, com coreografia 3D de partículas que formam a **Espiral Luminosa do Instituto Evoluir**, trilha sonora espacial harmônica e painel do facilitador com modo automático de 1 clique ou manual.
+- **Motivo:** Aumentar drasticamente o realismo visual e o impacto emocional da imersão para a apresentação e uso no Instituto Evoluir sem exigir instalação de APK nos 12 óculos.
+- **Alternativas descartadas:** Migrar imediatamente para Unity/Godot com instalação manual de APK nos 12 aparelhos; manter apenas primitivas geométricas no Santuário.

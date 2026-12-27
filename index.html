@@ -39,6 +39,15 @@
       background: linear-gradient(135deg, #089ec2 0%, #612272 60%, #d48224 100%);
     }
 
+    .app-card.abertura::before {
+      background: linear-gradient(135deg, #612272 0%, #089ec2 52%, #e8a435 100%);
+    }
+
+    .app-card.abertura .app-icone {
+      background: var(--ev-ambar-suave);
+      color: #9e5f14;
+    }
+
     .app-topo {
       display: flex;
       justify-content: space-between;
@@ -238,14 +247,14 @@
         <div>
           <h2>Sala de Regulação Guiada</h2>
           <p style="margin-top: 6px;">
-            Imersão na natureza do Santuário do Riacho para abertura, relaxamento ou fechamento em grupo. Os participantes apenas sentam e colocam os óculos — você conduz tudo em 1 toque pelo tablet.
+            Santuário do Riacho com <strong>modelos 3D profissionais e céus fotográficos 360°</strong> para abertura, relaxamento ou fechamento em grupo. Os participantes apenas sentam — você conduz tudo em 1 toque pelo tablet.
           </p>
         </div>
         <ul class="app-bullets">
+          <li>Modelos 3D reais + luz HDRI</li>
           <li>Sem controles nos óculos</li>
           <li>Flor de Lótus respiratória</li>
           <li>Modo Voz ao Vivo</li>
-          <li>Sino suave e cronômetro</li>
         </ul>
         <div class="app-acoes">
           <a class="ev-btn ev-btn-brand" href="./apps/02-sala-regulacao/painel.html">
@@ -282,6 +291,33 @@
           </a>
           <div class="app-acoes-secundarias">
             <a class="ev-btn" href="./apps/03-campo-sistemico/">Abrir Campo 3D nos Óculos</a>
+          </div>
+        </div>
+      </article>
+      <!-- 04 ABERTURA ASSINATURA EVOLUIR -->
+      <article class="app-card abertura">
+        <div class="app-topo">
+          <div class="app-icone" aria-hidden="true">🌀</div>
+          <span class="app-pill">Abertura de Turmas (3 min)</span>
+        </div>
+        <div>
+          <h2>Abertura Instituto Evoluir</h2>
+          <p style="margin-top: 6px;">
+            Experiência coletiva de alto impacto visual para abrir ou encerrar cursos nos 12 óculos ao mesmo tempo: 2.400 partículas luminosas formam a Espiral 3D do Instituto Evoluir com trilha sonora espacial.
+          </p>
+        </div>
+        <ul class="app-bullets">
+          <li>Espiral 3D de partículas</li>
+          <li>Modo automático (3 min)</li>
+          <li>Frase personalizada da turma</li>
+          <li>12 luzes de unidade</li>
+        </ul>
+        <div class="app-acoes">
+          <a class="ev-btn ev-btn-brand" href="./apps/04-abertura-evoluir/painel.html">
+            Abrir no Tablet do Facilitador
+          </a>
+          <div class="app-acoes-secundarias">
+            <a class="ev-btn" href="./apps/04-abertura-evoluir/">Abrir nos Óculos (VR)</a>
           </div>
         </div>
       </article>

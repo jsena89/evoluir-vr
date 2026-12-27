@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel — Abertura Instituto Evoluir | VR</title>
+  <link rel="stylesheet" href="../../shared/tema-evoluir.css">
+  <script src="../../shared/config-instituto.js"></script>
+  <script src="../../shared/sincronizacao.js"></script>
+  <script src="../../shared/audio-natureza.js"></script>
+  <style>
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .jornada-banner {
+      background: var(--ev-gradiente-hero);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .jornada-banner h3 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+    }
+
+    .jornada-banner p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .progresso-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progresso-barra {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #52e0ff 0%, #ffd26e 100%);
+      transition: width 0.5s linear;
+    }
+
+    .atos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .btn-ato {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 14px 15px;
+      gap: 3px;
+      min-height: 86px;
+      border-radius: 15px;
+    }
+
+    .btn-ato small {
+      font-weight: 500;
+      font-size: 0.78rem;
+      opacity: 0.86;
+      line-height: 1.3;
+    }
+
+    .frota-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+    }
+
+    .slot-oculos {
+      border-radius: 11px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid #e4dfec;
+      background: #ffffff;
+      color: #8f879d;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slot-oculos.em-vr {
+      background: var(--ev-esmeralda-suave);
+      border-color: var(--ev-esmeralda-borda);
+      color: #13634c;
+    }
+
+    .slot-oculos.online {
+      background: var(--ev-ambar-suave);
+      border-color: var(--ev-ambar-borda);
+      color: #875210;
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      background: #faf8fc;
+      border: 1px solid var(--ev-borda);
+      border-radius: 13px;
+      padding: 10px 14px;
+    }
+
+    .volume-wrap input[type="range"] {
+      flex: 1;
+      min-width: 150px;
+      accent-color: var(--ev-roxo);
+    }
+  </style>
+</head>
+<body class="ev-page">
+  <nav class="ev-topbar" aria-label="Barra do Facilitador">
+    <div class="ev-topbar-inner">
+      <a class="ev-brand-lockup" href="../../index.html" title="Voltar à Central">
+        <img class="ev-brand-logo" src="../../shared/assets/logo-evoluir.png" alt="Instituto Evoluir">
+        <span class="ev-brand-sep"></span>
+        <div class="ev-brand-title">
+          <strong>Abertura Instituto Evoluir</strong>
+          <span>Experiência Coletiva (3 min)</span>
+        </div>
+      </a>
+
+      <div class="topbar-right">
+        <div id="status-conexao" class="ev-status">Conectando...</div>
+        <a id="link-abrir-oculos" class="ev-btn" href="./index.html" target="_blank" rel="noopener" style="min-height: 40px; padding: 8px 13px;">Abrir nos Óculos</a>
+        <button id="btn-encerrar-topo" class="ev-btn ev-btn-danger" type="button" style="min-height: 40px; padding: 8px 13px;">Encerrar</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="ev-container">
+    <!-- PASSO 1: INICIAR JORNADA AUTOMATICA -->
+    <section class="ev-card">
+      <div class="ev-card-header">
+        <div class="ev-card-title-wrap">
+          <span class="ev-passo-num">1</span>
+          <div>
+            <h2>Disparar a Abertura Assinatura (3 minutos)</h2>
+            <p class="ev-card-sub">No modo automático, os 5 atos avançam sozinhos em sincronia nos 12 óculos até a Espiral Evoluir se formar.</p>
+          </div>
+        </div>
+        <span id="frota-resumo" style="font-weight: 700; color: var(--ev-roxo); font-size: 0.92rem;">0 conectados • 0 no VR</span>
+      </div>
+
+      <div class="jornada-banner">
+        <div style="flex: 1; min-width: 240px;">
+          <h3 id="titulo-jornada-status">Pronto para iniciar a jornada</h3>
+          <p id="sub-jornada-status">Duração total automática: 03:00 (ou avance manualmente nos cartões abaixo).</p>
+          <div class="progresso-wrap">
+            <div id="barra-progresso" class="progresso-barra"></div>
+          </div>
+        </div>
+        <div class="ev-btn-row">
+          <button id="btn-auto-iniciar" class="ev-btn" type="button" style="background: #ffffff; color: #471556; border-color: transparent; font-weight: 800; padding: 12px 20px;">
+            ▶ Iniciar Abertura Automática (3 min)
+          </button>
+          <button id="btn-auto-parar" class="ev-btn" type="button" style="background: rgba(255,255,255,0.16); color: #ffffff; border-color: rgba(255,255,255,0.35);" disabled>
+            Pausar automático
+          </button>
+        </div>
+      </div>
+
+      <div class="ev-section-label">Ou conduza ato por ato no seu ritmo</div>
+      <div class="atos-grid" id="grupo-atos">
+        <button class="ev-btn btn-ato active" type="button" data-ato="1">
+          <span>🌌 1. Silêncio Cósmico</span>
+          <small>Estrelas 3D e nebulosa suave (0:00)</small>
+        </button>
+        <button class="ev-btn btn-ato" type="button" data-ato="2">
+          <span>🌬 2. Respiração da Luz</span>
+          <small>Partículas pulsando em ritmo 4-6 (0:35)</small>
+        </button>
+        <button class="ev-btn btn-ato" type="button" data-ato="3">
+          <span>🌀 3. Espiral Evoluir</span>
+          <small>Partículas formam a Espiral 3D + sino (1:15)</small>
+        </button>
+        <button class="ev-btn btn-ato" type="button" data-ato="4">
+          <span>✨ 4. Presença e Unidade</span>
+          <small>Logo Evoluir + 12 luzes + frase da turma (2:00)</small>
+        </button>
+        <button class="ev-btn btn-ato" type="button" data-ato="5">
+          <span>🌅 5. Amanhecer</span>
+          <small>Luz dourada preparando o dia (2:35)</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- PASSO 2: FRASE DA TURMA + SOM + OCULOS -->
+    <section class="ev-card">
+      <div class="ev-card-header">
+        <div class="ev-card-title-wrap">
+          <span class="ev-passo-num">2</span>
+          <div>
+            <h2>Personalizar frase da turma e som nos fones</h2>
+            <p class="ev-card-sub">A frase aparece em letras luminosas abaixo do logo no Ato 4 (não use nomes pessoais).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ev-btn-row">
+        <input
+          id="input-frase"
+          class="ev-input"
+          type="text"
+          maxlength="64"
+          value="Bem-vindos ao Instituto Evoluir"
+          placeholder="Ex.: Bem-vindos ao Workshop de Constelação"
+          style="flex: 1; min-width: 240px;"
+        >
+        <button id="btn-aplicar-frase" class="ev-btn ev-btn-primary" type="button">Atualizar frase</button>
+      </div>
+
+      <div class="ev-btn-row" style="margin-top: 12px;">
+        <button id="btn-voz" class="ev-btn" type="button">🎙 Vou falar agora (abaixar trilha p/ 25%)</button>
+        <button id="btn-sino" class="ev-btn" type="button">🔔 Tocar sino cristalino</button>
+        <button id="btn-audio" class="ev-btn active" type="button">🔊 Trilha espacial: LIGADA</button>
+        <button id="btn-circulo12" class="ev-btn active" type="button">✨ 12 luzes do grupo: ON</button>
+      </div>
+
+      <div class="volume-wrap">
+        <label for="input-volume" style="font-weight: 700; font-size: 0.9rem;">Volume da trilha nos fones:</label>
+        <input id="input-volume" type="range" min="0" max="100" step="5" value="72">
+        <span id="label-volume" style="font-weight: 800; color: var(--ev-roxo); min-width: 44px;">72%</span>
+      </div>
+
+      <div class="ev-section-label">Óculos conectados nesta sala</div>
+      <div id="frota-slots" class="frota-slots"></div>
+    </section>
+
+    <!-- PASSO 3: ENCERRAMENTO -->
+    <section class="ev-card">
+      <div class="ev-btn-row">
+        <button id="btn-encerrar" class="ev-btn ev-btn-danger" type="button" style="flex: 1; min-width: 240px;">
+          Encerramento suave em todos os óculos
+        </button>
+        <button id="btn-retomar" class="ev-btn" type="button">
+          Reiniciar para próxima turma
+        </button>
+      </div>
+
+      <div class="ev-protocolo" style="margin-top: 14px;">
+        <strong>Protocolo Instituto Evoluir:</strong> experiência de abertura/fechamento sob mediação humana. Sempre garanta autonomia para fechar os olhos ou retirar os óculos a qualquer momento e a pausa de <strong>2 minutos sentado</strong> ao final.
+      </div>
+
+      <details class="ev-details">
+        <summary>Configurações técnicas da sala (só se precisar mudar o código)</summary>
+        <div class="ev-btn-row" style="margin-top: 10px;">
+          <input id="input-sala" class="ev-input" type="text" value="EVOLUIR01" maxlength="24" style="width: 150px;">
+          <select id="input-modo" class="ev-select">
+            <option value="firebase">Padrão Instituto (tablet ↔ óculos)</option>
+            <option value="local">Teste offline (abas neste PC)</option>
+          </select>
+          <button id="btn-conectar" class="ev-btn ev-btn-primary" type="button">Reconectar</button>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <div id="ev-toast" class="ev-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var statusEl = document.getElementById("status-conexao");
+      var frotaResumoEl = document.getElementById("frota-resumo");
+      var frotaSlotsEl = document.getElementById("frota-slots");
+      var linkAbrirEl = document.getElementById("link-abrir-oculos");
+      var inputSala = document.getElementById("input-sala");
+      var inputModo = document.getElementById("input-modo");
+      var inputFrase = document.getElementById("input-frase");
+      var btnVoz = document.getElementById("btn-voz");
+      var btnAudio = document.getElementById("btn-audio");
+      var btnCirculo12 = document.getElementById("btn-circulo12");
+      var inputVolume = document.getElementById("input-volume");
+      var labelVolume = document.getElementById("label-volume");
+      var btnAutoIniciar = document.getElementById("btn-auto-iniciar");
+      var btnAutoParar = document.getElementById("btn-auto-parar");
+      var tituloJornada = document.getElementById("titulo-jornada-status");
+      var subJornada = document.getElementById("sub-jornada-status");
+      var barraProgresso = document.getElementById("barra-progresso");
+      var toastEl = document.getElementById("ev-toast");
+      var timerToast = null;
+
+      var motorSinoLocal = EvoluirAudioNatureza.criarMotor();
+      var conexao = null;
+      var timerAuto = null;
+      var segDecorridos = 0;
+      var DURACAO_TOTAL = 180; // 3 minutos
+
+      var estado = {
+        ato: 1,
+        audioAtivo: true,
+        volume: 0.72,
+        vozAoVivo: false,
+        mostrarCirculo12: true,
+        frase: "Bem-vindos ao Instituto Evoluir",
+        sinoId: 0,
+        encerrada: false,
+        atualizadoEm: Date.now()
+      };
+
+      function mostrarToast(msg) {
+        toastEl.textContent = "✓ " + msg;
+        toastEl.classList.add("visivel");
+        clearTimeout(timerToast);
+        timerToast = setTimeout(function () {
+          toastEl.classList.remove("visivel");
+        }, 2200);
+      }
+
+      function renderizarFrota(lista) {
+        var ativos = lista || [];
+        var emVr = ativos.filter(function (i) {
+          return i.vr;
+        }).length;
+        frotaResumoEl.textContent = ativos.length + " conectados • " + emVr + " no VR";
+
+        var mapa = {};
+        var semNum = [];
+        ativos.forEach(function (it) {
+          if (it.numeroOculos >= 1 && it.numeroOculos <= 12 && !mapa[it.numeroOculos]) {
+            mapa[it.numeroOculos] = it;
+          } else {
+            semNum.push(it);
+          }
+        });
+        var idx = 0;
+        for (var k = 1; k <= 12 && idx < semNum.length; k++) {
+          if (!mapa[k]) {
+            mapa[k] = semNum[idx++];
+          }
+        }
+        frotaSlotsEl.innerHTML = "";
+        for (var s = 1; s <= 12; s++) {
+          var div = document.createElement("div");
+          div.className = "slot-oculos";
+          var etiq = "#" + (s < 10 ? "0" + s : s);
+          if (mapa[s]) {
+            div.classList.add(mapa[s].vr ? "em-vr" : "online");
+            div.innerHTML = "<span>" + etiq + "</span><small>" + (mapa[s].vr ? "No VR" : "Pronto") + "</small>";
+          } else {
+            div.innerHTML = "<span>" + etiq + "</span><small>Livre</small>";
+          }
+          frotaSlotsEl.appendChild(div);
+        }
+      }
+
+      function sincronizarUI() {
+        document.querySelectorAll("#grupo-atos [data-ato]").forEach(function (b) {
+          b.classList.toggle("active", Number(b.getAttribute("data-ato")) === Number(estado.ato));
+        });
+        btnVoz.classList.toggle("voz-ativa", estado.vozAoVivo);
+        btnVoz.textContent = estado.vozAoVivo
+          ? "🎙 Voz ao Vivo ATIVA (trilha em 25%)"
+          : "🎙 Vou falar agora (abaixar trilha p/ 25%)";
+        btnAudio.classList.toggle("active", estado.audioAtivo);
+        btnAudio.textContent = estado.audioAtivo ? "🔊 Trilha espacial: LIGADA" : "🔇 Trilha espacial: PAUSADA";
+        btnCirculo12.classList.toggle("active", estado.mostrarCirculo12);
+        btnCirculo12.textContent = estado.mostrarCirculo12 ? "✨ 12 luzes do grupo: ON" : "12 luzes do grupo: OFF";
+      }
+
+      function enviar(desc, silencioso) {
+        estado.atualizadoEm = Date.now();
+        sincronizarUI();
+        if (!conexao) {
+          return;
+        }
+        conexao.enviarEstado(Object.assign({}, estado)).then(function (res) {
+          if (res && res.ok && !silencioso) {
+            mostrarToast(desc);
+          }
+        });
+      }
+
+      function pararAutomatico() {
+        clearInterval(timerAuto);
+        timerAuto = null;
+        btnAutoIniciar.disabled = false;
+        btnAutoParar.disabled = true;
+      }
+
+      function iniciarAutomatico() {
+        pararAutomatico();
+        segDecorridos = 0;
+        estado.ato = 1;
+        estado.encerrada = false;
+        estado.audioAtivo = true;
+        btnAutoIniciar.disabled = true;
+        btnAutoParar.disabled = false;
+        tituloJornada.textContent = "Abertura em andamento — Ato 1 (Silêncio Cósmico)";
+        barraProgresso.style.width = "2%";
+        enviar("Abertura automática iniciada (3 min)");
+
+        timerAuto = setInterval(function () {
+          segDecorridos += 1;
+          var pct = Math.min(100, Math.round((segDecorridos / DURACAO_TOTAL) * 100));
+          barraProgresso.style.width = pct + "%";
+
+          var m = Math.floor((DURACAO_TOTAL - segDecorridos) / 60);
+          var s = (DURACAO_TOTAL - segDecorridos) % 60;
+          subJornada.textContent = "Tempo restante: 0" + m + ":" + (s < 10 ? "0" : "") + s;
+
+          var novoAto = estado.ato;
+          if (segDecorridos === 35) {
+            novoAto = 2;
+            tituloJornada.textContent = "Ato 2 — Respiração da Luz";
+          } else if (segDecorridos === 75) {
+            novoAto = 3;
+            tituloJornada.textContent = "Ato 3 — A Espiral Evoluir está se formando!";
+          } else if (segDecorridos === 120) {
+            novoAto = 4;
+            tituloJornada.textContent = "Ato 4 — Presença e Unidade (Logo Evoluir)";
+          } else if (segDecorridos === 155) {
+            novoAto = 5;
+            tituloJornada.textContent = "Ato 5 — Amanhecer de Abertura";
+          } else if (segDecorridos >= DURACAO_TOTAL) {
+            pararAutomatico();
+            estado.encerrada = true;
+            tituloJornada.textContent = "✓ Abertura concluída com sucesso!";
+            subJornada.textContent = "Oriente a turma a retirar os óculos e permanecer sentada por 2 minutos.";
+            enviar("Encerramento suave da Abertura");
+            return;
+          }
+
+          if (novoAto !== estado.ato) {
+            estado.ato = novoAto;
+            enviar("Avançou para o Ato " + novoAto);
+          }
+        }, 1000);
+      }
+
+      btnAutoIniciar.addEventListener("click", iniciarAutomatico);
+      btnAutoParar.addEventListener("click", function () {
+        pararAutomatico();
+        tituloJornada.textContent = "Modo automático pausado (você pode controlar pelos botões abaixo)";
+      });
+
+      document.querySelectorAll("#grupo-atos [data-ato]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          pararAutomatico();
+          estado.ato = Number(this.getAttribute("data-ato"));
+          estado.encerrada = false;
+          tituloJornada.textContent = "Controle manual — " + this.querySelector("span").textContent;
+          enviar(this.querySelector("span").textContent);
+        });
+      });
+
+      document.getElementById("btn-aplicar-frase").addEventListener("click", function () {
+        estado.frase = String(inputFrase.value || "").trim();
+        enviar("Frase da turma atualizada");
+      });
+
+      btnVoz.addEventListener("click", function () {
+        estado.vozAoVivo = !estado.vozAoVivo;
+        enviar(estado.vozAoVivo ? "Modo Voz ao Vivo ativado" : "Trilha no volume normal");
+      });
+
+      btnAudio.addEventListener("click", function () {
+        estado.audioAtivo = !estado.audioAtivo;
+        enviar(estado.audioAtivo ? "Trilha espacial ligada" : "Trilha espacial pausada");
+      });
+
+      btnCirculo12.addEventListener("click", function () {
+        estado.mostrarCirculo12 = !estado.mostrarCirculo12;
+        enviar(estado.mostrarCirculo12 ? "12 luzes do grupo ativadas" : "12 luzes ocultadas");
+      });
+
+      document.getElementById("btn-sino").addEventListener("click", function () {
+        estado.sinoId = Date.now();
+        motorSinoLocal.tocarSinoSuave();
+        enviar("Sino cristalino tocado");
+      });
+
+      inputVolume.addEventListener("input", function () {
+        labelVolume.textContent = this.value + "%";
+      });
+      inputVolume.addEventListener("change", function () {
+        estado.volume = Number(this.value) / 100;
+        enviar("Volume: " + this.value + "%");
+      });
+
+      function acionarEncerramento() {
+        pararAutomatico();
+        estado.encerrada = true;
+        enviar("Encerramento suave enviado");
+      }
+
+      document.getElementById("btn-encerrar").addEventListener("click", acionarEncerramento);
+      document.getElementById("btn-encerrar-topo").addEventListener("click", acionarEncerramento);
+      document.getElementById("btn-retomar").addEventListener("click", function () {
+        pararAutomatico();
+        estado.ato = 1;
+        estado.encerrada = false;
+        barraProgresso.style.width = "0%";
+        tituloJornada.textContent = "Pronto para iniciar a jornada";
+        enviar("Abertura reiniciada para próxima turma");
+      });
+
+      function conectar() {
+        var padrao = EvoluirSync.obterConfigPadraoInstituto();
+        var cfg = EvoluirSync.salvarConfig({
+          modo: inputModo.value,
+          sala: inputSala.value,
+          dbUrl: padrao.firebaseDbUrlPadrao
+        });
+        inputSala.value = cfg.sala;
+        inputModo.value = cfg.modo;
+        linkAbrirEl.href = EvoluirSync.gerarLinkOculos(cfg, "./index.html");
+
+        if (conexao) {
+          conexao.desconectar();
+        }
+        conexao = EvoluirSync.conectar(cfg, {
+          subcaminhoEstado: "abertura",
+          onStatus: function (tipo, msg) {
+            statusEl.classList.remove("conectado", "erro");
+            if (tipo === "conectado") {
+              statusEl.classList.add("conectado");
+              statusEl.textContent =
+                cfg.modo === "local" ? "Modo teste local • Sala " + cfg.sala : "Tudo pronto • Sala " + cfg.sala;
+              return;
+            }
+            if (tipo === "erro") {
+              statusEl.classList.add("erro");
+            }
+            statusEl.textContent = msg;
+          },
+          onPresenca: renderizarFrota
+        });
+
+        if (conexao) {
+          conexao.testarConexao().then(function (res) {
+            if (res && res.ok) {
+              enviar("Sala conectada", true);
+            }
+          });
+        }
+      }
+
+      document.getElementById("btn-conectar").addEventListener("click", conectar);
+
+      var cfgIni = EvoluirSync.carregarConfig();
+      inputSala.value = cfgIni.sala || "EVOLUIR01";
+      inputModo.value = cfgIni.modo === "firebase" ? "firebase" : "local";
+      renderizarFrota([]);
+      sincronizarUI();
+      conectar();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abertura Instituto Evoluir | Experiência VR</title>
+  <link rel="stylesheet" href="../../shared/tema-evoluir.css">
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="../../shared/config-instituto.js"></script>
+  <script src="../../shared/sincronizacao.js"></script>
+  <script src="../../shared/conforto-vr.js"></script>
+  <script src="./abertura.js"></script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #140b1d;
+      color: var(--ev-texto);
+    }
+
+    #tela-entrada {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--ev-gradiente-hero);
+      transition: opacity 0.65s ease;
+    }
+
+    #tela-entrada.oculta {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-entrada {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 26px;
+      padding: 30px 26px 24px;
+      box-shadow: 0 26px 64px rgba(14, 6, 24, 0.45);
+      text-align: center;
+    }
+
+    .logo-entrada {
+      height: 56px;
+      width: auto;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .tag-instituto {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--ev-roxo-suave);
+      color: var(--ev-roxo);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-entrada h1 {
+      margin: 0 0 8px;
+      font-size: 1.58rem;
+      color: var(--ev-texto);
+      letter-spacing: -0.02em;
+    }
+
+    .card-entrada .subtitulo {
+      margin: 0 0 18px;
+      color: var(--ev-texto-suave);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .status-sala {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--ev-ambar-suave);
+      color: #875210;
+      border: 1px solid var(--ev-ambar-borda);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .status-sala.conectado {
+      background: var(--ev-esmeralda-suave);
+      color: #13634c;
+      border-color: var(--ev-esmeralda-borda);
+    }
+
+    .ponto {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .btn-principal {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 22px;
+      font-size: 1.14rem;
+      font-weight: 700;
+      background: var(--ev-gradiente-espiral);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(97, 34, 114, 0.34);
+    }
+
+    .nota-autonomia {
+      margin: 15px 0 0;
+      font-size: 0.85rem;
+      color: var(--ev-texto-suave);
+    }
+
+    .rodape-acoes {
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid var(--ev-borda);
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #barra-discreta {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(24, 12, 36, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+    }
+
+    #barra-discreta.visivel {
+      display: inline-flex;
+    }
+
+    #barra-discreta img {
+      height: 22px;
+      width: auto;
+    }
+
+    #barra-discreta button {
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #blink-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 18;
+      background: #140b1d;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #blink-overlay.ativa {
+      opacity: 0.96;
+    }
+
+    #fade-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      background: var(--ev-gradiente-hero);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 1.3s ease;
+    }
+
+    #fade-overlay.hidden {
+      opacity: 0;
+    }
+
+    #fade-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #fade-overlay img {
+      height: 58px;
+      width: auto;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.28));
+    }
+
+    #fade-overlay h2 {
+      margin: 0 0 10px;
+      font-size: 1.72rem;
+    }
+
+    #fade-overlay p {
+      max-width: 520px;
+      margin: 0 0 22px;
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.55;
+    }
+
+    .fade-acoes {
+      display: none;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="tela-entrada" role="dialog" aria-label="Entrada da Abertura Instituto Evoluir">
+    <div class="card-entrada">
+      <img class="logo-entrada" src="../../shared/assets/logo-evoluir.png" alt="Instituto Evoluir">
+      <div class="tag-instituto" id="tag-identificacao">Abertura Coletiva • Instituto Evoluir</div>
+      <h1>Jornada da Espiral Luminosa</h1>
+      <p class="subtitulo">
+        Experiência imersiva de abertura ou fechamento de cursos e workshops (3 minutos). Sente-se confortavelmente — nenhum controle é necessário.
+      </p>
+
+      <div id="badge-status-entrada" class="status-sala">
+        <span class="ponto"></span>
+        <span id="texto-status-entrada">Conectando à sala...</span>
+      </div>
+
+      <button id="btn-entrar-abertura" class="btn-principal" type="button">
+        Entrar na Abertura Evoluir (VR)
+      </button>
+
+      <p class="nota-autonomia">
+        Recurso auxiliar sob mediação humana. Você pode fechar os olhos ou retirar os óculos a qualquer momento.
+      </p>
+
+      <div class="rodape-acoes">
+        <a class="ev-btn" href="./painel.html" target="_blank" rel="noopener" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Painel do Facilitador</a>
+        <a class="ev-btn" href="../../index.html" style="min-height: 38px; padding: 7px 12px; font-size: 0.85rem;">Início</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="barra-discreta" aria-live="polite">
+    <img src="../../shared/assets/logo-evoluir-branco.png" alt="Evoluir">
+    <span id="barra-status-texto">Ato 1 — Silêncio Cósmico</span>
+    <button id="btn-barra-vr" type="button">Entrar em VR</button>
+    <button id="btn-barra-inicio" type="button">Tela inicial</button>
+  </div>
+
+  <div id="blink-overlay" aria-hidden="true"></div>
+
+  <div id="fade-overlay" aria-live="polite">
+    <img src="../../shared/assets/logo-evoluir-branco.png" alt="Instituto Evoluir">
+    <h2 id="fade-title">Preparando Abertura Instituto Evoluir...</h2>
+    <p id="fade-text">
+      Acendendo as estrelas, a espiral de luz 3D e a harmonia sonora espacial nos fones.
+    </p>
+    <div id="fade-actions" class="fade-acoes">
+      <button id="btn-retornar-abertura" class="ev-btn ev-btn-brand" type="button">Voltar para a entrada</button>
+      <a class="ev-btn" href="../../index.html" style="background: rgba(255,255,255,0.95);">Voltar ao início</a>
+    </div>
+  </div>
+
+  <a-scene
+    id="cena-abertura"
+    abertura-evoluir-vr
+    light="defaultLightsEnabled: false"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: false"
+    webxr="referenceSpaceType: local-floor; optionalFeatures: local-floor"
+    vr-mode-ui="enabled: true">
+
+    <a-entity id="rig" position="0 0 0">
+      <a-entity
+        id="cam-principal"
+        camera="fov: 74"
+        position="0 1.45 0"
+        look-controls="reverseMouseDrag: false">
+
+        <a-sphere
+          id="vr-blink-sphere"
+          visible="false"
+          radius="0.45"
+          material="color: #140b1d; side: back; shader: flat; transparent: true; opacity: 0; depthTest: false">
+        </a-sphere>
+
+        <a-entity id="vr-encerramento-grupo" visible="false" position="0 0 -1.35">
+          <a-plane
+            width="1.5"
+            height="0.52"
+            material="color: #2f1440; opacity: 0.94; shader: flat">
+            <a-text
+              value="Abertura concluída\nRetire os óculos com calma e permaneça sentado por 2 minutos."
+              align="center"
+              color="#ffffff"
+              width="1.35"
+              position="0 0 0.02">
+            </a-text>
+          </a-plane>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
