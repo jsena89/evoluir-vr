@@ -5,7 +5,7 @@
  * - Se o Wi-Fi cair ou oscilar, entrega instantaneamente do cache local;
  * - Nunca intercepta nem armazena tráfego ao vivo do Firebase Realtime Database.
  */
-var CACHE_NAME = "evoluir-vr-cache-v1";
+var CACHE_NAME = "evoluir-vr-cache-v2";
 
 var RECURSOS_ESSENCIAIS = [
   "./",

@@ -114,3 +114,36 @@
 - **Decisão:** Remover adjetivos repetitivos e verborragia ("suave", "com calma", "tranquilo", "sereno", "confortavelmente", "cristalino", "sem pressa") de todas as interfaces, botões, frases e avisos do Portal, Sala de Regulação, Campo Sistêmico 3D, Abertura Instituto Evoluir e módulos compartilhados (`shared/config-instituto.js`, `shared/conforto-vr.js`), adotando essa diretriz permanentemente no `AGENTS.md`.
 - **Motivo:** Transmitir presença e clareza pela própria experiência visual, sonora e espacial, evitando textos artificiais, pedantes ou maçantes.
 - **Alternativas descartadas:** Manter descrições longas e adjetivadas nos botões e telas de entrada.
+
+## D-017 — Salto Gráfico v2 no Santuário (6 técnicas 3D otimizadas para Quest 2)
+- **Data:** 28/12/2026
+- **Decisão:** Aplicar na Sala de Regulação (`apps/02-sala-regulacao/cena-regulacao.js`) o pacote de 6 melhorias gráficas otimizadas para WebXR a 72 FPS no Meta Quest 2:
+  1. **Instance Scattering (`InstancedMesh`):** ~1.900 tufos de grama com animação de vento em shader + 420 seixos nas margens e no leito submerso do riacho (apenas 2 draw calls).
+  2. **Ambient Occlusion de contato (`InstancedMesh`):** sombras de contato no chão sob o deck, lanternas, árvores, arbustos, samambaias e rochas (1 draw call) + mapa de umidade (`roughnessMap`) na borda do deck.
+  3. **Água translúcida nas margens com caustics:** transparência progressiva nas bordas revelando o leito real de seixos sob a água rasa.
+  4. **Translucidez solar (SSS leve) + feixes volumétricos falsos + halos nas lanternas:** luz atravessando pontas da grama/folhagens, feixes solares diagonais entre as árvores no Amanhecer/Pôr do Sol e halo aditivo nas lanternas (substituto leve de Bloom em VR).
+  5. **Anel de floresta distante em Billboard:** horizonte 360° em camadas de mata contínua atrás dos muros (1 draw call), adaptado aos 4 horários.
+  6. **Batching estático:** fusão das malhas de muros, capitéis e estrutura de madeira do deck em apenas 3 draw calls.
+- **Motivo:** Elevar o realismo visual e a profundidade espacial do Santuário mantendo custo de GPU compatível com 72 FPS nos 12 Meta Quest 2 e evitando técnicas que geram enjoo em VR (Motion Blur e Depth of Field).
+- **Alternativas descartadas:** Pós-processamento pesado (Bloom real, SSAO, Planar Reflection, DoF e Motion Blur) incompatíveis com conforto visual e desempenho em WebXR móvel.
+
+## D-018 — Reforma de Realismo v3 do Santuário (Vale Aberto, Deck com Tábuas, Lanternas Reais e 10 Modelos Quantizados)
+- **Data:** 28/12/2026
+- **Decisão:** Aplicar na Sala de Regulação (`apps/02-sala-regulacao/cena-regulacao.js`) e em `shared/assets/3d/` a reforma completa aprovada após revisão visual:
+  1. **Vegetação enxuta, variada e sem invasão do deck:** remover a grama instanciada, reduzir pela metade a quantidade de árvores e arbustos repetidos, aplicar trava de exclusão ao redor do deck e incluir 5 novos modelos 3D reais CC0 da Poly Haven (`shrub_02`, `shrub_04`, `calathea_orbifolia_01`, `tree_stump_01` e `wooden_lantern_01`), totalizando 10 modelos variados.
+  2. **Vale aberto sem muro reto:** substituir o muro cinza retilíneo por terreno amplo (54×54 m) com encostas naturais, mistura de solo (terra úmida, musgo, cascalho e manchas de folhas secas) e 360 folhas secas caídas em `InstancedMesh`.
+  3. **Primeiro plano real:** refazer o deck com 22 tábuas individuais com frestas e vigas estruturais (unidos via Batching), remover o guarda-corpo que cortava a linha de visão e apoiar as 2 lanternas de madeira reais escaneadas (`wooden_lantern_01`) com luz quente e halo.
+  4. **Atmosfera e vida em movimento:** adicionar névoa baixa deslizando sobre o riacho, anéis de espuma ao redor das rochas na margem, 42 folhas soltas caindo no vento (*Object Pooling*), 3 libélulas perto da Flor de Lótus de dia e 115 vaga-lumes concentrados sobre o riacho no Crepúsculo.
+  5. **Quantização e compressão:** comprimir texturas dos novos modelos (768 px JPEG) e quantizar todos os 10 `.gltf` com `KHR_mesh_quantization` (reduzindo o pacote total de 18 MB para 8,5 MB).
+- **Motivo:** Corrigir excesso de repetição e invasão do deck, eliminar o aspecto artificial do muro reto e do guarda-corpo em primeiro plano e elevar a naturalidade do ambiente mantendo desempenho estável para 12 Meta Quest 2.
+- **Alternativas descartadas:** Manter grama pontuda em shader, muro cinza retilíneo e 12 cópias idênticas da mesma árvore e arbusto.
+
+## D-019 — Revisão Física do Santuário e Caminhada com Barreiras e Sons por Terreno
+- **Data:** 28/12/2026
+- **Decisão:** Revisar a coerência física de todos os elementos em `apps/02-sala-regulacao/cena-regulacao.js` e `shared/audio-natureza.js`, além de reativar a caminhada opcional pelo vale:
+  1. **1 único Sol físico em arco real (Leste → Meio-Dia → Oeste):** remover as esferas/sprites artificiais de sol e lua que duplicavam o astro do HDRI; usar cúpula 360° rotacionada por horário (Amanhecer a Leste `+X`, Meio-Dia alto, Pôr do Sol 180° oposto a Oeste `-X`, Crepúsculo noturno real com lua do HDRI, sem pássaros/libélulas à noite).
+  2. **Desmembramento dos kits `.gltf` + pivô exato na raiz:** separar as variantes individuais de `pachira_aquatica_01`, `shrub_02`, `shrub_03`, `calathea_orbifolia_01`, `fern_02` e `rock_moss_set_01`, normalizando cada peça com pivô na base `(0,0,0)` — eliminando árvores invadindo o deck/rio e o movimento vertical ("gangorra") no vento.
+  3. **Assentamento real e folhas sob copas:** amostrar 5 pontos de altura sob cada peça para assentar rochas/troncos nas encostas sem flutuar, e vincular as folhas caindo às copas reais das árvores na direção do vento.
+  4. **Caminhada opcional (WASD/Setas + analógico Quest 2 com giro 30°):** velocidade natural (`1,35 m/s`), acompanhamento de altura entre deck e vale, barreiras físicas reais (riacho, troncos, rochas, tocos, lanternas e limites do vale) e síntese acústica de passos diferente por terreno (`madeira`, `cascalho` e `terra/folhas`).
+- **Motivo:** Garantir coerência física com o mundo real (iluminação, vento, posicionamento e colisão) e permitir explorar o cenário de novas perspectivas mantendo conforto em VR.
+- **Alternativas descartadas:** Manter kits multi-árvore sem separação de variantes; manter dois sóis ou Sol nascendo e se pondo no mesmo quadrante; permitir atravessar troncos/pedras/rio ao caminhar.

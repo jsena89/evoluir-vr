@@ -9,10 +9,10 @@
   <script src="../../shared/vendor/aframe-1.6.0.min.js"></script>
   <script src="../../shared/config-instituto.js"></script>
   <script src="../../shared/sincronizacao.js"></script>
-  <script src="../../shared/audio-natureza.js"></script>
+  <script src="../../shared/audio-natureza.js?v=2"></script>
   <script src="../../shared/conforto-vr.js"></script>
   <script src="../../shared/pwa-register.js"></script>
-  <script src="./cena-regulacao.js"></script>
+  <script src="./cena-regulacao.js?v=2"></script>
   <style>
     body {
       margin: 0;
@@ -314,7 +314,7 @@
       <div class="tag-instituto" id="tag-identificacao">Instituto Evoluir • Sala de Regulação</div>
       <h1>Sala de Regulação</h1>
       <p class="subtitulo">
-        Sente-se e coloque os óculos. Nenhum controle é necessário — o facilitador conduz a sessão.
+        Sente-se e coloque os óculos. O facilitador conduz a sessão — se quiser explorar, use o analógico dos controles (ou WASD/setas no computador) para caminhar.
       </p>
 
       <div id="badge-status-entrada" class="status-sala">
@@ -387,6 +387,7 @@
   <div id="barra-discreta" aria-live="polite">
     <img src="../../shared/assets/logo-evoluir-branco.png" alt="Evoluir">
     <span id="barra-status-texto">Sala EVOLUIR01</span>
+    <span style="opacity: 0.78; font-size: 0.78rem;">• WASD/Setas: caminhar</span>
     <button id="btn-barra-vr" type="button">Entrar em VR</button>
     <button id="btn-barra-tela-inicial" type="button">Tela inicial</button>
   </div>

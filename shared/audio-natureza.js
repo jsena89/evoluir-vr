@@ -407,6 +407,96 @@
       return true;
     }
 
+    // Sintese acustica de passos conforme o terreno real (madeira, cascalho ou terra/folhas)
+    function tocarPasso(terreno) {
+      if (!garantirContexto()) {
+        return false;
+      }
+      var t = ctx.currentTime;
+      var varPitch = 0.9 + Math.random() * 0.22;
+
+      if (terreno === "madeira") {
+        // Batida oca de tabua de madeira (ressonancia grave curta + toque da sola)
+        var osc = ctx.createOscillator();
+        var gOsc = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(175 * varPitch, t);
+        osc.frequency.exponentialRampToValueAtTime(72 * varPitch, t + 0.085);
+        gOsc.gain.setValueAtTime(0.0001, t);
+        gOsc.gain.linearRampToValueAtTime(0.11, t + 0.008);
+        gOsc.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+        osc.connect(gOsc);
+        gOsc.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.11);
+
+        var srcM = ctx.createBufferSource();
+        srcM.buffer = bufferRuido;
+        var fM = ctx.createBiquadFilter();
+        fM.type = "bandpass";
+        fM.frequency.value = 880 * varPitch;
+        fM.Q.value = 2.6;
+        var gM = ctx.createGain();
+        gM.gain.setValueAtTime(0.0001, t);
+        gM.gain.linearRampToValueAtTime(0.055, t + 0.006);
+        gM.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+        srcM.connect(fM);
+        fM.connect(gM);
+        gM.connect(ctx.destination);
+        srcM.start(t, Math.random() * 1.5, 0.08);
+      } else if (terreno === "cascalho") {
+        // Micro-estalos de pedrinhas se acomodando na margem
+        for (var k = 0; k < 3; k++) {
+          var atraso = k * 0.028 + Math.random() * 0.012;
+          var srcC = ctx.createBufferSource();
+          srcC.buffer = bufferRuido;
+          var fC = ctx.createBiquadFilter();
+          fC.type = "bandpass";
+          fC.frequency.value = (2200 + k * 550) * varPitch;
+          fC.Q.value = 2.2;
+          var gC = ctx.createGain();
+          gC.gain.setValueAtTime(0.0001, t + atraso);
+          gC.gain.linearRampToValueAtTime(0.048 - k * 0.01, t + atraso + 0.007);
+          gC.gain.exponentialRampToValueAtTime(0.0001, t + atraso + 0.055);
+          srcC.connect(fC);
+          fC.connect(gC);
+          gC.connect(ctx.destination);
+          srcC.start(t + atraso, Math.random() * 1.5, 0.07);
+        }
+      } else {
+        // Terra + leve farfalhar de folhas secas
+        var srcT = ctx.createBufferSource();
+        srcT.buffer = bufferRuido;
+        var fT = ctx.createBiquadFilter();
+        fT.type = "lowpass";
+        fT.frequency.value = 460 * varPitch;
+        var gT = ctx.createGain();
+        gT.gain.setValueAtTime(0.0001, t);
+        gT.gain.linearRampToValueAtTime(0.075, t + 0.014);
+        gT.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+        srcT.connect(fT);
+        fT.connect(gT);
+        gT.connect(ctx.destination);
+        srcT.start(t, Math.random() * 1.5, 0.13);
+
+        var srcF = ctx.createBufferSource();
+        srcF.buffer = bufferRuido;
+        var fF = ctx.createBiquadFilter();
+        fF.type = "bandpass";
+        fF.frequency.value = 1750 * varPitch;
+        fF.Q.value = 1.6;
+        var gF = ctx.createGain();
+        gF.gain.setValueAtTime(0.0001, t + 0.01);
+        gF.gain.linearRampToValueAtTime(0.028, t + 0.028);
+        gF.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        srcF.connect(fF);
+        fF.connect(gF);
+        gF.connect(ctx.destination);
+        srcF.start(t + 0.01, Math.random() * 1.5, 0.14);
+      }
+      return true;
+    }
+
     function definirVolume(nivel) {
       volumeBase = Math.max(0, Math.min(1, Number(nivel)));
       aplicarGanhoSuave(0.3);
@@ -462,6 +552,7 @@
       definirVolume: definirVolume,
       definirModoVozAoVivo: definirModoVozAoVivo,
       tocarSinoSuave: tocarSinoSuave,
+      tocarPasso: tocarPasso,
       carregarArquivoLocal: carregarArquivoLocal,
       tocarAudioLocal: tocarAudioLocal,
       pausarAudioLocal: pausarAudioLocal,
